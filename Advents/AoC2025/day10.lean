@@ -54,14 +54,14 @@ instance : ToString state where
 /-- Convert the input into an array of `state`s. -/
 def inputToM (dat : Array String) : Array state :=
   dat.foldl (init := #[]) fun tot s => tot.push <|
-  let i1 := s.takeWhile (· != '(') |>.drop 1 |>.dropRight 2
+  let i1 := s.takeWhile (· != '(') |>.drop 1 |>.dropEnd 2
   let r2 := s.dropWhile (· != '(')
   let i2 := r2.takeWhile (· != '{')
   let i3 := r2.dropWhile (· != '{')
   let ons := i1.foldl (·.push <| · == '#') #[]
   { ls := ons
-    bs := (i2.splitOn " ").foldl (·.push <| ·.getNats.toArray) #[] |>.pop
-    js := i3.getNats.toArray
+    bs := (i2.toString.splitOn " ").foldl (·.push <| ·.getNats.toArray) #[] |>.pop
+    js := i3.toString.getNats.toArray
     con := 0 }
 
 /-- Toggle the switches in `l` occupying the positions in `b`. -/
