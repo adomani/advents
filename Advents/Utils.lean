@@ -1,5 +1,5 @@
 import Lean.Elab.Command
-import Batteries.Tactic.Lint
+import Batteries.Linter
 open Std
 
 -- copied from `Batteries/Lean/HashSet.lean`
@@ -12,10 +12,6 @@ variable {α}
 /--  Multiply the elements of a `List`. -/
 def List.prod' [Mul α] [OfNat α 1] : List α → α :=
   foldr (· * ·) 1
-
-/--  Multiply the elements of an `Array`. -/
-def Array.prod [Mul α] [OfNat α 1] : Array α → α :=
-  foldl (· * ·) 1
 
 end sums
 
@@ -287,7 +283,7 @@ elab "solve " part:num ans:(ppSpace term:max)? f:(&" file")?: command => do
   let readFile := mkIdent <| if f.isSome then `IO.FS.readFile else `IO.FS.lines
   elabCommand (← `(command|
     #eval show TermElabM _ from do
-      let answer := $part1or2 <| ← $readFile $inp
+      let answer := $part1or2 <| ← ($readFile $inp)
       IO.println <| f!"Day {$day}, {$year}, part {$part}: {answer}"
       let ans := ($ans).getD answer
       guard (answer == ans) <|> throwError "Computed {answer}\nExpected {ans}"))

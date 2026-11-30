@@ -87,7 +87,7 @@ instance : ToString state where
 
 /-- Converts the input string into an array of `state`s. -/
 def inputToState (dat : String) : Array state :=
-  let parts := dat.trimRight.splitOn "\n\n" |>.toArray
+  let parts := dat.trimAsciiEnd.toString.splitOn "\n\n" |>.toArray
   let (prs, sts) := (parts.pop, parts.back!)
   let pres := prs.foldl (init := ∅) fun tot s =>
     let split := s.splitOn "\n"

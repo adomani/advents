@@ -30,7 +30,7 @@ Converts a line like `"L68"` into the pair `(true, 68)` where
 * `false` means `R`ight.
 -/
 def parseOneLine (s : String) : Bool × Nat :=
-  let dir := s.take 1
+  let dir := (s.take 1).toString
   let dist := s.drop 1 |>.toNat!
   match dir with
   | "L" => (true, dist)
@@ -46,7 +46,7 @@ def moveOne (start : Int) (h : Bool × Nat) : Int :=
 /-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
 def part1 (dat : Array String) : Nat :=
   let start : Int := 50
-  let parsed := (dat.map String.trim).map parseOneLine
+  let parsed := (dat.map (·.trimAscii.toString)).map parseOneLine
   let (_, num) : Int × Nat := parsed.foldl (init := (start, 0)) fun (acc : Int × Nat) h =>
     let (currentPos, stepNum) := acc
     let newPos := moveOne currentPos h

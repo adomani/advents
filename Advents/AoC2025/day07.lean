@@ -42,7 +42,7 @@ def atest := (test.splitOn "\n").toArray
 
 /-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
 def part1 (dat : Array String) : Nat := Id.run do
-  let spos := dat[0]!.length - (dat[0]!.dropWhile (· != 'S')).length
+  let spos := dat[0]!.length - (dat[0]!.dropWhile (· != 'S')).toString.length
   let mut (tacs, splits) : HashSet Nat × Nat:= ({spos}, 0)
   for d in dat do
     let inds := sparseGrid (d.toList.toArray.map ("".push)) (· == '^')
@@ -69,7 +69,7 @@ For part 2, we should determine how many times the tachyon splits, while travell
 
 /-- `part2 dat` takes as input the input of the problem and returns the solution to part 2. -/
 def part2 (dat : Array String) : Nat := Id.run do
-  let spos := dat[0]!.length - (dat[0]!.dropWhile (· != 'S')).length
+  let spos := dat[0]!.length - (dat[0]!.dropWhile (· != 'S')).toString.length
   let p0 := List.replicate dat[0]!.length 0
   let mut pathsTo := p0.modify spos (· + 1)
   for d in dat do

@@ -64,7 +64,7 @@ def part2 (dat : Array String) : Nat := Id.run do
   let nums := nums.filterMap fun ls => if ls == [[]] then none else some (ls.map (·[0]!))
   let ops := trs.filterMap fun s =>
     let f1 := s.dropWhile fun c => c != '*' && c != '+'
-    if f1.isEmpty then none else some (String.Pos.Raw.get f1 0)
+    if f1.isEmpty then none else some f1.toString.front
   let mut tots := 0
   for i in [0:ops.size] do
     let opi := ops[i]!
