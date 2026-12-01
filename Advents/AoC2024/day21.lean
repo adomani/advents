@@ -148,7 +148,7 @@ def strToPaths (k : keyboard) (s : String) : HashSet String :=
 Splits a string at the positions of the `A`s, thus isolating all paths starting and ending at `A`.
 -/
 def splitAtAs (s : String) : Array String :=
-  (s.dropRight 1).splitOn "A" |>.foldl (init := #[]) (·.push <| ·.push 'A')
+  (s.dropEnd 1).toString.splitOn "A" |>.foldl (init := #[]) (·.push <| ·.push 'A')
 
 /--
 A recursive function to compute the shortest sequence of key pushes that returns the input `keys`.
@@ -160,7 +160,7 @@ The function `shortestSeq` prepares the input, converting it
 from a numeric `keyboard` to a directional one.
 
 This solution is taken from
-https://www.reddit.com/r/adventofcode/comments/1hjx0x4/2024_day_21_quick_tutorial_to_solve_part_2_in/
+`https://www.reddit.com/r/adventofcode/comments/1hjx0x4/2024_day_21_quick_tutorial_to_solve_part_2_in/`
 -/
 def shortestSeqDir (keys : String) (d : Nat) (cache : HashMap (String × Nat) Nat) :
     Nat × HashMap (String × Nat) Nat :=

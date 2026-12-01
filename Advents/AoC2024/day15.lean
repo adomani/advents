@@ -140,17 +140,17 @@ first box and the first box after the last box in the pile.
 If there is a wall, do nothing.
 -/
 def move (B : Boxes) : Boxes :=
-  let mv := B.m.take 1
+  let mv := (B.m.take 1).toString
   let newPos := add B mv B.S
   let one := B.S + toDir mv
   let box? := B.b.contains one
-  if newPos == B.S then {B with m := B.m.drop 1, old := B.old ++ mv} else
+  if newPos == B.S then {B with m := (B.m.drop 1).toString, old := B.old ++ mv} else
   {B with
     b := if box? then
         (B.b.erase one).insert newPos
       else B.b
     S := one
-    m := B.m.drop 1
+    m := (B.m.drop 1).toString
     old := B.old ++ mv
     }
 
@@ -292,7 +292,7 @@ def moveBoxes (b : Boxes2) (s : String) : Boxes2 :=
 
 /-- Automates the string input to `moveBoxes`, by reading it off `b.m`. -/
 def autoMove (b : Boxes2) : Boxes2 :=
-  {moveBoxes b (b.m.take 1) with m := b.m.drop 1, old := b.old ++ b.m.take 1}
+  {moveBoxes b (b.m.take 1).toString with m := (b.m.drop 1).toString, old := b.old ++ b.m.take 1}
 
 /-- The tally for the second part of the problem. -/
 def GPS2 (B : Boxes2) : Int :=

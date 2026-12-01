@@ -66,7 +66,7 @@ Given a set `towels` of available towels and a `pattern`, return all the strings
 def rmOneTowel (towels : HashSet String) (pattern : String) : HashSet String :=
   towels.fold (init := ∅) fun leftPats d =>
     if pattern.startsWith d then
-      leftPats.insert (pattern.drop d.length)
+      leftPats.insert (pattern.drop d.length).toString
     else leftPats
 
 /--

@@ -25,26 +25,26 @@ If that is the case, then return `s` with the leading `mul(d1,d2)` removed and
 Otherwise, return `(s', none)`, where `s'` is at least one character shorter than `s`.
 -/
 def startsWithMul (s : String) : String × (Option Nat) :=
-  if ! s.startsWith "mul(" then (s.drop 1, none)
+  if ! s.startsWith "mul(" then ((s.drop 1).toString, none)
   else
     let s := s.drop "mul(".length
     let d1 := s.takeWhile (·.isDigit)
-    if !#[1, 2, 3].contains d1.length then  (s, none)
+    if !#[1, 2, 3].contains d1.positions.length then  (s.toString, none)
     else
-      let s := s.drop d1.length
+      let s := s.drop d1.positions.length
       let d1 := d1.toNat!
-      if s.take 1 != "," then  (s, none)
+      if s.take 1 != "," then  (s.toString, none)
       else
         let s := s.drop 1
         let d2 := s.takeWhile (·.isDigit)
-        if !#[1, 2, 3].contains d2.length then  (s, none)
+        if !#[1, 2, 3].contains d2.positions.length then  (s.toString, none)
         else
-          let s := s.drop d2.length
+          let s := s.drop d2.positions.length
           let d2 := d2.toNat!
-          if s.take 1 != ")" then  (s, none)
+          if s.take 1 != ")" then  (s.toString, none)
           else
             let s := s.drop 1
-            (s, d1 * d2)
+            (s.toString, d1 * d2)
 
 /--
 `consume s` repeatedly applies `startsWithMul` on `s`, accumulating the resulting natural numbers
@@ -92,10 +92,10 @@ the appropriate `true`/`false`.
 Otherwise, return `(s.drop 1, none)`.
 -/
 def startsWithDo (s : String) : String × (Option Bool) :=
-  if s.startsWith "do()" then (s.drop "do()".length, true)
+  if s.startsWith "do()" then ((s.drop "do()".length).toString, true)
   else
-    if s.startsWith "don't()" then (s.drop "don't()".length, false)
-    else (s.drop 1, none)
+    if s.startsWith "don't()" then ((s.drop "don't()".length).toString, false)
+    else ((s.drop 1).toString, none)
 
 /-- `updateMul m` updates the state `m` by performing one check:
 * if the string `m.s` starts with `d`, then use `startsWithDo`,
@@ -105,7 +105,7 @@ def startsWithDo (s : String) : String × (Option Bool) :=
 def updateMul (m : MulState) : MulState :=
   if m.s == "" then m
   else
-    match m.s.take 1 with
+    match (m.s.take 1).toString with
       | "d" =>
         let (s, b) := startsWithDo m.s
         {m with s := s, do? := b.getD m.do?}
@@ -114,7 +114,7 @@ def updateMul (m : MulState) : MulState :=
         if let some n := new then
           let newMuls := if m.do? then m.muls.push n else m.muls
           {m with s := s, muls := newMuls} else {m with s := s}
-      | _ => {m with s := m.s.drop 1}
+      | _ => {m with s := (m.s.drop 1).toString}
 
 /--
 `consumeAll m` repeatedly applies `updateMul` on `m`, until the string `m.s` becomes empty.
