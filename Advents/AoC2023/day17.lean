@@ -34,6 +34,95 @@ structure Path where
   path : Array dir := #[]
   heat : Nat := 0
 
+abbrev Paths := HashMap (pos × Array dir) Nat
+
+def addPath (ps : Paths) (p : pos × Array dir) (h : Nat) : Option Paths :=
+  if let some v := ps[p]? then
+    if v ≤ h then none else ps.insert p h
+  else
+    ps.insert p h
+  --ps.alter p fun | some v => if v ≤ h then none else h | _ => h
+
+/-
+#eval do
+  let ps : Paths := {(((0, 0), #[]), 2)}
+  let ps := addPath ps ((0, 1), #[]) 10
+  let ps := addPath ps ((0, 0), #[]) 10
+  let ps := addPath ps ((0, 0), #[.R]) 1
+  dbg_trace ps.toArray.qsort (·.1.1 < ·.1.1)
+-/
+
+
+structure State where
+  all : Paths := {(((0, 0), #[]), 0)}
+  active : Paths := all
+
+def extend (p : Array dir) (d : dir) : Array dir :=
+  (if p.size ≤ 2 then p else p.drop 1).push d
+
+def extendPth (p : pos × Array dir) (d : dir) : Option (pos × Array dir) := Id.run do
+  if p.2.back? == some d.rev then pure none else
+  let newPos := p.1 + d.toPos
+  if p.2 == #[d, d, d] then pure none else
+  some (newPos, extend p.2 d)
+
+def evolveActiveOne (gr : HashMap pos Nat) (all : Paths) (p : pos × Array dir) (h : Nat) :
+    Paths × Paths  := Id.run do
+  let mut newAll := all
+  let mut newActive : Paths := ∅
+  let dirs : Array dir := #[.U, .L, .D, .R]
+  for d in dirs do
+      let some new := extendPth p d | continue
+      let some heat := gr[new.1]? | continue
+      let some added := addPath newAll new (h + heat) | continue
+      newAll := added
+      newActive := newActive.insert new (h + heat)
+  pure (newAll, newActive)
+
+#eval do
+  let gr := loadGridNats atest
+  let all : Paths := {(((0, 0), #[]), 0)}
+  let p : pos × Array dir := ((0, 0), #[])
+  let ea := evolveActiveOne gr all p 0
+  dbg_trace ea.1.toArray
+  dbg_trace ea.2.toArray
+
+def evolveActive (gr : HashMap pos Nat) (s : State) : State  := Id.run do
+  let mut newAll := s.all
+  let mut newActive := ∅
+  for (p, h) in s.active do
+    let ea := evolveActiveOne gr newAll p h
+    newAll := ea.1
+    for (pactive, hactive) in ea.2 do
+      if let some present := newActive[pactive]? then
+        if present > hactive then
+          newActive := newActive.insert pactive hactive
+        else continue
+      else
+        newActive := newActive.insert pactive hactive
+  return ⟨newAll, newActive⟩
+
+#exit
+#eval do
+  let gr := loadGridNats atest
+  let all : Paths := {(((0, 0), #[]), 0)}
+  let mut s : State := ⟨all, all⟩
+  let mut con := 0
+  while con ≤ 30 do
+    con := con + 1
+    s := evolveActive gr s
+    dbg_trace s!"{con}: {s.active.size}"
+  --dbg_trace s.1.toArray
+    let noDirs : HashMap pos Nat := s.1.fold (init := ∅) fun tot p q => tot.insert (Prod.fst p) q
+    dbg_trace noDirs[((12, 12) : pos)]? --toArray
+  dbg_trace s.2.size --toArray
+
+def evolve (s : State) : State := Id.run do
+  if s.active.isEmpty then pure s else
+  let mut newActive : Paths := ∅
+
+  pure sorry
+
 instance : ToString Path where
   toString p := s!"pos: {p.pos}\npath: {p.path}\nheat: {p.heat}"
 
@@ -41,12 +130,11 @@ def move (dat : HashMap pos Nat) (p : Path) (d : dir) : Option Path := Id.run do
   if p.path.back? == some d.rev then none else
   let newPos := p.pos + d.toPos
   let some newHeat := dat[newPos]? | none
-  let last3 := p.path.drop (p.path.size - 3)
-  if last3 == #[d, d, d] then none else
+  if p.path == #[d, d, d] then none else
   some {
     p with
     pos := newPos
-    path := p.path.push d
+    path := extend p.path d
     heat := p.heat + newHeat
   }
 
