@@ -1,6 +1,9 @@
 import Advents.Utils
 open Std
 
+set_option doc.verso true
+set_option doc.verso.suggestions false
+
 namespace AoC2026_Day01
 
 open System in
@@ -37,11 +40,19 @@ def test := "57
 /-- `atest` is the test string for the problem, split into rows. -/
 def atest := (test.splitOn "\n").toArray
 
+/--
+Tallies the number of times each value of `f` occurs in `dat`, discarding the `none` values.
+* {lean}`tallyMap #["a", "2", "2", "7"] String.toNat? = {(2, 2), (7, 1)}`
+* {lean}`tallyMap #[2, 2, 7] pure = {(2, 2), (7, 1)}`
+-/
 def tallyMap {α β} [BEq β] [Hashable β] (dat : Array α) (f : α → Option β) : HashMap β Nat :=
   dat.foldl (init := ∅) fun tot n =>
     if let some n := f n then
       tot.alter n (some <| ·.getD 0 + 1)
     else tot
+
+#guard tallyMap #["a", "2", "2", "7"] String.toNat? == {(2, 2), (7, 1)}
+#guard tallyMap #[2, 2, 7] pure == {(2, 2), (7, 1)}
 
 /-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
 def part1 (dat : Array String) : Nat :=
