@@ -68,8 +68,8 @@ def path (r : Race) : HashMap pos Nat := Id.run do
 
 /-- Converts the input data into a `Race`. -/
 def inputToRace (dat : Array String) : Race where
-  grid := sparseGrid dat "SE.".contains
-  E    := (sparseGrid dat "E".contains).toArray[0]!
+  grid := sparseGrid dat ("SE.".contains ·)
+  E    := (sparseGrid dat ('E' == ·)).toArray[0]!
 
 /-- A utility function to draw a `Race`. This was useful while figuring out the answer. -/
 def drawRace (r : Race) : IO Unit := do

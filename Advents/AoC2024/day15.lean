@@ -84,7 +84,7 @@ structure Boxes where
   /-- `S` is the current position `@`. -/
   S : pos
   /-- `m` is what is left of the string of instructions. -/
-  m : String
+  m : String.Slice
   /-- `old` is what has already been used of the string of instructions. -/
   old : String
   deriving Inhabited
@@ -109,11 +109,11 @@ def mkBoxes (s : String) : Boxes :=
     panic "There should be two parts to the input!"
 
 /-- Convert the symbol of a movement into the corresponding direction. -/
-def toDir : String → pos
-  | "^" => (- 1,   0)
-  | ">" => (  0,   1)
-  | "<" => (  0, - 1)
-  | "v" => (  1,   0)
+def toDir : Char → pos
+  | '^' => (- 1,   0)
+  | '>' => (  0,   1)
+  | '<' => (  0, - 1)
+  | 'v' => (  1,   0)
   | _ => (0, 0)
 
 /-- With the given `Boxes`, using the string `s` as direction and `init` as robot position,
@@ -123,7 +123,7 @@ scan the grid in the `s` direction.
 * If you encounter a wall `.`, return the initial position `init`.
 -/
 partial
-def add (B : Boxes) (s : String) (init : pos) : pos :=
+def add (B : Boxes) (s : Char) (init : pos) : pos :=
   let c := B.S + toDir s
   if B.w.contains c then init
   else
@@ -140,18 +140,18 @@ first box and the first box after the last box in the pile.
 If there is a wall, do nothing.
 -/
 def move (B : Boxes) : Boxes :=
-  let mv := B.m.take 1
+  let mv := B.m.front
   let newPos := add B mv B.S
   let one := B.S + toDir mv
   let box? := B.b.contains one
-  if newPos == B.S then {B with m := B.m.drop 1, old := B.old ++ mv} else
+  if newPos == B.S then {B with m := B.m.drop 1, old := B.old.push mv} else
   {B with
     b := if box? then
         (B.b.erase one).insert newPos
       else B.b
     S := one
     m := B.m.drop 1
-    old := B.old ++ mv
+    old := B.old.push mv
     }
 
 /-- The tally for the first part of the problem. -/
@@ -211,7 +211,7 @@ structure Boxes2 where
   /-- `S` is the current position `@`. -/
   S : pos
   /-- `m` is what is left of the string of instructions. -/
-  m : String
+  m : String.Slice
   /-- `old` is what has already been used of the string of instructions. -/
   old : String
   deriving Inhabited
@@ -246,7 +246,7 @@ structure ContBoxes where
 Increases the contiguous boxes to the input `b` by one layer in the direction specified by
 the string input `s`.
 -/
-def growBoxes (b : ContBoxes) (s : String) : ContBoxes × Bool :=
+def growBoxes (b : ContBoxes) (s : Char) : ContBoxes × Bool :=
   let shift : HashSet pos := b.front.fold (fun h p => h.insert (p + toDir s)) b.front
   --dbg_trace "first shift: {shift.toArray}"
   let shift := shift.filter (fun p => ! shift.contains (p + toDir s))
@@ -270,7 +270,7 @@ def growBoxes (b : ContBoxes) (s : String) : ContBoxes × Bool :=
 Iteratively applies `growBoxes` until either no more boxes can be added or a wall is reached.
 The `Bool`ean output tracks whether the move should be made or not.
 -/
-def adjacentBoxes (b : Boxes2) (s : String) : HashSet box × Bool := Id.run do
+def adjacentBoxes (b : Boxes2) (s : Char) : HashSet box × Bool := Id.run do
   let mut (temp, continue?) : ContBoxes × Bool :=
     ({walls := b.w, boxes := b.b, front := {b.S}, growing := {}}, true)
   while ! temp.front.isEmpty do
@@ -278,7 +278,7 @@ def adjacentBoxes (b : Boxes2) (s : String) : HashSet box × Bool := Id.run do
   return (temp.growing, continue?)
 
 /-- Puts together `adjacentBoxes` and a string direction and updates the box configuration. -/
-def moveBoxes (b : Boxes2) (s : String) : Boxes2 :=
+def moveBoxes (b : Boxes2) (s : Char) : Boxes2 :=
   let (adj, move?) := adjacentBoxes b s
   --dbg_trace "adjacent: {adj.toArray}"
   if ! move? then
@@ -292,7 +292,7 @@ def moveBoxes (b : Boxes2) (s : String) : Boxes2 :=
 
 /-- Automates the string input to `moveBoxes`, by reading it off `b.m`. -/
 def autoMove (b : Boxes2) : Boxes2 :=
-  {moveBoxes b (b.m.take 1) with m := b.m.drop 1, old := b.old ++ b.m.take 1}
+  {moveBoxes b b.m.front with m := b.m.drop 1, old := b.old.push b.m.front}
 
 /-- The tally for the second part of the problem. -/
 def GPS2 (B : Boxes2) : Int :=
@@ -301,7 +301,7 @@ def GPS2 (B : Boxes2) : Int :=
 /-- `part2 dat` takes as input the input of the problem and returns the solution to part 2. -/
 def part2 (dat : String) : Nat := Id.run do
   let mut B2 := resize <| mkBoxes dat
-  while B2.m.length != 0 do
+  while !B2.m.isEmpty do
     B2 := autoMove B2
   GPS2 B2 |>.natAbs
 

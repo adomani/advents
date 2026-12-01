@@ -64,9 +64,9 @@ Given a set `towels` of available towels and a `pattern`, return all the strings
 `pattern` by removing an element of `towels` from the start of `pattern`.
 -/
 def rmOneTowel (towels : HashSet String) (pattern : String) : HashSet String :=
-  towels.fold (init := ∅) fun leftPats d =>
-    if pattern.startsWith d then
-      leftPats.insert (pattern.drop d.length)
+  towels.fold (init := ∅) fun leftPats (d : String) =>
+    if let some rest := pattern.dropPrefix? d then
+      leftPats.insert rest.copy
     else leftPats
 
 /--
