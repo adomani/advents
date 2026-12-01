@@ -61,7 +61,11 @@ structure State where
   found : Bool := false
 
 def extend (p : Array dir) (d : dir) : Array dir :=
-  (if p.size ≤ 2 then p else p.drop 1).push d
+  if p.back? == some d then p.push d else #[d]
+  --let peq := p.reverse.takeWhile (· == d)
+  --let p' := p.reverse.take (peq.size + 1)
+  --let p := p'.reverse
+  --(if p.size ≤ 2 then p else p.drop 1).push d
 
 def extendPth (p : pos × Array dir) (d : dir) : Option (pos × Array dir) := Id.run do
   if p.2.back? == some d.rev then pure none else
@@ -93,6 +97,22 @@ def moveState (tgt : pos) (s : State) : State := Id.run do
     for (newHeat, newPaths) in newActive do
       merged := merged.alter newHeat (·.getD #[] ++ newPaths)
     return {s with all := s.all.insert lastPth s.heat, cools := merged, found := lastPth.1 == tgt}
+
+/-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
+def part1 (dat : Array String) : Nat := Id.run do
+  let gr := loadGridNats dat
+  let tgt : pos := (gr.size.sqrt - 1, gr.size.sqrt - 1)
+  --let all : Paths := {(((0, 0), #[]), 0)}
+  let mut s : State := ⟨gr, ∅, {(0, #[((0, 0), #[])])}, 0, false⟩
+  let mut con := 0
+  while  !s.found do
+    con := con + 1
+    s := moveState tgt s
+  s.heat
+
+#assert part1 atest == 102
+
+set_option trace.profiler true in solve 1 1044
 
 set_option trace.profiler true in
 -- 21s
@@ -196,15 +216,6 @@ def move (dat : HashMap pos Nat) (p : Path) (d : dir) : Option Path := Id.run do
       IO.println start
     else
       IO.println s!"{newDir} End of path"
-
-
-/-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
-def part1 (dat : Array String) : Nat := sorry
---def part1 (dat : String) : Nat := sorry
-
---#assert part1 atest == ???
-
---set_option trace.profiler true in solve 1
 
 /-!
 #  Question 2
