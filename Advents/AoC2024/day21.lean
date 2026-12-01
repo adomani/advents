@@ -148,7 +148,7 @@ def strToPaths (k : keyboard) (s : String) : HashSet String :=
 Splits a string at the positions of the `A`s, thus isolating all paths starting and ending at `A`.
 -/
 def splitAtAs (s : String) : Array String :=
-  (s.dropEnd 1).toString.splitOn "A" |>.foldl (init := #[]) (·.push <| ·.push 'A')
+  s.splitInclusive 'A' |>.map (·.copy) |>.toArray
 
 /--
 A recursive function to compute the shortest sequence of key pushes that returns the input `keys`.

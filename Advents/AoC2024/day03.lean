@@ -24,35 +24,25 @@ If that is the case, then return `s` with the leading `mul(d1,d2)` removed and
 `d1 * d2` -- the result of multiplying the natural numbers `d1` and `d2`.
 Otherwise, return `(s', none)`, where `s'` is at least one character shorter than `s`.
 -/
-def startsWithMul (s : String) : String × (Option Nat) :=
-  if ! s.startsWith "mul(" then ((s.drop 1).toString, none)
-  else
-    let s := s.drop "mul(".length
-    let d1 := s.takeWhile (·.isDigit)
-    if !#[1, 2, 3].contains d1.positions.length then  (s.toString, none)
-    else
-      let s := s.drop d1.positions.length
-      let d1 := d1.toNat!
-      if s.take 1 != "," then  (s.toString, none)
-      else
-        let s := s.drop 1
-        let d2 := s.takeWhile (·.isDigit)
-        if !#[1, 2, 3].contains d2.positions.length then  (s.toString, none)
-        else
-          let s := s.drop d2.positions.length
-          let d2 := d2.toNat!
-          if s.take 1 != ")" then  (s.toString, none)
-          else
-            let s := s.drop 1
-            (s.toString, d1 * d2)
+def startsWithMul (s : String.Slice) : String.Slice × Option Nat := Id.run do
+  let some s := s.dropPrefix? "mul(" | return (s.drop 1, none)
+  let d1 := s.takeWhile Char.isDigit
+  unless #[1, 2, 3].contains d1.positions.length do return (s, none)
+  let s := s.dropWhile Char.isDigit
+  let some s := s.dropPrefix? ',' | return (s, none)
+  let d2 := s.takeWhile Char.isDigit
+  unless #[1, 2, 3].contains d2.positions.length do return (s, none)
+  let s := s.dropWhile Char.isDigit
+  let some s := s.dropPrefix? ')' | return (s, none)
+  return (s, d1.toNat! * d2.toNat!)
 
 /--
 `consume s` repeatedly applies `startsWithMul` on `s`, accumulating the resulting natural numbers
 until `s` becomes empty.
 -/
 partial
-def consume (s : String) : Array Nat :=
-  if s == "" then #[]
+def consume (s : String.Slice) : Array Nat :=
+  if s.isEmpty then #[]
   else
     let (s, new) := startsWithMul s
     let fin := consume s
@@ -60,7 +50,7 @@ def consume (s : String) : Array Nat :=
 
 /-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
 def part1 (dat : Array String) : Nat :=
-  let vals := dat.map consume
+  let vals := dat.map (consume ·.toSlice)
   vals.flatten.sum
 
 #assert part1 atest == 161
@@ -78,7 +68,7 @@ solve 1 185797128
 -/
 structure MulState where
   /-- `s` is the still-to-be-parsed string. -/
-  s : String
+  s : String.Slice
   /-- `muls` is the array of accumulated multiplications. -/
   muls : Array Nat := #[]
   /-- `do?` is the currently active `do()`/`don't()` command, `true` for `do()` and `false` for `don't()`. -/
@@ -91,11 +81,10 @@ If that is the case, then return `s` with the leading `do()`/`don't()` removed a
 the appropriate `true`/`false`.
 Otherwise, return `(s.drop 1, none)`.
 -/
-def startsWithDo (s : String) : String × (Option Bool) :=
-  if s.startsWith "do()" then ((s.drop "do()".length).toString, true)
-  else
-    if s.startsWith "don't()" then ((s.drop "don't()".length).toString, false)
-    else ((s.drop 1).toString, none)
+def startsWithDo (s : String.Slice) : String.Slice × Option Bool :=
+  if let some s := s.dropPrefix? "do()" then (s, true)
+  else if let some s := s.dropPrefix? "don't()" then (s, false)
+  else (s.drop 1, none)
 
 /-- `updateMul m` updates the state `m` by performing one check:
 * if the string `m.s` starts with `d`, then use `startsWithDo`,
@@ -103,18 +92,18 @@ def startsWithDo (s : String) : String × (Option Bool) :=
 * otherwise, drop the first character from `s`.
 -/
 def updateMul (m : MulState) : MulState :=
-  if m.s == "" then m
+  if m.s.isEmpty then m
   else
-    match (m.s.take 1).toString with
-      | "d" =>
+    match m.s.front with
+      | 'd' =>
         let (s, b) := startsWithDo m.s
         {m with s := s, do? := b.getD m.do?}
-      | "m" =>
+      | 'm' =>
         let (s, new) := startsWithMul m.s
         if let some n := new then
           let newMuls := if m.do? then m.muls.push n else m.muls
           {m with s := s, muls := newMuls} else {m with s := s}
-      | _ => {m with s := (m.s.drop 1).toString}
+      | _ => {m with s := m.s.drop 1}
 
 /--
 `consumeAll m` repeatedly applies `updateMul` on `m`, until the string `m.s` becomes empty.
@@ -122,7 +111,7 @@ Eventually, it reports the array of accumulated products and the value of the `d
 -/
 partial
 def consumeAll (m : MulState) : Array Nat × Bool :=
-  if m.s == "" then (m.muls.reverse, m.do?)
+  if m.s.isEmpty then (m.muls.reverse, m.do?)
   else
     consumeAll (updateMul m)
 

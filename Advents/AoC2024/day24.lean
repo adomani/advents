@@ -113,7 +113,7 @@ def inputToState (dat : Array String) : state :=
   dat.foldl (init := {values := {}, gates := {}}) fun s i =>
     match i.splitOn with
     | [v, tf] =>
-      {s with values := s.values.insert (v.dropEnd 1).toString (tf == "1")}
+      {s with values := s.values.insert (v.dropSuffix ':').copy (tf == "1")}
     | [v1, op, v2, _, tgt] => {s with
         values := [v1, v2, tgt].foldl (init := s.values) fun vs n => (vs.alter n (some <| ·.getD none))
         gates := s.gates.insert  <| if v1 < v2 then (v1, op, v2, tgt) else (v2, op, v1, tgt)

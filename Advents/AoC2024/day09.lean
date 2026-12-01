@@ -50,7 +50,7 @@ structure DiskMap where
 /-- Converts the input into a valid `DiskMap`, to start (de-)fragmenting. -/
 def mkDiskMap (i : String) : DiskMap where
   posAndIDs :=
-    let (_, _, _, pids) : Nat × Nat × Nat × _ := i.trimAscii.toString.foldl (init := (0, 0, 0, {}))
+    let (_, _, _, pids) : Nat × Nat × Nat × _ := i.trimAscii.foldl (init := (0, 0, 0, {}))
       fun (seq, sz, free?, ps) c =>
         let lth := ("".push c).toNat!
         let sz' := sz + lth
