@@ -1,9 +1,6 @@
 import Advents.Utils
 open Std
 
-set_option doc.verso true
-set_option doc.verso.suggestions false
-
 namespace AoC2026_Day01
 
 open System in
@@ -58,6 +55,7 @@ def tallyMap {α β} [BEq β] [Hashable β] (dat : Array α) (f : α → Option 
 def part1 (dat : Array String) : Nat :=
   let tallied := tallyMap dat String.toNat?
   let sorted := tallied.toArray.qsort (·.2 > ·.2)
+  --dbg_trace "{sorted.size}\n{sorted.foldl (init := "") (· ++ s!"\n{·}")}"
   sorted[0]!.1 * sorted[1]!.1 * sorted[2]!.1
 
 #assert part1 atest == 186276

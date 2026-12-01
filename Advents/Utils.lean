@@ -257,7 +257,7 @@ Finally, the `answer` argument is optional: if it is not provided, `solve` will 
 for the computed value.
 
 Example usage:
-```lean
+```lean +error
 solve 1 15    -- parses the input as an array of strings, errors if answer does not match `15`
 solve 2 629   -- parses the input as an array of strings, errors if answer does not match `629`
 
