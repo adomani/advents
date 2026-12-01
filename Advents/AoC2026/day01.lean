@@ -37,24 +37,21 @@ def test := "57
 /-- `atest` is the test string for the problem, split into rows. -/
 def atest := (test.splitOn "\n").toArray
 
-/-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
-def part1 (dat : Array String) : Nat :=
-  let tallied : HashMap Nat Nat:= dat.foldl (init := ∅) fun tot n =>
-    if let some n := n.toNat? then
+def tallyMap {α β} [BEq β] [Hashable β] (dat : Array α) (f : α → Option β) : HashMap β Nat :=
+  dat.foldl (init := ∅) fun tot n =>
+    if let some n := f n then
       tot.alter n (some <| ·.getD 0 + 1)
     else tot
-  let sorted := tallied.toArray.qsort (·.2 > ·.2)
-  dbg_trace s!"{sorted[0]!} * {sorted[1]!} * {sorted[2]!}"
-  sorted[0]!.1 * sorted[1]!.1 * sorted[2]!.1
---def part1 (dat : String) : Nat := sorry
 
-run_cmd
-  let dat := atest
-  dbg_trace part1 dat
+/-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
+def part1 (dat : Array String) : Nat :=
+  let tallied := tallyMap dat String.toNat?
+  let sorted := tallied.toArray.qsort (·.2 > ·.2)
+  sorted[0]!.1 * sorted[1]!.1 * sorted[2]!.1
 
 #assert part1 atest == 186276
 
-set_option trace.profiler true in solve 1
+solve 1
 
 /-!
 #  Question 2
@@ -62,17 +59,12 @@ set_option trace.profiler true in solve 1
 
 /-- `part2 dat` takes as input the input of the problem and returns the solution to part 2. -/
 def part2 (dat : Array String) : Nat :=
-  let tallied : HashMap Nat Nat:= dat.foldl (init := ∅) fun tot n =>
-    if let some n := n.toNat? then
-      tot.alter n (some <| ·.getD 0 + 1)
-    else tot
+  let tallied := tallyMap dat String.toNat?
   let sorted := tallied.toArray.qsort (·.2 < ·.2)
-  dbg_trace s!"{sorted[0]!} * {sorted[1]!} * {sorted[2]!}"
   sorted[0]!.1 * sorted[1]!.1 * sorted[2]!.1
---def part2 (dat : String) : Nat :=
 
 #assert part2 atest == 193050
 
-set_option trace.profiler true in solve 2
+solve 2
 
 end AoC2026_Day01
