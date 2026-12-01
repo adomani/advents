@@ -1,9 +1,10 @@
 import Advents.Utils
 
-namespace Day01
+namespace AoC2025_Day01
 
+open System in
 /-- `input` is the location of the file with the data for the problem. -/
-def input : System.FilePath := "Advents/AoC2025/day01.input"
+def input : FilePath := ("Advents"/"AoC2025"/"day01" : FilePath).withExtension "input"
 
 /-!
 #  Question 1
@@ -85,4 +86,4 @@ def part2 (dat : Array String) : Nat :=
 
 solve 2 6166
 
-end Day01
+end AoC2025_Day01
