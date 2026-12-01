@@ -1,6 +1,11 @@
 name = "advents"
 defaultTargets = ["advents"]
 
+leanOptions = [
+  ["doc.verso", true],
+  ["doc.verso.suggestions", false],
+]
+
 [[require]]
 name = "batteries"
 git = "https://github.com/leanprover-community/batteries"
