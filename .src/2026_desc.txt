@@ -1,0 +1,12 @@
+-- Day 1
+The input is a list of IDs of gifts and we should tally their frequencies.
+
+### Description
+
+#### Part 1
+
+Find the 3 *most* common IDs and multiply them together.
+
+#### Part 2
+
+Find the 3 *least* common IDs and multiply them together.
