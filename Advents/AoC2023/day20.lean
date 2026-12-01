@@ -61,7 +61,7 @@ def parseOne (s : String) : String × Char × Array String :=
         if "broadcaster" = l then
           ("broadcaster", '@')
         else
-          (l.drop 1, l.front)
+          ((l.drop 1).copy, l.front)
       (nm, c, (r.splitOn ", ").toArray)
     | _ => dbg_trace s!"parseOne error on '{s}'"; default
 

@@ -58,9 +58,9 @@ and produces a `cols` whose component corresponding to `color` has value `<numbe
 rest is `0`. -/
 def stx_to_color_one (col : TSyntax `color) : TermElabM cols := unsafe do
   let (stx, dir) := ← match col with
-    | `(color| $nu:num red)   => return (nu, (1, 0, 0))
-    | `(color| $nu:num green) => return (nu, (0, 1, 0))
-    | `(color| $nu:num blue)  => return (nu, (0, 0, 1))
+    | `(color| $nu:num red)   => pure (nu, (1, 0, 0))
+    | `(color| $nu:num green) => pure (nu, (0, 1, 0))
+    | `(color| $nu:num blue)  => pure (nu, (0, 0, 1))
     | _  => throwUnsupportedSyntax
   let val ← Term.elabTerm stx none
   let val ← Term.evalTerm Nat (← inferType val) stx

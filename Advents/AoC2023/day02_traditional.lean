@@ -53,7 +53,7 @@ def get_color_number (s : String) : Nat × List cols :=
   let gameID := x[0]!
   let runs := ((x[1]!).splitOn ";").map (String.splitOn · ",")
   let colors_lists := runs.map fun x => x.map one_color
-  (String.toNat! (gameID.dropWhile (! Char.isDigit ·)), colors_lists.map List.sum)
+  ((gameID.dropWhile (! Char.isDigit ·)).toNat!, colors_lists.map List.sum)
 
 #assert
   get_color_number "Game 1: 3 blue, 4 red; 1 red, 2 green, 6 blue; 2 green" ==

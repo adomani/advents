@@ -37,7 +37,7 @@ def getInstrMvs (s : String) : (List Char × (List (String × (String × String)
       let part := rows.map fun a => match a with
         | [init, pair] =>
           let ps := pair.splitOn ", "
-          (init, ps[0]!.drop 1, ps[1]!.dropRight 1)
+          (init, (ps[0]!.dropPrefix '(').copy, (ps[1]!.dropSuffix ')').copy)
         | _ => dbg_trace "oh no!"; default
       (i.toList, part)
     | _ => dbg_trace "oh no!"; default

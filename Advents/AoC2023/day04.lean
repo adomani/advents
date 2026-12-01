@@ -39,8 +39,8 @@ def count_powers (l r : Array Nat) : Nat :=
 and returns the two  `Array` extracted from the two `<space_separated_nats>` substrings. -/
 def parseCard (s : String) : Array Nat × Array Nat :=
   let sdrop := s.dropWhile (· != ':')
-  if let [s1, s2] := sdrop.splitOn "|" then
-    (s1.getNats.toArray, s2.getNats.toArray)
+  if let [s1, s2] := sdrop.split '|' |>.toList then
+    (s1.copy.getNats.toArray, s2.copy.getNats.toArray)
   else
     default
 
