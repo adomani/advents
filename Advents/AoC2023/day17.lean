@@ -58,17 +58,6 @@ structure State where
   cools : HashMap Nat (Array (pos × Array dir)) := {(0, #[((0, 0), #[])])}
   heat : Nat := 0
 
-def moveState (s : State) : State := Id.run do
-  let some paths := s.cools[s.heat]? | return {s with heat := s.heat + 1}
-  let some lastPth := paths.back? | return {s with heat := s.heat + 1}
-  -- if we already have this path, then by construction the `heat` in `all` is smaller
-  -- so we just pop the path
-  if s.all.contains lastPth then
-    return {s with cools := s.cools.insert s.heat paths.pop}
-  else
-
-    return {s with all := s.all.insert lastPth s.heat, cools := s.cools.insert s.heat paths.pop}
-
 def extend (p : Array dir) (d : dir) : Array dir :=
   (if p.size ≤ 2 then p else p.drop 1).push d
 
@@ -90,6 +79,17 @@ def evolveActiveOne (gr : HashMap pos Nat) (all : Paths) (p : pos × Array dir) 
       newAll := added
       newActive := newActive.insert new (h + heat)
   pure (newAll, newActive)
+
+def moveState (s : State) : State := Id.run do
+  let some paths := s.cools[s.heat]? | return {s with heat := s.heat + 1}
+  let some lastPth := paths.back? | return {s with heat := s.heat + 1}
+  -- if we already have this path, then by construction the `heat` in `all` is smaller
+  -- so we just pop the path
+  if s.all.contains lastPth then
+    return {s with cools := s.cools.insert s.heat paths.pop}
+  else
+
+    return {s with all := s.all.insert lastPth s.heat, cools := s.cools.insert s.heat paths.pop}
 
 #eval do
   let gr := loadGridNats atest
