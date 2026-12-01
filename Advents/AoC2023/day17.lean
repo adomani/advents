@@ -62,10 +62,6 @@ structure State where
 
 def extend (p : Array dir) (d : dir) : Array dir :=
   if p.back? == some d then p.push d else #[d]
-  --let peq := p.reverse.takeWhile (· == d)
-  --let p' := p.reverse.take (peq.size + 1)
-  --let p := p'.reverse
-  --(if p.size ≤ 2 then p else p.drop 1).push d
 
 def extendPth (p : pos × Array dir) (d : dir) : Option (pos × Array dir) := Id.run do
   if p.2.back? == some d.rev then pure none else
@@ -102,7 +98,6 @@ def moveState (tgt : pos) (s : State) : State := Id.run do
 def part1 (dat : Array String) : Nat := Id.run do
   let gr := loadGridNats dat
   let tgt : pos := (gr.size.sqrt - 1, gr.size.sqrt - 1)
-  --let all : Paths := {(((0, 0), #[]), 0)}
   let mut s : State := ⟨gr, ∅, {(0, #[((0, 0), #[])])}, 0, false⟩
   let mut con := 0
   while  !s.found do
@@ -112,7 +107,7 @@ def part1 (dat : Array String) : Nat := Id.run do
 
 #assert part1 atest == 102
 
-set_option trace.profiler true in solve 1 1044
+--set_option trace.profiler true in solve 1 1044
 
 set_option trace.profiler true in
 -- 21s
@@ -135,87 +130,6 @@ set_option trace.profiler true in
   --    tot.insert (Prod.fst p) q
   --dbg_trace noDirs[((gr.size.sqrt - 1, gr.size.sqrt - 1) : pos)]? --toArray
   dbg_trace s.2.size --toArray
-
-#exit
-
-#eval do
-  let gr := loadGridNats atest
-  let all : Paths := {(((0, 0), #[]), 0)}
-  let p : pos × Array dir := ((0, 0), #[])
-  let ea := evolveActiveOne gr all p 0
-  dbg_trace ea.1.toArray
-  dbg_trace ea.2.toArray
-
-def evolveActive (gr : HashMap pos Nat) (s : State) : State  := Id.run do
-  let mut newAll := s.all
-  let mut newActive := ∅
-  for (p, h) in s.active do
-    let ea := evolveActiveOne gr newAll p h
-    newAll := ea.1
-    for (pactive, hactive) in ea.2 do
-      if let some present := newActive[pactive]? then
-        if hactive < present then
-          newActive := newActive.insert pactive hactive
-        else continue
-      else
-        newActive := newActive.insert pactive hactive
-  return ⟨newAll, newActive⟩
-
-#eval do
-  let gr := loadGridNats (← IO.FS.lines input)
-  let gr := loadGridNats atest
-  let all : Paths := {(((0, 0), #[]), 0)}
-  let mut s : State := ⟨all, all⟩
-  let mut con := 0
-  while con ≤ 35 && !s.active.isEmpty do
-    --con := con + 1
-    s := evolveActive gr s
-    dbg_trace s!"{con}: {s.active.size}"
-  --dbg_trace s.1.toArray
-  let noDirs : HashMap pos Nat := s.1.fold (init := ∅) fun tot p q =>
-    if let some h := tot[Prod.fst p]? then
-      if h ≤ q then tot else tot.insert (Prod.fst p) q
-    else
-      tot.insert (Prod.fst p) q
-  dbg_trace noDirs[((gr.size.sqrt - 1, gr.size.sqrt - 1) : pos)]? --toArray
-  dbg_trace s.2.size --toArray
-  --dbg_trace gr.size.sqrt
-
-def evolve (s : State) : State := Id.run do
-  if s.active.isEmpty then pure s else
-  let mut newActive : Paths := ∅
-
-  pure sorry
-
-instance : ToString Path where
-  toString p := s!"pos: {p.pos}\npath: {p.path}\nheat: {p.heat}"
-
-def move (dat : HashMap pos Nat) (p : Path) (d : dir) : Option Path := Id.run do
-  if p.path.back? == some d.rev then none else
-  let newPos := p.pos + d.toPos
-  let some newHeat := dat[newPos]? | none
-  if p.path == #[d, d, d] then none else
-  some {
-    p with
-    pos := newPos
-    path := extend p.path d
-    heat := p.heat + newHeat
-  }
-
-#eval do
-  let dat := atest
-  let grid := loadGridNats dat
-  draw <| drawHash grid dat.size dat.size
-  let mut start : Path := {}
-  IO.println start
-  let newDirs : Array dir := #[.R, .R, .D, .R, .R, .R, .U, .R, .R, .R, .D, .D, .R, .R, .D, .D, .R, .D, .D, .D, .R, .D, .D, .D, .L, .D, .D, .R]
-  for newDir in newDirs do
-    if let some st := move grid start newDir then
-      IO.println newDir
-      start := st
-      IO.println start
-    else
-      IO.println s!"{newDir} End of path"
 
 /-!
 #  Question 2
