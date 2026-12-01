@@ -1,5 +1,5 @@
 import Advents.Utils
-import Lean.Data.RBTree
+import Std.Data.TreeSet
 
 open Std
 
@@ -138,7 +138,6 @@ instance {α β} [Ord α] [Ord β] : Ord (α × β) where
     | .eq => compare x.2 y.2
     | g => g
 
-open Lean in
 /-- `findPaths dat` takes as input an array `dat` of strings and returns
 the array of all the lengths of the paths without repetitions in the maze
 determined by `dat`, sorted in descending order. -/
@@ -146,7 +145,7 @@ def findPaths (dat : Array String) : Array Nat :=
   let mz := getPos dat
   let sz := dat.size - 2
   Id.run do
-  let mut x : RBTree (Nat × Array (pos × pos)) (fun x y => compare x y) := RBTree.empty
+  let mut x : Std.TreeSet (Nat × Array (pos × pos)) compare := ∅
   x := x.insert (0, #[((0, 1), (1, 1))])
   let mut con := 0
   let mut tots := #[]

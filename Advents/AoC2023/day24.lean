@@ -61,7 +61,7 @@ partial
 def red (m : Array (Array Rat)) : Array (Array Rat) :=
   if m.size ≤ 1 then m else
     let firstIdxs := m.map fun row => row.toList.findIdx (· != 0)
-    let min := firstIdxs.minD m[0]!.size.succ
+    let min := firstIdxs.rangeMinD m[0]!.size.succ
     if min == m[0]!.size.succ then m else
       let fInd := (firstIdxs.findIdx? (· == min)).getD 0
       let m' := m.eraseIdx! fInd
