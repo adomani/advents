@@ -38,14 +38,16 @@ abbrev wires := HashSet (String × String)
 consisting of the string on the left of the input and the array of strings on the right. -/
 def getStringsOne1 (s : String) : String × Array String :=
   match s.splitOn " " with
-    | a::as => (a.dropRight 1, as.toArray)
+    | a::as => ((a.dropSuffix ':').copy, as.toArray)
     | _ => dbg_trace "oh no!"; default
 
 /-- `getStringsOne s` takes as input a string `s` and returns the list of ordered pairs
 consisting of the string on the left and each one of the strings on the right. -/
 def getStringsOne (s : String) : List (String × String) :=
   match s.splitOn " " with
-    | a::as => as.map (Prod.mk (a.dropRight 1)) ++ as.map (Prod.mk · (a.dropRight 1))
+    | a::as =>
+      let a := (a.dropSuffix ':').copy
+      as.map (Prod.mk a) ++ as.map (Prod.mk · a)
     | _ => dbg_trace "oh no!"; default
 
 /-- `getWires dat` converts the array of strings that is the input to a term of

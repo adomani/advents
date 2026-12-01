@@ -136,25 +136,20 @@ def _root_.Char.toDec (c : Char) : Nat :=
 
 #assert "0123456789abcdef".toList.map Char.toDec == List.range 16
 
-/-- `String.toDec s` takes as input a string `s`, assumes that it represents
+/-- `String.Slice.toDec s` takes as input a string slice `s`, assumes that it represents
 the digits of a hexadecimal number and returns the corresponding natural number. -/
-def _root_.String.toDec (s : String) : Nat :=
-  go s.toList.reverse where
-  /-- `go l` takes as input a list of characters, assumes that the entries represent
-  the digits of a hexadecimal number and converts the list to the corresponding
-  natural number.
-  This is an auxilliary function to `String.toDec`. -/
-  go : List Char → Nat
-    | [] => 0
-    | c::cs => c.toDec + 16 * go cs
+def _root_.String.Slice.toDec (s : String.Slice) : Nat :=
+  s.foldl (16 * · + ·.toDec) 0
 
-#assert "70c71".toDec == 461937
+#assert "70c71".toSlice.toDec == 461937
 
 /-- `getHexMvsOne s` takes as input a string `s` and returns
 the move encoded by the puzzle input. -/
 def getHexMvsOne (s : String) : mv :=
   match s.splitOn " " with
-    | [_, _, h] => ((h.dropRight 1).back, ((h.dropRight 2).drop 1).toDec)
+    | [_, _, h] =>
+      let hex := (h.dropPrefix "(#").dropSuffix ')'
+      (hex.back, (hex.dropEnd 1).toDec)
     | _ => dbg_trace "oh no!"; default
 
 /-- `getHexMvs dat` takes as input an array of strings `dat` and returns

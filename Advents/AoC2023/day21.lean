@@ -49,7 +49,7 @@ def findS (dat : Array String) : pos :=
         if dat[i]!.contains 'S' then
           x := i
       return x
-  (sx, (dat[sx]!.find (· == 'S')).byteIdx)
+  (sx, (dat[sx]!.find (· == 'S')).offset.byteIdx)
 
 #assert
   let dat := atest
@@ -63,7 +63,7 @@ def findS (dat : Array String) : pos :=
 def findRk (dat : Array String) : pos :=
   match dat.findIdx? (String.contains · '#') with
     | none => dbg_trace "no rocks!"; default
-    | some s => (s, (dat[s]!.find (· == '#')).byteIdx)
+    | some s => (s, (dat[s]!.find (· == '#')).offset.byteIdx)
 
 #assert findRk atest == (1, 5)
 #assert findRk (← IO.FS.lines input) == (1, 19)

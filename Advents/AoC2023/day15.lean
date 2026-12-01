@@ -32,18 +32,14 @@ def convOne (curr : Nat) (c : Char) : Nat :=
 
 /-- `convert s` takes as input a string and
 returns the outcome of the `HASH` algorithm on `s`. -/
-def convert (s : String) : Nat :=
-  convC 0 s.toList where
-  /-- The internal function of `convert` for computing the `HASH` algorithm. -/
-  convC : Nat → List Char → Nat
-    | n, c::cs => convC (convOne n c) cs
-    | n, []    => n
+def convert (s : String.Slice) : Nat :=
+  s.foldl convOne 0
 
 #assert convert Hash == 52
 
 /-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
 def part1 (dat : String) : Nat :=
-  let dat := (if dat.back == '\n' then dat.dropRight 1 else dat).splitOn ","
+  let dat := (dat.dropSuffix '\n').split ',' |>.toList
   (dat.map convert).sum
 
 #assert part1 test == 1320
@@ -57,22 +53,22 @@ solve 1 510013 file
 /-- returns the box number for the input string. -/
 def findBox (s : String) : Nat :=
   if s.back == '-' then
-    convert (s.dropRight 1)
+    convert (s.dropEnd 1)
   else
-    convert (s.splitOn "=")[0]!
+    convert (s.takeWhile (· != '='))
 
 #assert convert "rn" == 0
 
 variable (dat : Array (Array String)) in
 /-- assumes that `s` ends with `-`, removes
-the first lens with label `s.dropRight 1`. -/
+the first lens with label `s.dropEnd 1`. -/
 def actOneSub (s : String) : Array (Array String) :=
   if h : dat.size = 0 then
     #[]
   else
     let lab := findBox s
     let pos : Fin dat.size := ⟨lab % dat.size, Nat.mod_lt _ (Nat.pos_of_ne_zero h)⟩
-    let repl := (dat[pos].find? (String.isPrefixOf ((s.dropRight 1).push '='))).getD ""
+    let repl := (dat[pos].find? (String.isPrefixOf ((s.dropEnd 1).copy.push '='))).getD ""
     dat.set pos (dat[lab]!.erase repl)
 
 variable (dat : Array (Array String)) in
@@ -113,7 +109,7 @@ def focPowOne (a : Array String) : Nat :=
 
 /-- `part2 dat` takes as input the input of the problem and returns the solution to part 2. -/
 def part2 (dat : String) : Nat :=
-  let dat := (if dat.back == '\n' then dat.dropRight 1 else dat).splitOn ","
+  let dat := (dat.dropSuffix '\n').split ',' |>.toList |>.map (·.copy)
   let alls := (Array.range 256).zipWith (Nat.succ · * ·) ((combine dat).map focPowOne)
   alls.sum
 

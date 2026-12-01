@@ -52,7 +52,7 @@ def mv (x : pos) (vis : Array pos) : pos :=
 the starting position `S`. -/
 def findS (dat : Array String) : pos :=
   let lin := (dat.findIdx? (String.contains · 'S')).getD 0
-  let loc := (dat[lin]!.find (· == 'S')).byteIdx
+  let loc := (dat[lin]!.find (· == 'S')).offset.byteIdx
   (lin, loc)
 
 /-- given a region of characters and a position `X`,
