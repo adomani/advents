@@ -54,9 +54,11 @@ def addPath (ps : Paths) (p : pos × Array dir) (h : Nat) : Option Paths :=
 
 
 structure State where
+  grid :  HashMap pos Nat
   all : Paths := {}
   cools : HashMap Nat (Array (pos × Array dir)) := {(0, #[((0, 0), #[])])}
   heat : Nat := 0
+  found : Bool := false
 
 def extend (p : Array dir) (d : dir) : Array dir :=
   (if p.size ≤ 2 then p else p.drop 1).push d
@@ -68,19 +70,17 @@ def extendPth (p : pos × Array dir) (d : dir) : Option (pos × Array dir) := Id
   some (newPos, extend p.2 d)
 
 def evolveActiveOne (gr : HashMap pos Nat) (all : Paths) (p : pos × Array dir) (h : Nat) :
-    Paths × Paths  := Id.run do
-  let mut newAll := all
-  let mut newActive : Paths := ∅
+    HashMap Nat (Array (pos × Array dir))  := Id.run do
+  let mut newActive : HashMap Nat (Array (pos × Array dir)) := ∅
   let dirs : Array dir := #[.U, .L, .D, .R]
   for d in dirs do
-      let some new := extendPth p d | continue
-      let some heat := gr[new.1]? | continue
-      let some added := addPath newAll new (h + heat) | continue
-      newAll := added
-      newActive := newActive.insert new (h + heat)
-  pure (newAll, newActive)
+    let some new := extendPth p d | continue
+    let some heat := gr[new.1]? | continue
+    if all.contains new then continue
+    newActive := newActive.alter (h + heat) (·.getD #[] |>.push new)
+  pure newActive
 
-def moveState (s : State) : State := Id.run do
+def moveState (tgt : pos) (s : State) : State := Id.run do
   let some paths := s.cools[s.heat]? | return {s with heat := s.heat + 1}
   let some lastPth := paths.back? | return {s with heat := s.heat + 1}
   -- if we already have this path, then by construction the `heat` in `all` is smaller
@@ -88,8 +88,35 @@ def moveState (s : State) : State := Id.run do
   if s.all.contains lastPth then
     return {s with cools := s.cools.insert s.heat paths.pop}
   else
+    let newActive := evolveActiveOne s.grid s.all lastPth s.heat
+    let mut merged := s.cools.insert s.heat paths.pop
+    for (newHeat, newPaths) in newActive do
+      merged := merged.alter newHeat (·.getD #[] ++ newPaths)
+    return {s with all := s.all.insert lastPth s.heat, cools := merged, found := lastPth.1 == tgt}
 
-    return {s with all := s.all.insert lastPth s.heat, cools := s.cools.insert s.heat paths.pop}
+set_option trace.profiler true in
+-- 21s
+#eval do
+  let gr := loadGridNats (← IO.FS.lines input)
+  let gr := loadGridNats atest
+  let tgt : pos := (gr.size.sqrt - 1, gr.size.sqrt - 1)
+  --let all : Paths := {(((0, 0), #[]), 0)}
+  let mut s : State := ⟨gr, ∅, {(0, #[((0, 0), #[])])}, 0, false⟩
+  let mut con := 0
+  while  !s.found do
+    con := con + 1
+    s := moveState tgt s
+  dbg_trace s!"{con}: {s.found} {s.cools.size} s.heat: {s.heat}"
+  --dbg_trace s.1.toArray
+  --let noDirs : HashMap pos Nat := s.1.fold (init := ∅) fun tot p q =>
+  --  if let some h := tot[Prod.fst p]? then
+  --    if h ≤ q then tot else tot.insert (Prod.fst p) q
+  --  else
+  --    tot.insert (Prod.fst p) q
+  --dbg_trace noDirs[((gr.size.sqrt - 1, gr.size.sqrt - 1) : pos)]? --toArray
+  dbg_trace s.2.size --toArray
+
+#exit
 
 #eval do
   let gr := loadGridNats atest
