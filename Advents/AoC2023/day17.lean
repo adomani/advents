@@ -54,8 +54,20 @@ def addPath (ps : Paths) (p : pos × Array dir) (h : Nat) : Option Paths :=
 
 
 structure State where
-  all : Paths := {(((0, 0), #[]), 0)}
-  active : Paths := all
+  all : Paths := {}
+  cools : HashMap Nat (Array (pos × Array dir)) := {(0, #[((0, 0), #[])])}
+  heat : Nat := 0
+
+def moveState (s : State) : State := Id.run do
+  let some paths := s.cools[s.heat]? | return {s with heat := s.heat + 1}
+  let some lastPth := paths.back? | return {s with heat := s.heat + 1}
+  -- if we already have this path, then by construction the `heat` in `all` is smaller
+  -- so we just pop the path
+  if s.all.contains lastPth then
+    return {s with cools := s.cools.insert s.heat paths.pop}
+  else
+
+    return {s with all := s.all.insert lastPth s.heat, cools := s.cools.insert s.heat paths.pop}
 
 def extend (p : Array dir) (d : dir) : Array dir :=
   (if p.size ≤ 2 then p else p.drop 1).push d
@@ -95,27 +107,32 @@ def evolveActive (gr : HashMap pos Nat) (s : State) : State  := Id.run do
     newAll := ea.1
     for (pactive, hactive) in ea.2 do
       if let some present := newActive[pactive]? then
-        if present > hactive then
+        if hactive < present then
           newActive := newActive.insert pactive hactive
         else continue
       else
         newActive := newActive.insert pactive hactive
   return ⟨newAll, newActive⟩
 
-#exit
 #eval do
+  let gr := loadGridNats (← IO.FS.lines input)
   let gr := loadGridNats atest
   let all : Paths := {(((0, 0), #[]), 0)}
   let mut s : State := ⟨all, all⟩
   let mut con := 0
-  while con ≤ 30 do
-    con := con + 1
+  while con ≤ 35 && !s.active.isEmpty do
+    --con := con + 1
     s := evolveActive gr s
     dbg_trace s!"{con}: {s.active.size}"
   --dbg_trace s.1.toArray
-    let noDirs : HashMap pos Nat := s.1.fold (init := ∅) fun tot p q => tot.insert (Prod.fst p) q
-    dbg_trace noDirs[((12, 12) : pos)]? --toArray
+  let noDirs : HashMap pos Nat := s.1.fold (init := ∅) fun tot p q =>
+    if let some h := tot[Prod.fst p]? then
+      if h ≤ q then tot else tot.insert (Prod.fst p) q
+    else
+      tot.insert (Prod.fst p) q
+  dbg_trace noDirs[((gr.size.sqrt - 1, gr.size.sqrt - 1) : pos)]? --toArray
   dbg_trace s.2.size --toArray
+  --dbg_trace gr.size.sqrt
 
 def evolve (s : State) : State := Id.run do
   if s.active.isEmpty then pure s else
