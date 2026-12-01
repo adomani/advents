@@ -50,7 +50,7 @@ def drawSC (sc : SeaCucumbers) : IO Unit :=
   draw <| drawHash sc.cc sc.h sc.w
 
 /--
-info: --0123456789-
+info: __0123456789_
 0|v   >> vv>|
 1| vv>> vv  |
 2|>> >v>   v|
@@ -60,7 +60,7 @@ info: --0123456789-
 6| vv  > >v |
 7|v v  >>v v|
 8|    v  v >|
---0123456789-
+¯¯0123456789¯
 -/
 #guard_msgs in
 #eval drawSC (inputToSC atest)
