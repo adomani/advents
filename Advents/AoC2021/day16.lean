@@ -55,10 +55,8 @@ def hexToString (s : String) : String :=
 Interpret a string consisting of `0`s and `1` as a number written in binary and
 convert it into the corresponding natural number.
 -/
-partial
-def bitToNat (s : String) : Nat :=
-  if s == "" then 0 else
-  (if String.Pos.Raw.get s 0 == '0' then 0 else 2 ^ (s.length - 1)) + bitToNat (s.drop 1)
+def bitToNat (s : String.Slice) : Nat :=
+  s.foldl (fun n c => 2 * n + if c == '0' then 0 else 1) 0
 
 /-- A `Packet` is the structure encoding the "packets" of the problem.  A `Packet` has
 * a `version` obtained from a 3-digit binay number;
@@ -85,7 +83,7 @@ Extract the binary number formed by the first `n` digits in `s` and return its v
 and the rest of the string.
 This is mostly useful to avoid forgetting to do the right thing!
 -/
-def _root_.String.read (s : String) (n : Nat) : Nat × String :=
+def _root_.String.Slice.read (s : String.Slice) (n : Nat) : Nat × String.Slice :=
   (bitToNat <| s.take n, s.drop n)
 
 /--
@@ -93,10 +91,10 @@ Implements the decoding of the final digits of a packet that has already been
 identified as a literal.
 Returns the correspoding natural number, plus whatever has not been parsed of the string.
 -/
-def decodeLiteral (s : String) : Nat × String := Id.run do
+def decodeLiteral (s : String.Slice) : Nat × String.Slice := Id.run do
   let mut digits := ""
   let mut s := s
-  while String.Pos.Raw.get s 0 == '1' do
+  while s.startsWith '1' do
     digits := digits ++ (s.drop 1).take 4
     s := s.drop 5
   digits := digits ++ (s.drop 1).take 4
@@ -110,7 +108,7 @@ before starting to encode new packets.
 
 This will likely have to be re-implemented.
 -/
-def decodeOne (s : String) : Packet × String :=
+def decodeOne (s : String.Slice) : Packet × String.Slice :=
   let (ver, s) := s.read 3
   let (ID, s) := s.read 3
   let (lth, lit, s) :=
@@ -129,7 +127,7 @@ Puts together the previous decoding functions to return a "flattened out" packet
 The tree-structure of the packets is lost, but this is not needed for part 1.
 -/
 partial
-def decodeAll (s : String) : Array Packet :=
+def decodeAll (s : String.Slice) : Array Packet :=
   if s.all (· == '0') then #[]
   else
     let (p, s) := decodeOne s
