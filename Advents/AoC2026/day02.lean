@@ -55,7 +55,7 @@ If the program is empty, then it returns the unchanged state.
 def move (s : State) : State := Id.run do
   let n :: p := s.prog | return s
   let newStep := dist s.curr n
-  return {s with curr := (s.curr + newStep) % seq.length, prog := p, dist := s.dist + newStep}
+  return {s with curr := n, prog := p, dist := s.dist + newStep}
 
 /-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
 def part1 (dat : String) : Nat := Id.run do
@@ -128,7 +128,7 @@ def newMove (s : NewState) : NewState := Id.run do
   let some idx := nextIdx s.prog s.curr | return s
   let newStep := dist s.curr idx
   return {s with
-    curr := (s.curr + newStep) % seq.length
+    curr := idx
     prog := s.prog.modify idx (· - 1)
     dist := s.dist + newStep
   }
