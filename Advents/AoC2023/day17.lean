@@ -43,11 +43,11 @@ def extendPth (p : pos × dir) (d : dir) : Option (pos × dir) := Id.run do
   let newPos := p.1 + d.toPos
   some (newPos, d)
 
-def extendPthBy (p : pos × dir) (d : dir) (steps : Nat) : Array (pos × dir) := Id.run do
+def extendPthBy (p : pos × dir) (d : dir) (high : Nat) : Array (pos × dir) := Id.run do
   let mut con := 0
   let mut answer := #[]
   let mut current := p
-  while con < steps do
+  while con < high do
     con := con + 1
     let some new := extendPth current d | return answer
     current := new
@@ -59,22 +59,25 @@ def uniformiseDir : dir → dir
   | .R => .L
   | s => s
 
-def evolveActiveOne (gr : HashMap pos Nat) (all : Paths) (p : pos × dir) (h : Nat) (steps : Nat) :
+def evolveActiveOne (gr : HashMap pos Nat) (all : Paths) (p : pos × dir) (h low high : Nat) :
     HashMap Nat (Array (pos × dir))  := Id.run do
   let mut newActive : HashMap Nat (Array (pos × dir)) := ∅
   let dirs : Array dir := (#[.U, .L, .D, .R].erase p.2).erase p.2.rev
   for d in dirs do
-    let news := extendPthBy p d steps
+    let news := extendPthBy p d high
     let mut totHeat := 0
+    let mut con := 0
     for new in news do
       let some heat := gr[new.1]? | continue
       totHeat := totHeat + heat
+      con := con + 1
       let uniNew := (new.1, uniformiseDir new.2)
       if all.contains uniNew then continue
-      newActive := newActive.alter (h + totHeat) (·.getD #[] |>.push uniNew)
+      if low ≤ con then
+        newActive := newActive.alter (h + totHeat) (·.getD #[] |>.push uniNew)
   pure newActive
 
-def moveState (tgt : pos) (s : State) : State := Id.run do
+def moveState (tgt : pos) (s : State) (low step : Nat) : State := Id.run do
   let some paths := s.cools[s.heat]? | return {s with heat := s.heat + 1}
   let some lastPth := paths.back? | return {s with heat := s.heat + 1}
   -- if we already have this path, then by construction the `heat` in `all` is smaller
@@ -82,7 +85,7 @@ def moveState (tgt : pos) (s : State) : State := Id.run do
   if s.all.contains lastPth then
     return {s with cools := s.cools.insert s.heat paths.pop}
   else
-    let newActive := evolveActiveOne s.grid s.all lastPth s.heat 3
+    let newActive := evolveActiveOne s.grid s.all lastPth s.heat low step
     let mut merged := s.cools.insert s.heat paths.pop
     for (newHeat, newPaths) in newActive do
       merged := merged.alter newHeat (·.getD #[] ++ newPaths)
@@ -96,45 +99,30 @@ def part1 (dat : Array String) : Nat := Id.run do
   let mut con := 0
   while  !s.found do
     con := con + 1
-    s := moveState tgt s
+    s := moveState tgt s 1 3
   s.heat
 
 #assert part1 atest == 102
 
 set_option trace.profiler true in solve 1 1044
 
-set_option trace.profiler true in
--- 21s
-#eval do
-  let gr := loadGridNats atest
-  let gr := loadGridNats (← IO.FS.lines input)
-  let tgt : pos := (gr.size.sqrt - 1, gr.size.sqrt - 1)
-  --let all : Paths := {(((0, 0), #[]), 0)}
-  let mut s : State := ⟨gr, ∅, {(0, #[((0, 0), dir.D), ((0, 0), dir.R)])}, 0, false⟩
-  let mut con := 0
-  while  !s.found do
-    con := con + 1
-    s := moveState tgt s
-  dbg_trace s!"{con}: {s.found} {s.cools.size} s.heat: {s.heat}"
-  --dbg_trace s.1.toArray
-  --let noDirs : HashMap pos Nat := s.1.fold (init := ∅) fun tot p q =>
-  --  if let some h := tot[Prod.fst p]? then
-  --    if h ≤ q then tot else tot.insert (Prod.fst p) q
-  --  else
-  --    tot.insert (Prod.fst p) q
-  --dbg_trace noDirs[((gr.size.sqrt - 1, gr.size.sqrt - 1) : pos)]? --toArray
-  dbg_trace s.2.size --toArray
-
 /-!
 #  Question 2
 -/
 
 /-- `part2 dat` takes as input the input of the problem and returns the solution to part 2. -/
-def part2 (dat : Array String) : Nat := sorry
---def part2 (dat : String) : Nat :=
+def part2 (dat : Array String) : Nat := Id.run do
+  let gr := loadGridNats dat
+  let tgt : pos := (gr.size.sqrt - 1, gr.size.sqrt - 1)
+  let mut s : State := ⟨gr, ∅, {(0, #[((0, 0), .U), ((0, 0), .L)])}, 0, false⟩
+  let mut con := 0
+  while  !s.found do
+    con := con + 1
+    s := moveState tgt s 4 10
+  s.heat
 
---#assert part2 atest == ???
+#assert part2 atest == 94
 
---set_option trace.profiler true in solve 2
+set_option trace.profiler true in solve 2 1227
 
 end AoC2023_Day17
