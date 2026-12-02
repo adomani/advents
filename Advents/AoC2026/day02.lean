@@ -12,7 +12,7 @@ def input : FilePath := ("Advents"/"AoC2026"/"day02" : FilePath).withExtension "
 -/
 
 /-- `test` is the test string for the problem. -/
-def test := ""
+def test := "obbvb"
 
 /-- `atest` is the test string for the problem, split into rows. -/
 def atest := (test.splitOn "\n").toArray
