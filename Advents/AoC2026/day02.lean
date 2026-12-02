@@ -1,5 +1,4 @@
 import Advents.Utils
-open Std
 
 namespace AoC2026_Day02
 
@@ -25,7 +24,6 @@ structure State where
   dist : Nat := 0
 
 def dist (a b : Nat) : Nat :=
-  --dbg_trace (a, b)
   if a < b then
     b - a
   else
@@ -41,7 +39,6 @@ def convert (s : String) : List Nat :=
 def move (s : State) : State := Id.run do
   let n :: p := s.prog | return s
   let newStep := dist s.curr n
-  --dbg_trace s!"newStep: {newStep}"
   return {s with curr := (s.curr + newStep) % seq.length, prog := p, dist := s.dist + newStep}
 
 /-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
