@@ -17,16 +17,22 @@ def test := "obbvb"
 def seq : String := "roygbv"
 
 /--
-The state for the first part:
+The state for the two parts:
 * {lean}`State.curr` is the colour that we currently occupy,
 * {lean}`State.prog` is the program containing the remaining instructions,
 * {lean}`State.dist` is the distance traveled so far.
+
+For part 1, the encoding of the program is the {lean}`List` of characters, converted to natural
+numbers.
+
+For part 2, the encoding of the program is the array whose `i`-th entry is the count of how many
+letters of the `i`-th colour we have left.
 -/
-structure State where
+structure State (α) where
   /-- {lean}`State.curr` is the colour that we currently occupy. -/
   curr : Nat := 0
   /-- {lean}`State.prog` is the program containing the remaining instructions. -/
-  prog : List Nat
+  prog : α
   /-- {lean}`State.dist` is the distance traveled so far. -/
   dist : Nat := 0
 
@@ -40,7 +46,7 @@ def stepsTo (a b : Nat) : Nat :=
   else
     seq.length + b - a
 
-instance : ToString State where
+instance [ToString α] : ToString (State α) where
   toString s := s!"curr: {s.curr}\nprog: {s.prog}\ndist: {s.dist}"
 
 /-- Replaces a string with the list of positions that its characters take in {lean}`seq`. -/
@@ -52,7 +58,7 @@ def convert (s : String) : List Nat :=
 The main update of {lean}`State`: returns the state after executing the next step in the program.
 If the program is empty, then it returns the unchanged state.
 -/
-def move (s : State) : State := Id.run do
+def move (s : State (List Nat)) : State (List Nat) := Id.run do
   let n :: p := s.prog | return s
   let newStep := stepsTo s.curr n
   return {s with curr := n, prog := p, dist := s.dist + newStep}
@@ -60,7 +66,7 @@ def move (s : State) : State := Id.run do
 /-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
 def part1 (dat : String) : Nat := Id.run do
   let dat := convert dat.trimAscii.toString
-  let mut s : State := {prog := dat}
+  let mut s : State (List Nat) := {prog := dat}
   while !s.prog.isEmpty do
     s := move s
   return s.dist
@@ -75,26 +81,6 @@ solve 1 3600 file
 /-!
 #  Question 2
 -/
-
-/--
-The state for the second part:
-* {lean}`NewState.curr` is the colour that we currently occupy,
-* {lean}`NewState.prog` is the program containing the remaining instructions,
-* {lean}`NewState.dist` is the distance traveled so far.
-
-The encoding of the program is the array whose `i`-th entry is the count of how many letters
-of the `i`-th colour we have left.
--/
-structure NewState where
-  /-- {lean}`NewState.curr` is the colour that we currently occupy. -/
-  curr : Nat := 0
-  /-- {lean}`NewState.prog` is the program containing the remaining instructions. -/
-  prog : Array Nat
-  /-- {lean}`NewState.dist` is the distance traveled so far. -/
-  dist : Nat := 0
-
-instance : ToString NewState where
-  toString s := s!"curr: {s.curr}\nprog: {s.prog}\ndist: {s.dist}"
 
 /--
 Converts a list `s` of instructions to the array whose `i`-th entry is the count of how many
@@ -121,10 +107,10 @@ def nextIdx (s : Array Nat) (p : Nat) : Option Nat :=
     some (nonzero.size - 1)
 
 /--
-The main update of {lean}`NewState`: returns the state after executing the next step in the program.
-Returns the unchanged {lean}`NewState` if the program contains only zero entries.
+The main update of {lean}`State (Array Nat)`: returns the state after executing the next step in the program.
+Returns the unchanged {lean}`State (Array Nat)` if the program contains only zero entries.
 -/
-def newMove (s : NewState) : NewState := Id.run do
+def newMove (s : State (Array Nat)) : State (Array Nat) := Id.run do
   let some idx := nextIdx s.prog s.curr | return s
   let newStep := stepsTo s.curr idx
   return {s with
@@ -136,7 +122,7 @@ def newMove (s : NewState) : NewState := Id.run do
 /-- `part2 dat` takes as input the input of the problem and returns the solution to part 2. -/
 def part2 (dat : String) : Nat := Id.run do
   let dat := convert dat.trimAscii.toString
-  let mut s : NewState := {prog := tally dat}
+  let mut s : State (Array Nat) := {prog := tally dat}
   while s.prog.sum != 0 do
     s := newMove s
   return s.dist
