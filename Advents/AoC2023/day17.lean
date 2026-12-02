@@ -29,11 +29,6 @@ def test := "2413432311323
 /-- `atest` is the test string for the problem, split into rows. -/
 def atest := (test.splitOn "\n").toArray
 
-structure Path where
-  pos : pos := (0, 0)
-  path : dir
-  heat : Nat := 0
-
 abbrev Paths := HashMap (pos × dir) Nat
 
 structure State where
@@ -42,9 +37,6 @@ structure State where
   cools : HashMap Nat (Array (pos × dir)) := {(0, #[((0, 0), .L), ((0, 0), .U)])}
   heat : Nat := 0
   found : Bool := false
-
-def extend (p : Array dir) (d : dir) : Array dir :=
-  if p.back? == some d then p.push d else #[d]
 
 def extendPth (p : pos × dir) (d : dir) : Option (pos × dir) := Id.run do
   if p.2 == d.rev then pure none else
@@ -66,7 +58,6 @@ def uniformiseDir : dir → dir
   | .D => .U
   | .R => .L
   | s => s
-
 
 def evolveActiveOne (gr : HashMap pos Nat) (all : Paths) (p : pos × dir) (h : Nat) (steps : Nat) :
     HashMap Nat (Array (pos × dir))  := Id.run do
