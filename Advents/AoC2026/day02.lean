@@ -17,26 +17,6 @@ def test := "obbvb"
 def seq : String := "roygbv"
 
 /--
-The state for the two parts:
-* {lean}`State.curr` is the colour that we currently occupy,
-* {lean}`State.prog` is the program containing the remaining instructions,
-* {lean}`State.dist` is the distance traveled so far.
-
-For part 1, the encoding of the program is the {lean}`List` of characters, converted to natural
-numbers.
-
-For part 2, the encoding of the program is the array whose `i`-th entry is the count of how many
-letters of the `i`-th colour we have left.
--/
-structure State (α : Type) where
-  /-- {lean}`State.curr` is the colour that we currently occupy. -/
-  curr : Nat := 0
-  /-- {lean}`State.prog` is the program containing the remaining instructions. -/
-  prog : α
-  /-- {lean}`State.dist` is the distance traveled so far. -/
-  dist : Nat := 0
-
-/--
 Returns the number of steps that it takes to go from `a` to `b`,
 looping cyclically *also in the case in which `a = b`*.
 -/
@@ -46,9 +26,6 @@ def stepsTo (a b : Nat) : Nat :=
   else
     seq.length + b - a
 
-instance {α : Type} [ToString α] : ToString (State α) where
-  toString s := s!"curr: {s.curr}\nprog: {s.prog}\ndist: {s.dist}"
-
 /--
 Replaces a string with the list of positions that its characters take in {lean}`seq`,
 dropping characters that do not appear in {lean}`seq`.
@@ -56,23 +33,12 @@ dropping characters that do not appear in {lean}`seq`.
 def convert (s : String) : List Nat :=
   s.chars.toList.filterMap seq.toList.idxOf?
 
-/--
-The main update of {lean}`State (List Nat)`: returns the state after executing the next step in
-the program.
-
-If the program is empty, then it returns the unchanged state.
--/
-def move (s : State (List Nat)) : State (List Nat) := Id.run do
-  let n :: p := s.prog | return s
-  let newStep := stepsTo s.curr n
-  return {s with curr := n, prog := p, dist := s.dist + newStep}
-
 /-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
-def part1 (dat : String) : Nat := Id.run do
-  let mut s : State (List Nat) := {prog := convert dat}
-  while !s.prog.isEmpty do
-    s := move s
-  return s.dist
+def part1 (dat : String) : Nat :=
+  let c := convert dat
+  let (dist, _) := c.foldl (init := (0, 0)) fun (dist, prev) curr =>
+    (dist + stepsTo prev curr, curr)
+  dist
 
 #assert part1 test == 16
 #assert part1 "roygbv" == 11
@@ -101,6 +67,29 @@ Returns `none` if all entries of `s` are `0`.
 -/
 def nextIdx (s : Array Nat) (p : Nat) : Option Nat :=
   (List.range s.size).map (fun k => (p + s.size - k) % s.size) |>.find? (s[·]! != 0)
+
+/--
+The state for the two parts:
+* {lean}`State.curr` is the colour that we currently occupy,
+* {lean}`State.prog` is the program containing the remaining instructions,
+* {lean}`State.dist` is the distance traveled so far.
+
+For part 1, the encoding of the program is the {lean}`List` of characters, converted to natural
+numbers.
+
+For part 2, the encoding of the program is the array whose `i`-th entry is the count of how many
+letters of the `i`-th colour we have left.
+-/
+structure State (α : Type) where
+  /-- {lean}`State.curr` is the colour that we currently occupy. -/
+  curr : Nat := 0
+  /-- {lean}`State.prog` is the program containing the remaining instructions. -/
+  prog : α
+  /-- {lean}`State.dist` is the distance traveled so far. -/
+  dist : Nat := 0
+
+instance {α : Type} [ToString α] : ToString (State α) where
+  toString s := s!"curr: {s.curr}\nprog: {s.prog}\ndist: {s.dist}"
 
 /--
 The main update of {lean}`State (Array Nat)`: returns the state after executing the next step in
