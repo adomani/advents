@@ -49,13 +49,16 @@ def stepsTo (a b : Nat) : Nat :=
 instance [ToString α] : ToString (State α) where
   toString s := s!"curr: {s.curr}\nprog: {s.prog}\ndist: {s.dist}"
 
-/-- Replaces a string with the list of positions that its characters take in {lean}`seq`. -/
+/-- Replaces a string with the list of positions that its characters take in {lean}`seq`,
+dropping characters that do not appear in {lean}`seq`. -/
 def convert (s : String) : List Nat :=
   let chars := s.chars.toList
-  chars.map seq.toList.idxOf
+  chars.filterMap fun c => if seq.contains c then some (seq.toList.idxOf c) else none
 
 /--
-The main update of {lean}`State`: returns the state after executing the next step in the program.
+The main update of {lean}`State (List Nat)`: returns the state after executing the next step in
+the program.
+
 If the program is empty, then it returns the unchanged state.
 -/
 def move (s : State (List Nat)) : State (List Nat) := Id.run do
@@ -107,7 +110,9 @@ def nextIdx (s : Array Nat) (p : Nat) : Option Nat :=
     some (nonzero.size - 1)
 
 /--
-The main update of {lean}`State (Array Nat)`: returns the state after executing the next step in the program.
+The main update of {lean}`State (Array Nat)`: returns the state after executing the next step in
+the program.
+
 Returns the unchanged {lean}`State (Array Nat)` if the program contains only zero entries.
 -/
 def newMove (s : State (Array Nat)) : State (Array Nat) := Id.run do
