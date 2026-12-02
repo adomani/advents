@@ -101,7 +101,7 @@ Converts a list `s` of instructions to the array whose `i`-th entry is the count
 letters of the `i`-th colour there are in `s`.
 -/
 def tally (s : List Nat) : Array Nat :=
-  (Array.range 6).map s.count
+  (Array.range seq.length).map s.count
 
 /--
 Computes the index of the first non-zero entry of `s` that has position at most `p`,
@@ -135,7 +135,7 @@ def newMove (s : NewState) : NewState := Id.run do
 
 /-- `part2 dat` takes as input the input of the problem and returns the solution to part 2. -/
 def part2 (dat : String) : Nat := Id.run do
-  let dat := convert dat
+  let dat := convert dat.trimAscii.toString
   let mut s : NewState := {prog := tally dat}
   while s.prog.sum != 0 do
     s := newMove s
