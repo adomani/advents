@@ -31,36 +31,56 @@ def atest := (test.splitOn "\n").toArray
 
 structure Path where
   pos : pos := (0, 0)
-  path : Array dir := #[]
+  path : dir
   heat : Nat := 0
 
-abbrev Paths := HashMap (pos × Array dir) Nat
+abbrev Paths := HashMap (pos × dir) Nat
 
 structure State where
   grid :  HashMap pos Nat
   all : Paths := {}
-  cools : HashMap Nat (Array (pos × Array dir)) := {(0, #[((0, 0), #[])])}
+  cools : HashMap Nat (Array (pos × dir)) := {(0, #[((0, 0), .L), ((0, 0), .U)])}
   heat : Nat := 0
   found : Bool := false
 
 def extend (p : Array dir) (d : dir) : Array dir :=
   if p.back? == some d then p.push d else #[d]
 
-def extendPth (p : pos × Array dir) (d : dir) : Option (pos × Array dir) := Id.run do
-  if p.2.back? == some d.rev then pure none else
+def extendPth (p : pos × dir) (d : dir) : Option (pos × dir) := Id.run do
+  if p.2 == d.rev then pure none else
   let newPos := p.1 + d.toPos
-  if p.2 == #[d, d, d] then pure none else
-  some (newPos, extend p.2 d)
+  some (newPos, d)
 
-def evolveActiveOne (gr : HashMap pos Nat) (all : Paths) (p : pos × Array dir) (h : Nat) :
-    HashMap Nat (Array (pos × Array dir))  := Id.run do
-  let mut newActive : HashMap Nat (Array (pos × Array dir)) := ∅
-  let dirs : Array dir := #[.U, .L, .D, .R]
+def extendPthBy (p : pos × dir) (d : dir) (steps : Nat) : Array (pos × dir) := Id.run do
+  let mut con := 0
+  let mut answer := #[]
+  let mut current := p
+  while con < steps do
+    con := con + 1
+    let some new := extendPth current d | return answer
+    current := new
+    answer := answer.push new
+  return answer
+
+def uniformiseDir : dir → dir
+  | .D => .U
+  | .R => .L
+  | s => s
+
+
+def evolveActiveOne (gr : HashMap pos Nat) (all : Paths) (p : pos × dir) (h : Nat) (steps : Nat) :
+    HashMap Nat (Array (pos × dir))  := Id.run do
+  let mut newActive : HashMap Nat (Array (pos × dir)) := ∅
+  let dirs : Array dir := (#[.U, .L, .D, .R].erase p.2).erase p.2.rev
   for d in dirs do
-    let some new := extendPth p d | continue
-    let some heat := gr[new.1]? | continue
-    if all.contains new then continue
-    newActive := newActive.alter (h + heat) (·.getD #[] |>.push new)
+    let news := extendPthBy p d steps
+    let mut totHeat := 0
+    for new in news do
+      let some heat := gr[new.1]? | continue
+      totHeat := totHeat + heat
+      let uniNew := (new.1, uniformiseDir new.2)
+      if all.contains uniNew then continue
+      newActive := newActive.alter (h + totHeat) (·.getD #[] |>.push uniNew)
   pure newActive
 
 def moveState (tgt : pos) (s : State) : State := Id.run do
@@ -71,7 +91,7 @@ def moveState (tgt : pos) (s : State) : State := Id.run do
   if s.all.contains lastPth then
     return {s with cools := s.cools.insert s.heat paths.pop}
   else
-    let newActive := evolveActiveOne s.grid s.all lastPth s.heat
+    let newActive := evolveActiveOne s.grid s.all lastPth s.heat 3
     let mut merged := s.cools.insert s.heat paths.pop
     for (newHeat, newPaths) in newActive do
       merged := merged.alter newHeat (·.getD #[] ++ newPaths)
@@ -81,7 +101,7 @@ def moveState (tgt : pos) (s : State) : State := Id.run do
 def part1 (dat : Array String) : Nat := Id.run do
   let gr := loadGridNats dat
   let tgt : pos := (gr.size.sqrt - 1, gr.size.sqrt - 1)
-  let mut s : State := ⟨gr, ∅, {(0, #[((0, 0), #[])])}, 0, false⟩
+  let mut s : State := ⟨gr, ∅, {(0, #[((0, 0), .U), ((0, 0), .L)])}, 0, false⟩
   let mut con := 0
   while  !s.found do
     con := con + 1
@@ -90,7 +110,7 @@ def part1 (dat : Array String) : Nat := Id.run do
 
 #assert part1 atest == 102
 
---set_option trace.profiler true in solve 1 1044
+set_option trace.profiler true in solve 1 1044
 
 set_option trace.profiler true in
 -- 21s
@@ -99,7 +119,7 @@ set_option trace.profiler true in
   let gr := loadGridNats (← IO.FS.lines input)
   let tgt : pos := (gr.size.sqrt - 1, gr.size.sqrt - 1)
   --let all : Paths := {(((0, 0), #[]), 0)}
-  let mut s : State := ⟨gr, ∅, {(0, #[((0, 0), #[])])}, 0, false⟩
+  let mut s : State := ⟨gr, ∅, {(0, #[((0, 0), dir.D), ((0, 0), dir.R)])}, 0, false⟩
   let mut con := 0
   while  !s.found do
     con := con + 1
