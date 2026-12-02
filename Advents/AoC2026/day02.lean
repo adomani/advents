@@ -37,7 +37,7 @@ structure State (α : Type) where
   dist : Nat := 0
 
 /--
-The number of steps that it takes to go from `a` to `b`,
+Returns the number of steps that it takes to go from `a` to `b`,
 looping cyclically *also in the case in which `a = b`*.
 -/
 def stepsTo (a b : Nat) : Nat :=
