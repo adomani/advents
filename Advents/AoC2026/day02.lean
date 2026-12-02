@@ -107,7 +107,7 @@ def tally (s : List Nat) : Array Nat :=
 Computes the index of the last non-zero entry of `s` that has position at most `p`,
 looping cyclically at the back of the array `s`, if necessary.
 
-Returns `none` is all entries of `s` are `0`.
+Returns `none` if all entries of `s` are `0`.
 -/
 def nextIdx (s : Array Nat) (p : Nat) : Option Nat :=
   let start := s.take (p + 1)
