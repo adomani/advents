@@ -49,8 +49,10 @@ def stepsTo (a b : Nat) : Nat :=
 instance {α : Type} [ToString α] : ToString (State α) where
   toString s := s!"curr: {s.curr}\nprog: {s.prog}\ndist: {s.dist}"
 
-/-- Replaces a string with the list of positions that its characters take in {lean}`seq`,
-dropping characters that do not appear in {lean}`seq`. -/
+/--
+Replaces a string with the list of positions that its characters take in {lean}`seq`,
+dropping characters that do not appear in {lean}`seq`.
+-/
 def convert (s : String) : List Nat :=
   s.chars.toList.filterMap seq.toList.idxOf?
 
@@ -67,8 +69,7 @@ def move (s : State (List Nat)) : State (List Nat) := Id.run do
 
 /-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
 def part1 (dat : String) : Nat := Id.run do
-  let dat := convert dat
-  let mut s : State (List Nat) := {prog := dat}
+  let mut s : State (List Nat) := {prog := convert dat}
   while !s.prog.isEmpty do
     s := move s
   return s.dist
@@ -92,21 +93,14 @@ def tally (s : List Nat) : Array Nat :=
   (Array.range seq.length).map s.count
 
 /--
-Computes the index of the last non-zero entry of `s` that has position at most `p`,
-looping cyclically at the back of the array `s`, if necessary.
+Scans the array `s` backwards from index `p`, wrapping around if necessary, and returns the index
+of the first non-zero entry. This is the colour *farthest ahead* when moving forwards, which is the
+greedy choice that maximises the distance.
 
 Returns `none` if all entries of `s` are `0`.
 -/
 def nextIdx (s : Array Nat) (p : Nat) : Option Nat :=
-  let start := s.take (p + 1)
-  let nonzero := start.popWhile (· == 0)
-  if nonzero.isEmpty then
-    let tail := s.drop (p + 1)
-    let nonzero := tail.popWhile (· == 0)
-    if nonzero.isEmpty then none else
-    some (start.size + nonzero.size - 1)
-  else
-    some (nonzero.size - 1)
+  (List.range s.size).map (fun k => (p + s.size - k) % s.size) |>.find? (s[·]! != 0)
 
 /--
 The main update of {lean}`State (Array Nat)`: returns the state after executing the next step in
@@ -125,8 +119,7 @@ def newMove (s : State (Array Nat)) : State (Array Nat) := Id.run do
 
 /-- `part2 dat` takes as input the input of the problem and returns the solution to part 2. -/
 def part2 (dat : String) : Nat := Id.run do
-  let dat := convert dat
-  let mut s : State (Array Nat) := {prog := tally dat}
+  let mut s : State (Array Nat) := {prog := tally (convert dat)}
   while s.prog.sum != 0 do
     s := newMove s
   return s.dist
