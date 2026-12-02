@@ -28,7 +28,7 @@ numbers.
 For part 2, the encoding of the program is the array whose `i`-th entry is the count of how many
 letters of the `i`-th colour we have left.
 -/
-structure State (α) where
+structure State (α : Type) where
   /-- {lean}`State.curr` is the colour that we currently occupy. -/
   curr : Nat := 0
   /-- {lean}`State.prog` is the program containing the remaining instructions. -/
@@ -46,7 +46,7 @@ def stepsTo (a b : Nat) : Nat :=
   else
     seq.length + b - a
 
-instance [ToString α] : ToString (State α) where
+instance {α : Type} [ToString α] : ToString (State α) where
   toString s := s!"curr: {s.curr}\nprog: {s.prog}\ndist: {s.dist}"
 
 /-- Replaces a string with the list of positions that its characters take in {lean}`seq`,
