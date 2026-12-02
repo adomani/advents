@@ -67,7 +67,7 @@ def move (s : State (List Nat)) : State (List Nat) := Id.run do
 
 /-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
 def part1 (dat : String) : Nat := Id.run do
-  let dat := convert dat.trimAscii.toString
+  let dat := convert dat
   let mut s : State (List Nat) := {prog := dat}
   while !s.prog.isEmpty do
     s := move s
@@ -125,7 +125,7 @@ def newMove (s : State (Array Nat)) : State (Array Nat) := Id.run do
 
 /-- `part2 dat` takes as input the input of the problem and returns the solution to part 2. -/
 def part2 (dat : String) : Nat := Id.run do
-  let dat := convert dat.trimAscii.toString
+  let dat := convert dat
   let mut s : State (Array Nat) := {prog := tally dat}
   while s.prog.sum != 0 do
     s := newMove s
