@@ -52,8 +52,7 @@ instance {α : Type} [ToString α] : ToString (State α) where
 /-- Replaces a string with the list of positions that its characters take in {lean}`seq`,
 dropping characters that do not appear in {lean}`seq`. -/
 def convert (s : String) : List Nat :=
-  let chars := s.chars.toList
-  chars.filterMap fun c => if seq.contains c then some (seq.toList.idxOf c) else none
+  s.chars.toList.filterMap seq.toList.idxOf?
 
 /--
 The main update of {lean}`State (List Nat)`: returns the state after executing the next step in
