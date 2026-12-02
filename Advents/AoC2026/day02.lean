@@ -53,33 +53,59 @@ def part1 (dat : String) : Nat := Id.run do
   return s.dist
 
 #assert part1 test == 16
+#assert part1 "roygbv" == 11
+#assert part1 "vbgyor" == 30
+#assert part1 "vvvvvv" == 35
 
-set_option trace.profiler true in solve 1 3600 file
+solve 1 3600 file
 
 /-!
 #  Question 2
 -/
 
-#eval do
-  --dbg_trace convert test
+structure NewState where
+  curr : Nat := 0
+  prog : Array Nat
+  dist : Nat := 0
 
-  let init := test
-  let init := "roygbv"
-  let init := "vbgyor"
-  let init := "vvvvvv"
-  let init := (← IO.FS.readFile input).trimAsciiEnd.toString
-  let dat := convert init --[1, 4, 4, 5, 4]
-  let mut s : State := {prog := dat}
-  while !s.prog.isEmpty do
-    s := move s
-  dbg_trace s!"{s}\n"
+instance : ToString NewState where
+  toString s := s!"curr: {s.curr}\nprog: {s.prog}\ndist : {s.dist}"
+
+def tally (s : List Nat) : Array Nat :=
+  (Array.range 6).map s.count
+
+def nextIdx (s : Array Nat) (p : Nat) : Nat :=
+  let start := s.take (p + 1)
+  let nonzero := start.popWhile (· == 0)
+  if nonzero.isEmpty then
+    let tail := s.drop (p + 1)
+    let nonzero := tail.popWhile (· == 0)
+    start.size + nonzero.size - 1
+  else
+    nonzero.size - 1
+
+def newMove (s : NewState) : NewState :=
+  let idx := nextIdx s.prog s.curr
+  let newStep := dist s.curr idx
+  {s with
+    curr := (s.curr + newStep) % seq.length
+    prog := s.prog.modify idx (· - 1)
+    dist := s.dist + newStep
+  }
 
 /-- `part2 dat` takes as input the input of the problem and returns the solution to part 2. -/
-def part2 (dat : Array String) : Nat := sorry
---def part2 (dat : String) : Nat :=
+def part2 (dat : String) : Nat := Id.run do
+  let dat := convert dat
+  let mut s : NewState := {prog := tally dat}
+  while s.prog.sum != 0 do
+    s := newMove s
+  s.dist
 
---#assert part2 atest == ???
+#assert part2 "rybryb" == 32
+#assert part2 "vrvbvg" == 33
+#assert part2 "groovyyoyo" == 55
+#assert part2 "roygbvroygbvroygbv" == 103
 
---set_option trace.profiler true in solve 2
+solve 2 5911 file
 
 end AoC2026_Day02
