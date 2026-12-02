@@ -36,23 +36,6 @@ structure Path where
 
 abbrev Paths := HashMap (pos × Array dir) Nat
 
-def addPath (ps : Paths) (p : pos × Array dir) (h : Nat) : Option Paths :=
-  if let some v := ps[p]? then
-    if v ≤ h then none else ps.insert p h
-  else
-    ps.insert p h
-  --ps.alter p fun | some v => if v ≤ h then none else h | _ => h
-
-/-
-#eval do
-  let ps : Paths := {(((0, 0), #[]), 2)}
-  let ps := addPath ps ((0, 1), #[]) 10
-  let ps := addPath ps ((0, 0), #[]) 10
-  let ps := addPath ps ((0, 0), #[.R]) 1
-  dbg_trace ps.toArray.qsort (·.1.1 < ·.1.1)
--/
-
-
 structure State where
   grid :  HashMap pos Nat
   all : Paths := {}
@@ -112,8 +95,8 @@ def part1 (dat : Array String) : Nat := Id.run do
 set_option trace.profiler true in
 -- 21s
 #eval do
-  let gr := loadGridNats (← IO.FS.lines input)
   let gr := loadGridNats atest
+  let gr := loadGridNats (← IO.FS.lines input)
   let tgt : pos := (gr.size.sqrt - 1, gr.size.sqrt - 1)
   --let all : Paths := {(((0, 0), #[]), 0)}
   let mut s : State := ⟨gr, ∅, {(0, #[((0, 0), #[])])}, 0, false⟩
