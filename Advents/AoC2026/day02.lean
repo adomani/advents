@@ -33,7 +33,10 @@ structure State where
   /-- {lean}`State.dist` is the distance traveled so far. -/
   dist : Nat := 0
 
-/-- The number of steps that it takes to go from `a` to `b`, looping cyclically. -/
+/--
+The number of steps that it takes to go from `a` to `b`,
+looping cyclically *also in the case in which `a = b`*.
+-/
 def dist (a b : Nat) : Nat :=
   if a < b then
     b - a
