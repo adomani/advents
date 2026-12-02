@@ -34,7 +34,7 @@ structure State where
 The number of steps that it takes to go from `a` to `b`,
 looping cyclically *also in the case in which `a = b`*.
 -/
-def dist (a b : Nat) : Nat :=
+def stepsTo (a b : Nat) : Nat :=
   if a < b then
     b - a
   else
@@ -54,7 +54,7 @@ If the program is empty, then it returns the unchanged state.
 -/
 def move (s : State) : State := Id.run do
   let n :: p := s.prog | return s
-  let newStep := dist s.curr n
+  let newStep := stepsTo s.curr n
   return {s with curr := n, prog := p, dist := s.dist + newStep}
 
 /-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
@@ -126,7 +126,7 @@ Returns the unchanged {lean}`NewState` if the program contains only zero entries
 -/
 def newMove (s : NewState) : NewState := Id.run do
   let some idx := nextIdx s.prog s.curr | return s
-  let newStep := dist s.curr idx
+  let newStep := stepsTo s.curr idx
   return {s with
     curr := idx
     prog := s.prog.modify idx (· - 1)
