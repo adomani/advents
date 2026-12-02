@@ -13,9 +13,6 @@ def input : FilePath := ("Advents"/"AoC2026"/"day02" : FilePath).withExtension "
 /-- {lean}`test` is the test string for the problem. -/
 def test := "obbvb"
 
-/-- {lean}`atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
-
 /-- The reference string, providing the order of the colours -/
 def seq : String := "roygbv"
 
@@ -44,12 +41,12 @@ def dist (a b : Nat) : Nat :=
     seq.length + b - a
 
 instance : ToString State where
-  toString s := s!"curr: {s.curr}\nprog: {s.prog}\ndist : {s.dist}"
+  toString s := s!"curr: {s.curr}\nprog: {s.prog}\ndist: {s.dist}"
 
 /-- Replaces a string with the list of positions that its characters take in {lean}`seq`. -/
 def convert (s : String) : List Nat :=
   let chars := s.chars.toList
-  chars.map (fun c => (seq.find c).offset.byteIdx)
+  chars.map seq.toList.idxOf
 
 /--
 The main update of {lean}`State`: returns the state after executing the next step in the program.
@@ -97,7 +94,7 @@ structure NewState where
   dist : Nat := 0
 
 instance : ToString NewState where
-  toString s := s!"curr: {s.curr}\nprog: {s.prog}\ndist : {s.dist}"
+  toString s := s!"curr: {s.curr}\nprog: {s.prog}\ndist: {s.dist}"
 
 /--
 Converts a list `s` of instructions to the array whose `i`-th entry is the count of how many
@@ -142,7 +139,7 @@ def part2 (dat : String) : Nat := Id.run do
   let mut s : NewState := {prog := tally dat}
   while s.prog.sum != 0 do
     s := newMove s
-  s.dist
+  return s.dist
 
 #assert part2 "rybryb" == 32
 #assert part2 "vrvbvg" == 33
