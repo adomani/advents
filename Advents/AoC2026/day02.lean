@@ -52,17 +52,15 @@ solve 1 3600 file
 -/
 
 /--
-Converts a list `s` of instructions to the array whose `i`-th entry is the count of how many
-letters of the `i`-th colour there are in `s`.
--/
-def tally (s : List Nat) : Array Nat :=
-  (Array.range seq.length).map s.count
+`part2 dat` takes as input the input of the problem and returns the solution to part 2.
 
-/-- `part2 dat` takes as input the input of the problem and returns the solution to part 2. -/
+Every step costs `seq.length`, except that the losses at colour changes telescope to
+`seq.length - m`, where `m` is the smallest colour other than `r`
+(or `seq.length` if there is none).
+-/
 def part2 (dat : String) : Nat :=
-  let tal := tally (convert dat)
-  let correction := seq.length - 1 - (tal.drop 1).findIdx (· != 0)
-  (seq.length * tal.sum - correction)
+  let c := convert dat
+  seq.length * c.length + (c.filter (· != 0)).foldl min seq.length - seq.length
 
 #assert part2 "rybryb" == 32
 #assert part2 "vrvbvg" == 33
