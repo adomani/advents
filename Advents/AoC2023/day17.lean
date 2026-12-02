@@ -91,16 +91,18 @@ def moveState (tgt : pos) (s : State) (low step : Nat) : State := Id.run do
       merged := merged.alter newHeat (·.getD #[] ++ newPaths)
     return {s with all := s.all.insert lastPth s.heat, cools := merged, found := lastPth.1 == tgt}
 
-/-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
-def part1 (dat : Array String) : Nat := Id.run do
+def common (dat : Array String) (low high : Nat) : Nat := Id.run do
   let gr := loadGridNats dat
-  let tgt : pos := (gr.size.sqrt - 1, gr.size.sqrt - 1)
+  let tgt : pos := (dat.size - 1, (dat.getD 0 "").length - 1)
   let mut s : State := ⟨gr, ∅, {(0, #[((0, 0), .U), ((0, 0), .L)])}, 0, false⟩
   let mut con := 0
   while  !s.found do
     con := con + 1
-    s := moveState tgt s 1 3
+    s := moveState tgt s low high
   s.heat
+
+/-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
+def part1 (dat : Array String) : Nat := common dat 1 3
 
 #assert part1 atest == 102
 
@@ -111,15 +113,7 @@ set_option trace.profiler true in solve 1 1044
 -/
 
 /-- `part2 dat` takes as input the input of the problem and returns the solution to part 2. -/
-def part2 (dat : Array String) : Nat := Id.run do
-  let gr := loadGridNats dat
-  let tgt : pos := (gr.size.sqrt - 1, gr.size.sqrt - 1)
-  let mut s : State := ⟨gr, ∅, {(0, #[((0, 0), .U), ((0, 0), .L)])}, 0, false⟩
-  let mut con := 0
-  while  !s.found do
-    con := con + 1
-    s := moveState tgt s 4 10
-  s.heat
+def part2 (dat : Array String) : Nat := common dat 4 10
 
 #assert part2 atest == 94
 
