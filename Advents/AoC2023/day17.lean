@@ -106,6 +106,14 @@ def part1 (dat : Array String) : Nat := common dat 1 3
 
 #assert part1 atest == 102
 
+/-- `testStartDown` is a grid whose best path starts by moving down:
+it fails if only one of the two start states is seeded. -/
+def testStartDown := "199
+199
+111"
+
+#assert part1 (testStartDown.splitOn "\n").toArray == 4
+
 set_option trace.profiler true in solve 1 1044
 
 /-!
@@ -116,6 +124,33 @@ set_option trace.profiler true in solve 1 1044
 def part2 (dat : Array String) : Nat := common dat 4 10
 
 #assert part2 atest == 94
+
+/-- `test2` is the second test string for the problem. -/
+def test2 := "111111111111
+999999999991
+999999999991
+999999999991
+999999999991"
+
+#assert part2 (test2.splitOn "\n").toArray == 71
+
+/-- `testCounter` is a grid on which the jump-length counter must also count the cells
+that are already in `all`: skipping them gives `88` instead of `80`. -/
+def testCounter := "1991111919911
+1911999199991
+1991119999119
+9191919199119
+1999191191991
+1199199199111
+1911199911919
+1991111111191
+1999919991191
+9199911191999
+1919991199111
+9991111911119
+1199911999191"
+
+#assert part2 (testCounter.splitOn "\n").toArray == 80
 
 set_option trace.profiler true in solve 2 1227
 
