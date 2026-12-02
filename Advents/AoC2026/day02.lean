@@ -106,25 +106,28 @@ def tally (s : List Nat) : Array Nat :=
 /--
 Computes the index of the first non-zero entry of `s` that has position at most `p`,
 looping cyclically at the back of the array `s`, if necessary.
+
+Returns `none` is all entries of `s` are `0`.
 -/
-def nextIdx (s : Array Nat) (p : Nat) : Nat :=
+def nextIdx (s : Array Nat) (p : Nat) : Option Nat :=
   let start := s.take (p + 1)
   let nonzero := start.popWhile (· == 0)
   if nonzero.isEmpty then
     let tail := s.drop (p + 1)
     let nonzero := tail.popWhile (· == 0)
-    start.size + nonzero.size - 1
+    if nonzero.isEmpty then none else
+    some (start.size + nonzero.size - 1)
   else
-    nonzero.size - 1
+    some (nonzero.size - 1)
 
 /--
 The main update of {lean}`NewState`: returns the state after executing the next step in the program.
-Assumes that the program contains only zero entries.
+Returns the unchanged {lean}`NewState` if the program contains only zero entries.
 -/
-def newMove (s : NewState) : NewState :=
-  let idx := nextIdx s.prog s.curr
+def newMove (s : NewState) : NewState := Id.run do
+  let some idx := nextIdx s.prog s.curr | return s
   let newStep := dist s.curr idx
-  {s with
+  return {s with
     curr := (s.curr + newStep) % seq.length
     prog := s.prog.modify idx (· - 1)
     dist := s.dist + newStep
