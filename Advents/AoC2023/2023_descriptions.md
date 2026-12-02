@@ -16,7 +16,7 @@
 | [14](2023_descriptions_with_tests.md#day-14) | Rolling rocks in a maze.  (Missing part 2)                                                                                    |
 | [15](2023_descriptions_with_tests.md#day-15) | Fitting lenses.                                                                                                               |
 | [16](2023_descriptions_with_tests.md#day-16) | Reflecting mirrors and heating lava.                                                                                          |
-| [17](2023_descriptions_with_tests.md#day-17) | Pushing lava through the city. (Missing)                                                                                      |
+| [17](2023_descriptions_with_tests.md#day-17) | Pushing lava through the city.                                                                                                |
 | [18](2023_descriptions_with_tests.md#day-18) | Digging out a hole for the lava.                                                                                              |
 | [19](2023_descriptions_with_tests.md#day-19) | Classifying `x`, `m`, `a`, `s` parts.                                                                                         |
 | [20](2023_descriptions_with_tests.md#day-20) | State machine sending pulses.                                                                                                 |

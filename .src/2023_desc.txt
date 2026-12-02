@@ -356,7 +356,7 @@ enters from *anywhere* on the boundary of the grid.
 
 *My input contained no empty line: every row and column of the diagram had at least one mirror.*
 -- Day 17
-Pushing lava through the city. (Missing)
+Pushing lava through the city.
 
 ### Description
 
@@ -364,14 +364,16 @@ The input is a map with single digit entries in each position.
 
 #### Part 1
 
-The goal is to enter from the top-left, moving around the grid
-while minimizing the total sum of the path and not being
-allowed to walk back or move more than 2 consecutive steps
-in the same direction.
+The goal is to enter from the top-left and reach the bottom-right,
+moving around the grid while minimizing the total sum of the path
+and not being allowed to walk back or move more than 3 consecutive
+steps in the same direction.
 
 #### Part 2
 
-Unknown.
+Same as before, except that now the path has to move at least 4
+and at most 10 consecutive steps in the same direction before turning,
+and also before stopping at the bottom-right.
 
 -- Day 18
 Digging out a hole for the lava.
