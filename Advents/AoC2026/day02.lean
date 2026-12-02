@@ -58,60 +58,11 @@ letters of the `i`-th colour there are in `s`.
 def tally (s : List Nat) : Array Nat :=
   (Array.range seq.length).map s.count
 
-/--
-Scans the array `s` backwards from index `p`, wrapping around if necessary, and returns the index
-of the first non-zero entry. This is the colour *farthest ahead* when moving forwards, which is the
-greedy choice that maximises the distance.
-
-Returns `none` if all entries of `s` are `0`.
--/
-def nextIdx (s : Array Nat) (p : Nat) : Option Nat :=
-  (List.range s.size).map (fun k => (p + s.size - k) % s.size) |>.find? (s[·]! != 0)
-
-/--
-The state for the two parts:
-* {lean}`State.curr` is the colour that we currently occupy,
-* {lean}`State.prog` is the program containing the remaining instructions,
-* {lean}`State.dist` is the distance traveled so far.
-
-For part 1, the encoding of the program is the {lean}`List` of characters, converted to natural
-numbers.
-
-For part 2, the encoding of the program is the array whose `i`-th entry is the count of how many
-letters of the `i`-th colour we have left.
--/
-structure State (α : Type) where
-  /-- {lean}`State.curr` is the colour that we currently occupy. -/
-  curr : Nat := 0
-  /-- {lean}`State.prog` is the program containing the remaining instructions. -/
-  prog : α
-  /-- {lean}`State.dist` is the distance traveled so far. -/
-  dist : Nat := 0
-
-instance {α : Type} [ToString α] : ToString (State α) where
-  toString s := s!"curr: {s.curr}\nprog: {s.prog}\ndist: {s.dist}"
-
-/--
-The main update of {lean}`State (Array Nat)`: returns the state after executing the next step in
-the program.
-
-Returns the unchanged {lean}`State (Array Nat)` if the program contains only zero entries.
--/
-def newMove (s : State (Array Nat)) : State (Array Nat) := Id.run do
-  let some idx := nextIdx s.prog s.curr | return s
-  let newStep := stepsTo s.curr idx
-  return {s with
-    curr := idx
-    prog := s.prog.modify idx (· - 1)
-    dist := s.dist + newStep
-  }
-
 /-- `part2 dat` takes as input the input of the problem and returns the solution to part 2. -/
-def part2 (dat : String) : Nat := Id.run do
-  let mut s : State (Array Nat) := {prog := tally (convert dat)}
-  while s.prog.sum != 0 do
-    s := newMove s
-  return s.dist
+def part2 (dat : String) : Nat :=
+  let tal := tally (convert dat)
+  let correction := seq.length - 1 - (tal.drop 1).findIdx (· != 0)
+  (seq.length * tal.sum - correction)
 
 #assert part2 "rybryb" == 32
 #assert part2 "vrvbvg" == 33
