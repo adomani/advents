@@ -33,6 +33,40 @@ def lineToHash (s : String) : HashSet Nat :=
   (Array.range s.length).foldl (init := ∅) fun tot n =>
     if String.Pos.Raw.get s ⟨n⟩ == '#' then tot.insert n else tot
 
+/-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
+def part1 (dat : Array String) : Nat := Id.run do
+  let gr := sparseGrid dat (· == '#')
+  let mut lines : Array (HashSet Nat) := ∅
+  for d in dat do
+    lines := lines.push (lineToHash d)
+  let mut cols : Array (HashSet Nat) := ∅
+  for d in dat.transposeString do
+    cols := cols.push (lineToHash d)
+  let mut sqs : HashSet (Array pos) := ∅
+  for p0@(x0, y0) in gr do
+    for x in lines[x0.toNat]! do
+      for y in cols[y0.toNat]! do
+        let p1 : pos := (x0, x)
+        let p2 : pos := (y, y0)
+        let p3 : pos := (y, x)
+        if p3 ∈ gr then
+          let cand := #[p0, p1, p2, p3].qsort
+          if (HashSet.ofArray cand).size != 4 then continue
+          if (y - x0).natAbs != (x - y0).natAbs then continue
+          if cand ∉ sqs then
+            sqs := sqs.insert cand
+  sqs.size
+
+#assert part1 atest == 1
+#assert part1 atest1 == 30
+
+set_option trace.profiler true in solve 1 427
+
+/-!
+#  Question 2
+-/
+
+
 #eval do
   let dat := atest1
   let dat := atest
@@ -66,19 +100,6 @@ def lineToHash (s : String) : HashSet Nat :=
 --
 --        for y in [:cols.size] do
 --          continue
-
--- 7360 wrong
-/-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
-def part1 (dat : Array String) : Nat := sorry
---def part1 (dat : String) : Nat := sorry
-
---#assert part1 atest == ???
-
---set_option trace.profiler true in solve 1
-
-/-!
-#  Question 2
--/
 
 /-- `part2 dat` takes as input the input of the problem and returns the solution to part 2. -/
 def part2 (dat : Array String) : Nat := sorry
