@@ -53,7 +53,7 @@ def part1 (dat : Array String) : Nat := Id.run do
 #assert part1 atest == 1
 #assert part1 atest1 == 30
 
-set_option trace.profiler true in solve 1 427
+solve 1 427
 
 /-!
 #  Question 2
