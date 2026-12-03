@@ -42,7 +42,7 @@ def part1 (dat : Array String) : Nat := Id.run do
   let mut cols : Array (HashSet Nat) := ∅
   for d in dat.transposeString do
     cols := cols.push (lineToHash d)
-  let mut sqs : HashSet (Array pos) := ∅
+  let mut squares : HashSet (Array pos) := ∅
   for p0@(x0, y0) in gr do
     for x in lines[x0.toNat]! do
       for y in cols[y0.toNat]! do
@@ -53,9 +53,9 @@ def part1 (dat : Array String) : Nat := Id.run do
           let cand := #[p0, p1, p2, p3].qsort
           if (HashSet.ofArray cand).size != 4 then continue
           if (y - x0).natAbs != (x - y0).natAbs then continue
-          if cand ∉ sqs then
-            sqs := sqs.insert cand
-  sqs.size
+          if cand ∉ squares then
+            squares := squares.insert cand
+  squares.size
 
 #assert part1 atest == 1
 #assert part1 atest1 == 30
