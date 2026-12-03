@@ -34,7 +34,7 @@ def test := "3-5
 32"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /--
 The `Database` stores in `HashSet`s

@@ -53,7 +53,7 @@ def test := "#####
 #####"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /--
 Assumes that `s` represents a puzzle input.
@@ -63,7 +63,7 @@ For locks, we use `c = '#'`.
 For keys, we use `c = '.'` and then take the complement to 5 of the corresponding counts.
 -/
 def toCounts (s : String) (c : Char) : Array Nat :=
-  let ss := Array.transposeString (s.splitOn "\n" ).toArray
+  let ss := Array.transposeString s.lines.toStringArray
   ss.foldl (init := ∅) fun ct s => ct.push <| (s.takeWhile (· == c)).length - 1
 
 /-- The check to verify if a lock and a key fit together. -/
@@ -74,7 +74,7 @@ def le (a b : Array Nat) : Bool :=
 
 /-- Converts the input to the pair consists of all the locks and all the keys. -/
 def inputToLocksAndKeys (s : String) : HashSet (Array Nat) × HashSet (Array Nat) :=
-  s.splitOn "\n\n" |>.foldl (init := (∅, ∅)) fun (ls, ks) st =>
+  (s.split "\n\n").toStringList |>.foldl (init := (∅, ∅)) fun (ls, ks) st =>
     let c := String.Pos.Raw.get st 0
     let ct := toCounts st c
     if c == '#' then

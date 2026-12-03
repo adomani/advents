@@ -45,10 +45,10 @@ ggg: out
 hhh: out"
 
 /-- `atest1` is the test string for the problem, split into rows. -/
-def atest1 := (test1.splitOn "\n").toArray
+def atest1 := test1.lines.toStringArray
 
 /-- `atest2` is the second test string for the problem, split into rows. -/
-def atest2 := (test2.splitOn "\n").toArray
+def atest2 := test2.lines.toStringArray
 
 /--
 Converts the input to a `HashMap` assigning to each node, the array of nodes reachable
@@ -56,8 +56,8 @@ from the first entry.
 -/
 def inputToMap (dat : Array String) : HashMap String (Array String) :=
   dat.foldl (init := ∅) fun tot s =>
-    if let [src, tgts] := s.splitOn ": " then
-      tot.insert src (tgts.splitOn " ").toArray
+    if let [src, tgts] := (s.split ": ").toStringList then
+      tot.insert src (tgts.split ' ').toStringArray
     else
       tot
 

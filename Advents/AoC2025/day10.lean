@@ -25,7 +25,7 @@ def test := "[.##.] (3) (1,3) (2) (2,3) (0,2) (0,1) {3,5,4,7}
 [.###.#] (0,1,2,3,4) (0,3,4) (0,1,2,4,5) (1,2) {10,11,11,5,10,5}"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /--
 The state to keep track of the data of the problem.
@@ -60,7 +60,7 @@ def inputToM (dat : Array String) : Array state :=
   let i3 := r2.dropWhile (· != '{')
   let ons := i1.foldl (·.push <| · == '#') #[]
   { ls := ons
-    bs := (i2.toString.splitOn " ").foldl (·.push <| ·.getNats.toArray) #[] |>.pop
+    bs := (i2.toString.split ' ').toStringList.foldl (·.push <| ·.getNats.toArray) #[] |>.pop
     js := i3.toString.getNats.toArray
     con := 0 }
 

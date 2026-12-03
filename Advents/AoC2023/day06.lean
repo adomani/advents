@@ -20,7 +20,7 @@ Distance:  9  40  200"
 
 /-- Extract the two lists of natural numbers from the input data. -/
 def getData (s : String) : List (List Nat) :=
-  (s.splitOn "\n").map String.getNats
+  s.lines.toStringList.map String.getNats
 
 /-- The solution to part 1. -/
 def part1 (str : String) : Nat :=

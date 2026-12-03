@@ -67,7 +67,7 @@ def findToX (dat : Array (Array Char)) (X : pos) : Array pos :=
 /-
 #eval do
   let maze := ← IO.FS.lines input
-  let maze := (test1.splitOn "\n").toArray
+  let maze := test1.lines.toStringArray
   let dat := maze.map (List.toArray ∘ String.toList)
   let S := findS maze
   IO.println <| S
@@ -97,7 +97,7 @@ def getPath (maze : Array String) : Array pos :=
 def part1 (maze : Array String) : Nat :=
   (getPath maze).size / 2
 
-#assert part1 (test1.splitOn "\n").toArray == 8
+#assert part1 test1.lines.toStringArray == 8
 
 solve 1 7066
 
@@ -182,8 +182,8 @@ def part2 (dat : Array String) : Nat :=
         outside := outside.push pp
   return con
 
-#assert part2 (test1.splitOn "\n").toArray == 1
-#assert part2 (test2.splitOn "\n").toArray == 4
+#assert part2 test1.lines.toStringArray == 1
+#assert part2 test2.lines.toStringArray == 4
 
 solve 2 401
 

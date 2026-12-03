@@ -46,7 +46,7 @@ tb-vc
 td-yn"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /--
 A `graph` is simply a `HashSet` of pairs of vertices.
@@ -62,7 +62,7 @@ structure graph where
 /-- Converts the input data into a `graph`. -/
 def inputToGraph (dat : Array String) : graph where
   edges := dat.foldl (init := ∅) fun h s =>
-    match s.splitOn "-" with
+    match (s.split '-').toStringList with
       | [a, b] => h.insert (a, b) |>.insert (b, a)
       | _ => panic "wrong input!"
 

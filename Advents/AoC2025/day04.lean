@@ -24,7 +24,7 @@ def test := "..@@.@@@@.
 @.@.@@@.@."
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /--
 Finds the elements of `h` that are neighbours of position `p`,

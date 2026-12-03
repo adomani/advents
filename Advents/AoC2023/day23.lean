@@ -39,7 +39,7 @@ def test := "#.#####################
 #####################.#"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /-- `uts` are the unit vectors pointing in the four cardinal directions. -/
 def uts : Array pos := #[(  1,   0), (- 1,   0), (  0, - 1), (  0,   1)]

@@ -29,7 +29,7 @@ def test := "###############
 ###############"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /--
 The main data for the puzzle.

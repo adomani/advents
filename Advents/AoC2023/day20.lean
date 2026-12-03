@@ -19,7 +19,7 @@ def test1 := "broadcaster -> a, b, c
 &inv -> a"
 
 /-- `atest` is the first test string for the problem, split into rows. -/
-def atest := (test1.splitOn "\n").toArray
+def atest := test1.lines.toStringArray
 
 /-- `test2` is the second test string for the problem. -/
 def test2 := "broadcaster -> a
@@ -29,7 +29,7 @@ def test2 := "broadcaster -> a
 &con -> output"
 
 /-- `btest` is the second test string for the problem, split into rows. -/
-def btest := (test2.splitOn "\n").toArray
+def btest := test2.lines.toStringArray
 
 /-- A `module` is a container with 3 constructors
 * `ff`, a *flip-flop*   module -- a single `Bool`ean;
@@ -55,14 +55,14 @@ instance : ToString module where toString
 
 /-- returns `(source, type of source, targets)` -/
 def parseOne (s : String) : String × Char × Array String :=
-  match (s.splitOn " -> ") with
+  match (s.split " -> ").toStringList with
     | [l, r] =>
       let (nm, c) :=
         if "broadcaster" = l then
           ("broadcaster", '@')
         else
           ((l.drop 1).copy, l.front)
-      (nm, c, (r.splitOn ", ").toArray)
+      (nm, c, (r.split ", ").toStringArray)
     | _ => dbg_trace s!"parseOne error on '{s}'"; default
 
 /-- records all the connections between modules and their types. -/

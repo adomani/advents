@@ -18,7 +18,7 @@ BBCC
 EEEC"
 
 /-- `atest1` is the test string for the problem, split into rows. -/
-def atest1 := (test1.splitOn "\n").toArray
+def atest1 := test1.lines.toStringArray
 
 /-- `test2` is the test string for the problem. -/
 def test2 := "OOOOO
@@ -28,7 +28,7 @@ OXOXO
 OOOOO"
 
 /-- `atest2` is the test string for the problem, split into rows. -/
-def atest2 := (test2.splitOn "\n").toArray
+def atest2 := test2.lines.toStringArray
 
 /-- `test3` is the test string for the problem. -/
 def test3 := "RRRRIICCFF
@@ -43,7 +43,7 @@ MIIISIJEEE
 MMMISSJEEE"
 
 /-- `atest3` is the test string for the problem, split into rows. -/
-def atest3 := (test3.splitOn "\n").toArray
+def atest3 := test3.lines.toStringArray
 
 /-- `testEX` is the test string for the problem. -/
 def testEX := "EEEEE
@@ -53,7 +53,7 @@ EXXXX
 EEEEE"
 
 /-- `atestEX` is the test string for the problem, split into rows. -/
-def atestEX := (testEX.splitOn "\n").toArray
+def atestEX := testEX.lines.toStringArray
 
 /-- `testAB` is the test string for the problem. -/
 def testAB := "AAAAAA
@@ -64,7 +64,7 @@ ABBAAA
 AAAAAA"
 
 /-- `atestAB` is the test string for the problem, split into rows. -/
-def atestAB := (testAB.splitOn "\n").toArray
+def atestAB := testAB.lines.toStringArray
 
 /--
 The main structure to create connected components.

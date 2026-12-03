@@ -24,7 +24,7 @@ def test := "123 328  51 64
 *   +   *   +  "
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /--
 Converts the input array of strings into a pairs

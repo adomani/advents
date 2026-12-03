@@ -25,7 +25,7 @@ def test := ".|...\\....
 ..//.|...."
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /-- A `ray` is a pair consisting of a `pos`ition and a `dir`ection. -/
 abbrev ray := pos × dir

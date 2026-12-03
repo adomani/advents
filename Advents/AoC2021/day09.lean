@@ -19,7 +19,7 @@ def test := "2199943210
 9899965678"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /--
 `lowPoints dat` takes as input the array of strings that are the input to the problem.

@@ -24,7 +24,7 @@ def test := "...#......
 #...#....."
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /-- Auxilliary function to `getGal`.
 Extract the positions of the galaxies (`#`)

@@ -18,7 +18,7 @@ Converts the input string `s` into an array of pairs of natural numbers,
 corresponding to the ranges.
 -/
 def inputToRanges (s : String) : Array (Nat × Nat) :=
-  let pairsStr := s.splitOn ","
+  let pairsStr := (s.split ',').toStringList
   let pairs := pairsStr.filterMap fun t =>
     match t.getNats with
     | [a, b] => some (a, b)
@@ -85,7 +85,7 @@ def countTo (a : Nat) : Nat := a * (a + 1) / 2
 def countFromTo (a b : Nat) : Nat := countTo b - countTo (a - 1)
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
 def part1 (dat : String) : Nat :=

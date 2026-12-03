@@ -35,7 +35,7 @@ vvv<<^>^v^^><<>>><>^<<><^vv^^<>vvv<>><^^v>^>vv<>v<<<<v<^v>^<^^>>>^<v<v
 v^^>>><<^^<>>^v^<v^vv<>v^<<>^<^v^v><^<<<><<^<v><v<>vv>>v><v^<vv<>v^<<^"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /-- `test2` is the test string for the problem. -/
 def test2 := "########
@@ -50,7 +50,7 @@ def test2 := "########
 <^^>>>vv<v>>v<<"
 
 /-- `atest2` is the test string for the problem, split into rows. -/
-def atest2 := (test2.splitOn "\n").toArray
+def atest2 := test2.lines.toStringArray
 
 /-- `test3` is the test string for the problem.
 
@@ -66,7 +66,7 @@ def test3 := "#######
 <vv<<^^<<^^>"
 
 /-- `atest3` is the test string for the problem, split into rows. -/
-def atest3 := (test3.splitOn "\n").toArray
+def atest3 := test3.lines.toStringArray
 
 /--
 `Boxes` encodes the state of the boxes while the robot moves around.
@@ -97,9 +97,9 @@ def rev (b : Boxes) : HashMap pos Char :=
 
 /-- Converts the input to a state of `Boxes`. -/
 def mkBoxes (s : String) : Boxes :=
-  if let [p, ms] := s.splitOn "\n\n"
+  if let [p, ms] := (s.split "\n\n").toStringList
   then
-    let ap := (p.splitOn "\n").toArray
+    let ap := p.lines.toStringArray
     { w := sparseGrid ap (· == '#')
       b := sparseGrid ap (· == 'O')
       S := sparseGrid ap (· == '@') |>.toArray[0]!

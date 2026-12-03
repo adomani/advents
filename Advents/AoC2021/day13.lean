@@ -35,7 +35,7 @@ fold along y=7
 fold along x=5"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /-- Performs the operation that in the instructions is denoted by `fold along x=n`. -/
 def foldX (n : Int) (g : HashSet pos) : HashSet pos :=

@@ -23,7 +23,7 @@ def test := "--- scanner 0 ---
 -2,1"
 
 /-- `atest` is the first test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /-- `test2` is the second test string for the problem. -/
 def test2 := "--- scanner 0 ---
@@ -67,7 +67,7 @@ def test2 := "--- scanner 0 ---
 0,7,-8"
 
 /-- `atest2` is the second test string for the problem, split into rows. -/
-def atest2 := (test2.splitOn "\n").toArray
+def atest2 := test2.lines.toStringArray
 
 /-- `test3` is the third test string for the problem. -/
 def test3 := "--- scanner 0 ---
@@ -208,7 +208,7 @@ def test3 := "--- scanner 0 ---
 30,-46,-14"
 
 /-- `atest3` is the third test for the problem, split into rows. -/
-def atest3 := (test3.splitOn "\n").toArray
+def atest3 := test3.lines.toStringArray
 
 /-- `vol` is the 3-dimensional space of integer vectors. -/
 abbrev vol := Int × Int × Int

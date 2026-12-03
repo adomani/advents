@@ -32,7 +32,7 @@ CC -> N
 CN -> C"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /-- `Polymer` records the state of the problem.
 * `rules` encodes the character that is inserted between two consecutive characters.
@@ -52,7 +52,7 @@ structure Polymer where
 /-- Converts the input into a `Polymer`. -/
 def mkPolymer (dat : Array String) : Polymer where
   rules := dat.foldl (init := ∅) fun h d =>
-      if let [a, b] := d.splitOn " -> " then
+      if let [a, b] := (d.split " -> ").toStringList then
         h.insert (String.Pos.Raw.get a 0, String.Pos.Raw.get a ⟨1⟩) (String.Pos.Raw.get b 0)
       else h
   poly :=

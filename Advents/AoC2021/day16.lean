@@ -14,7 +14,7 @@ def input : FilePath := ("Advents"/"AoC2021"/"day16" : FilePath).withExtension "
 def test := ""
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /-- `test1` is a further test string for the problem. -/
 def test1 := "8A004A801A8002F478"
