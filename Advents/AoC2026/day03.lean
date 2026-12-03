@@ -102,6 +102,7 @@ def part2 (dat : Array String) : Nat := Id.run do
   let mut sqs1 : HashSet (Array pos) := ∅
   for a in gr do
     for b in gr do
+      if b.1 < a.1 then continue
       if a == b then continue
       let c := a + rot (b - a)
       let d := b + rot (b - a)
