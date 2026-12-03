@@ -84,7 +84,7 @@ def test4 := "#.###
 .#.#.
 .##.#"
 
-def atest4 := (test4.splitOn "\n").toArray
+def atest4 := (test4.split "\n").toArray.map toString
 
 def rot (p : pos) : pos :=
   (p.2, -p.1)
@@ -95,15 +95,17 @@ def part2 (dat : Array String) : Nat := Id.run do
   let mut squares : HashSet (Array pos) := ∅
   for a in gr do
     for b in gr do
-      if b.1 < a.1 then continue
+      if b.1 < a.1 || b.2 < a.2 then continue
       if a == b then continue
       let r := rot (b - a)
+      if r.1 ≤ 0 then continue
       let c := a + r
       let d := b + r
       if c ∉ gr then continue
       if d ∉ gr then continue
       let cand := #[a, b, c, d].qsort
-      squares := squares.insert cand
+      if cand ∉ squares then
+        squares := squares.insert cand
   squares.size
 
 #assert part2 atest == 1
@@ -111,6 +113,6 @@ def part2 (dat : Array String) : Nat := Id.run do
 #assert part2 atest3 == 196
 #assert part2 atest4 == 5
 
-set_option trace.profiler true in solve 2 2675
+solve 2 2675
 
 end AoC2026_Day03
