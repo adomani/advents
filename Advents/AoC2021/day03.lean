@@ -25,7 +25,7 @@ def test := "00100
 01010"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /--
 Convert an array of strings assumed to be arrays of `0`s and `1`

@@ -24,7 +24,7 @@ def test := "0,9 -> 5,9
 5,5 -> 8,2"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /--
 Returns the component-wise sign of `b - a` and the absolute value of the difference `b.1 - a.1`, if non-zero,

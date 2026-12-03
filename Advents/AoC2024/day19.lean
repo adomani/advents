@@ -24,7 +24,7 @@ brgr
 bbrgwb"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /-- `Towels` is the structure recording the available `towels` and `designs`.
 * `towels` contains the available towels: these should be combined to form the given `designs`.
@@ -40,10 +40,10 @@ structure Towels where
 
 /-- Converts the input data into `Towels`. -/
 def inputToTowels (dat : String) : Towels :=
-  match dat.splitOn "\n\n" with
+  match (dat.split "\n\n").toStringList with
     | [towels, designs] =>
-      { towels := .ofList <| towels.splitOn ", "
-        designs := .ofList <| designs.splitOn "\n" |>.erase ""}
+      { towels := .ofList <| (towels.split ", ").toStringList
+        designs := .ofList <| designs.lines.toStringList |>.erase ""}
     | _ => panic "Wrong input"
 
 /--

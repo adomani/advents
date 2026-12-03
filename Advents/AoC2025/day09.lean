@@ -40,7 +40,7 @@ def test := "7,1
 
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /--
 Converts the input to the `HashSet` of positions of the red tiles.

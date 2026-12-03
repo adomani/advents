@@ -14,7 +14,7 @@ def input : FilePath := ("Advents"/"AoC2023"/"day15" : FilePath).withExtension "
 def test := "rn=1,cm-,qp=3,cm=2,qp-,pc=4,ot=9,ab=5,pc-,pc=6,ot=7"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn ",").toArray
+def atest := (test.split ',').toStringArray
 
 /-- `Hash` is the second test string. -/
 def Hash := "HASH"
@@ -80,7 +80,7 @@ def actOneEq (s : String) : Array (Array String) :=
   else
     let lab := findBox s
     let pos : Fin dat.size := ⟨lab % dat.size, Nat.mod_lt _ (Nat.pos_of_ne_zero h)⟩
-    match (dat[pos].find? (String.isPrefixOf ((s.splitOn "=")[0]!.push '='))) with
+    match (dat[pos].find? (String.isPrefixOf ((s.split '=').toStringList[0]!.push '='))) with
       | none => dat.set pos (dat[lab]!.push s)
       | some repl =>
         dat.set pos (dat[lab]!.map fun x => if x == repl then s else x)

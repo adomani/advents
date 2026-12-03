@@ -30,7 +30,7 @@ def test := "#.##..##.
 /-- extracts an array of strings from the data.
 Each entry of the array is a map. -/
 def getPats (s : String) : Array String :=
-  (s.splitOn "\n\n").toArray
+  (s.split "\n\n").toStringArray
 
 /-- Decide whether a horizontal position is a line of symmetry for the array. -/
 def isNsymm (s : Array String) (n : Nat) : Bool :=
@@ -67,7 +67,7 @@ def part1 (dat : String) : Nat :=
   Id.run do
   let mut tot := 0
   for ca in ts do
-    let t1 := (ca.splitOn "\n").toArray
+    let t1 := ca.lines.toStringArray
     let rcs := tally t1
     let tal := 100 * rcs.1.sum + rcs.2.sum
     if tal = 0 then dbg_trace ca
@@ -144,7 +144,7 @@ def part2 (dat : String) : Nat :=
   Id.run do
     let mut tot := 0
     let chars := ts.map
-      fun x : String => (x.splitOn "\n").toArray.map (List.toArray ∘ String.toList)
+      fun x : String => x.lines.toStringArray.map (List.toArray ∘ String.toList)
     for ind in [:ts.size] do
       let c0 := chars[ind]!
       let rs := rssmudge c0

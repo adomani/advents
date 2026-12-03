@@ -39,7 +39,7 @@ def test := "5,4
 2,0"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /-- The exit position for the main puzzle. -/
 def exit := (70, 70)

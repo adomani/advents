@@ -31,7 +31,7 @@ hdj{m>838:A,pv}
 {x=2127,m=1623,a=2188,s=1013}"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /-- A `part` is a container for `xmas`. -/
 structure part where

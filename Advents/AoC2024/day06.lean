@@ -24,7 +24,7 @@ def test := "....#.....
 ......#..."
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /-- Rotation by 90⁰ clockwise. -/
 def rot (p : pos) : pos := (p.2, - p.1)

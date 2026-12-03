@@ -43,7 +43,7 @@ structure Claw where
 
 /-- Converts the input string to an array of `Claw`s.  The `offset` is useful for part 2. -/
 def inputToClaws (s : String) (offset : pos := (0, 0)) : Array Claw :=
-  let cl := s.splitOn "\n\n"
+  let cl := (s.split "\n\n").toStringList
   cl.foldl (init := {}) fun h s =>
     match s.getInts with
       | [a1, a2, b1, b2, p1, p2] => h.push {A := (a1, a2), B := (b1, b2), P := offset + (p1, p2)}

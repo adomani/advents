@@ -65,8 +65,8 @@ It returns a pair consisting of
 * the list of instructions for each conversion through which the seeds go.
 -/
 def get_seed_instrs (maps : String) : List Nat × List (List (List Nat)) :=
-  let nums := maps.splitOn "map"
-  let nums_and_empties := (nums.map (String.splitOn · "\n")).flatten.map String.getNats
+  let nums := (maps.split "map").toStringList
+  let nums_and_empties := (nums.map (·.lines.toStringList)).flatten.map String.getNats
   let cnums := compact nums_and_empties
   (cnums[0]![0]!, cnums.drop 1)
 

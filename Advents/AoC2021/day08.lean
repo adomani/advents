@@ -24,7 +24,7 @@ egadfb cdbfeg cegd fecab cgb gbdefca cg fgcdab egfdb bfceg | gbdfcae bgc cg cgb
 gcafb gcf dcaebfg ecagb gf abcdeg gaef cafbge fdbac fegbdc | fgae cfgab fg bagce"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /--
 `digitByLength s` assigns a string to `some d`, if the length of the string uniquely determines the digit `d` among the seven-segment displays.
@@ -40,8 +40,8 @@ def digitByLength (s : String) : Option Nat :=
 
 /-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
 def part1 (dat : Array String) : Nat :=
-  let tails := dat.map fun d : String => (d.splitOn " | ")[1]!
-  let numbers := (tails.map fun n : String => n.splitOn " ").toList.flatten
+  let tails := dat.map fun d : String => (d.split " | ").toStringList[1]!
+  let numbers := (tails.map fun n : String => (n.split ' ').toStringList).toList.flatten
   let easy := numbers.filter (digitByLength · |>.isSome)
   easy.length
 
@@ -111,9 +111,9 @@ def label (ns : List String) : HashMap Nat String := Id.run do
 def part2 (dat : Array String) : Nat := Id.run do
   let mut tot := 0
   for str in dat do
-    if let [inp, vals] := (str.splitOn " | ") then
-      let dats := inp.splitOn " "
-      let vals := vals.splitOn " "
+    if let [inp, vals] := (str.split " | ").toStringList then
+      let dats := (inp.split ' ').toStringList
+      let vals := (vals.split ' ').toStringList
       let labs := label dats
       let mut num := 0
       for v in vals do

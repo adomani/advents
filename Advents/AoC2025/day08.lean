@@ -43,7 +43,7 @@ def test := "162,817,812
 425,690,689"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /-- The type of integer coordinates in `3`-space. -/
 abbrev vol := Int × Int × Int

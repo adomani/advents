@@ -40,10 +40,10 @@ structure Image where
 
 /-- Converts the string input to an `Image`. -/
 def inputToImage (dat : String) : Image :=
-  match dat.splitOn "\n\n" with
+  match (dat.split "\n\n").toStringList with
     | [iea, im] =>
       { iea := iea.replace "\n" ""
-        light := sparseGrid (im.splitOn "\n").toArray (· == '#') }
+        light := sparseGrid im.lines.toStringArray (· == '#') }
     | _ => panic "Malformed input!"
 
 /--

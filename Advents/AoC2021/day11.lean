@@ -24,7 +24,7 @@ def test := "5483143223
 5283751526"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /--
 `OctoState` is the main structure keeping track of the state of the octopuses.

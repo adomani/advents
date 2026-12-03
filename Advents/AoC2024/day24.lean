@@ -25,7 +25,7 @@ x01 XOR y01 -> z01
 x02 OR y02 -> z02"
 
 /-- `atest1` is the test string for the problem, split into rows. -/
-def atest1 := (test1.splitOn "\n").toArray
+def atest1 := test1.lines.toStringArray
 
 /-- `test2` is the test string for the problem. -/
 def test2 := "x00: 1
@@ -77,7 +77,7 @@ tgd XOR rvg -> z12
 tnw OR pbm -> gnj"
 
 /-- `atest2` is the test string for the problem, split into rows. -/
-def atest2 := (test2.splitOn "\n").toArray
+def atest2 := test2.lines.toStringArray
 
 /-- `test3` is the test string for the problem. -/
 def test3 := "x00: 0
@@ -101,7 +101,7 @@ x04 AND y04 -> z04
 x05 AND y05 -> z00"
 
 /-- `atest3` is the test string for the problem, split into rows. -/
-def atest3 := (test3.splitOn "\n").toArray
+def atest3 := test3.lines.toStringArray
 
 structure state where
   /-- `1 ↦ some true`, `0 ↦ some false`, `. ↦ none`. -/
@@ -111,7 +111,7 @@ structure state where
 
 def inputToState (dat : Array String) : state :=
   dat.foldl (init := {values := {}, gates := {}}) fun s i =>
-    match i.splitOn with
+    match (i.split ' ').toStringList with
     | [v, tf] =>
       {s with values := s.values.insert (v.dropSuffix ':').copy (tf == "1")}
     | [v1, op, v2, _, tgt] => {s with

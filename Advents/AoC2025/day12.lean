@@ -55,7 +55,7 @@ def test := "0:
 12x5: 1 0 1 0 3 2"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /-- A `present` is the `HashSet` of `pos`itions that it occupies in a `3 × 3` grid. -/
 abbrev present := HashSet pos
@@ -87,13 +87,13 @@ instance : ToString state where
 
 /-- Converts the input string into an array of `state`s. -/
 def inputToState (dat : String) : Array state :=
-  let parts := dat.trimAsciiEnd.toString.splitOn "\n\n" |>.toArray
+  let parts := (dat.trimAsciiEnd.toString.split "\n\n").toStringArray
   let (prs, sts) := (parts.pop, parts.back!)
   let pres := prs.foldl (init := ∅) fun tot s =>
-    let split := s.splitOn "\n"
+    let split := s.lines.toStringList
     tot.insert split.head!.getNats[0]! (sparseGrid split.tail.toArray (· == '#'))
-  (sts.splitOn "\n").foldl (init := ∅) fun tot n =>
-    let (dims, grsString) := match n.splitOn ": " with
+  sts.lines.toStringList.foldl (init := ∅) fun tot n =>
+    let (dims, grsString) := match (n.split ": ").toStringList with
       | [dims, w] => (dims, w)
       | _ => panic s!"'{n}' does not contain a single ': '!"
     let (h, w) := match dims.getNats with

@@ -35,7 +35,7 @@ def test := "57
 76"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /--
 Tallies the number of times each value of `f` occurs in `dat`, discarding the `none` values.

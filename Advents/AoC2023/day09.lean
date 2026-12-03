@@ -16,7 +16,7 @@ def test := "0 3 6 9 12 15
 10 13 16 21 30 45"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /-- `xbinom coeff degree n` equals `coeff * (n + degree` *choose* `degree)`. -/
 def xbinom (coeff : Int) (degree n : Nat) : Int := coeff * Nat.binom (n + degree) degree

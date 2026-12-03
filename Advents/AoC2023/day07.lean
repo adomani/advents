@@ -18,12 +18,12 @@ KTJJT 220
 QQQJA 483"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /-- `parseCC s` takes as input a string `s` as in each line of `test` and returns the pair
 consisting of the first part of the string, followed by the number. -/
 def parseCC (s : String) : String × Nat :=
-  match s.splitOn " " with
+  match (s.split ' ').toStringList with
     | [s, t] => (s, t.toNat!)
     | _ => dbg_trace "parseCC: oh no!"; default
 
