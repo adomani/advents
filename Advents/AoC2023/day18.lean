@@ -27,7 +27,7 @@ L 2 (#015232)
 U 2 (#7a21e3)"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /-- `mv` is a pair of a character and a natural number.
 For instance, `(U, 3)`. -/
@@ -87,7 +87,7 @@ def getMvs (dat : Array String) : List mv :=
   (dat.map getMvsOne).toList where
   /-- `getMvsOne s` parses a string `s` according to the rules for part 1. -/
   getMvsOne (s : String) : mv :=
-    match s.splitOn " " with
+    match (s.split ' ').toStringList with
       | [c, n, _] => (c.back, n.toNat!)
       | _ => dbg_trace "oh no!"; default
 
@@ -146,7 +146,7 @@ def _root_.String.Slice.toDec (s : String.Slice) : Nat :=
 /-- `getHexMvsOne s` takes as input a string `s` and returns
 the move encoded by the puzzle input. -/
 def getHexMvsOne (s : String) : mv :=
-  match s.splitOn " " with
+  match (s.split ' ').toStringList with
     | [_, _, h] =>
       let hex := (h.dropPrefix "(#").dropSuffix ')'
       (hex.back, (hex.dropEnd 1).toDec)

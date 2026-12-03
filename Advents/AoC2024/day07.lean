@@ -22,7 +22,7 @@ def test := "190: 10 19
 292: 11 6 16 20"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /--
 Replaces the entries of the `HashSet` `h` by the result of applying each operation in `ops`

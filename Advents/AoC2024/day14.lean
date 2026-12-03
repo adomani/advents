@@ -25,7 +25,7 @@ p=2,4 v=2,-3
 p=9,5 v=-3,-3"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /-- The size of the input area. -/
 def size : Nat × Nat := (101, 103)

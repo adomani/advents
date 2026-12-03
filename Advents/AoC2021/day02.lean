@@ -19,7 +19,7 @@ down 8
 forward 2"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /-- What it means to go `down` for part 1. -/
 def dn (s : Int × Int) (d : Int) : Int × Int := (s.1, s.2 + d)

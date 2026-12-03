@@ -18,7 +18,7 @@ def test := "#...#
 #...#"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /-- `test1` is a `5 × 5` grid filled with `#`. -/
 def test1 := "#####
@@ -28,7 +28,7 @@ def test1 := "#####
 #####"
 
 /-- `atest1` is the `test1` string, split into rows. -/
-def atest1 := (test1.splitOn "\n").toArray
+def atest1 := test1.lines.toStringArray
 
 /-- `hashCols s` is the array of the indices of the `#` characters in `s`, in increasing order. -/
 def hashCols (s : String) : Array Nat :=
@@ -89,7 +89,7 @@ def test2 := ".#...
 ...#."
 
 /-- `atest2` is the `test2` string for the problem, split into rows. -/
-def atest2 := (test2.splitOn "\n").toArray
+def atest2 := test2.lines.toStringArray
 
 /-- `test3` is a `7 × 7` grid filled with `#`. -/
 def test3 := "#######
@@ -101,7 +101,7 @@ def test3 := "#######
 #######"
 
 /-- `atest3` is the `test3` string, split into rows. -/
-def atest3 := (test3.splitOn "\n").toArray
+def atest3 := test3.lines.toStringArray
 
 /-- `test4` contains one axis-parallel square and four tilted ones. -/
 def test4 := "#.###
@@ -111,7 +111,7 @@ def test4 := "#.###
 .##.#"
 
 /-- `atest4` is the `test4` string, split into rows. -/
-def atest4 := (test4.splitOn "\n").toArray
+def atest4 := test4.lines.toStringArray
 
 -- Part 1 only counts axis-parallel squares.
 #assert part1 atest2 == 0

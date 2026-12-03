@@ -24,7 +24,7 @@ O.#..O.#.#
 #OO..#...."
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /-- `getInfo s` takes as input a string `s` and returns
 the list os pairs `(wt, pos)`, where

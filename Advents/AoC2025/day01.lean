@@ -23,7 +23,7 @@ R14
 L82"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /--
 Converts a line like `"L68"` into the pair `(true, 68)` where

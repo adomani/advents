@@ -19,13 +19,13 @@ def test := "???.### 1,1,3
 ?###???????? 3,2,1"
 
 /-- `atest`is simply the splitting of `test` into its array of lines. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /-- `String.ep s` takes as input a string `s` and "easy parses" it.
 It breaks it at the (unique) space ` `, converts the LHS to a
 list of characters and the RHS to a list of natural numbers. -/
 def String.ep (s : String) : List Char × List Nat :=
-  match s.splitOn " " with
+  match (s.split ' ').toStringList with
     | [l, r] => (l.toList, r.getNats)
     | _ => dbg_trace "misparsed"; default
 

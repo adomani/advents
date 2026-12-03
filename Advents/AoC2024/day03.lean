@@ -14,7 +14,7 @@ def input : FilePath := ("Advents"/"AoC2024"/"day03" : FilePath).withExtension "
 def test := "xmul(2,4)%&mul[3,7]!@^do_not_mul(5,5)+mul(32,64]then(mul(11,8)mul(8,5))"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /--
 Checks whether the input string `s` starts with `mul(d1,d2)`,
@@ -119,7 +119,7 @@ def consumeAll (m : MulState) : Array Nat × Bool :=
 def test2 := "xmul(2,4)&mul[3,7]!^don't()_mul(5,5)+mul(32,64](mul(11,8)undo()?mul(8,5))"
 
 /-- `atest2` is the test string for the problem, split into rows. -/
-def atest2 := (test2.splitOn "\n").toArray
+def atest2 := test2.lines.toStringArray
 
 /-- `part2 dat` takes as input the input of the problem and returns the solution to part 2. -/
 def part2 (dat : Array String) : Nat := Id.run do

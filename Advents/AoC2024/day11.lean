@@ -15,13 +15,13 @@ def input : FilePath := ("Advents"/"AoC2024"/"day11" : FilePath).withExtension "
 def test := "0 1 10 99 999"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /-- `test2` is the test string for the problem. -/
 def test2 := "125 17"
 
 /-- `atest2` is the test string for the problem, split into rows. -/
-def atest2 := (test2.splitOn "\n").toArray
+def atest2 := test2.lines.toStringArray
 
 /--
 The effect of blinking ones on the stones, represented as a `HashMap` where

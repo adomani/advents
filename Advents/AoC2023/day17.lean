@@ -27,7 +27,7 @@ def test := "2413432311323
 4322674655533"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 abbrev Paths := HashMap (pos × dir) Nat
 
@@ -112,7 +112,7 @@ def testStartDown := "199
 199
 111"
 
-#assert part1 (testStartDown.splitOn "\n").toArray == 4
+#assert part1 testStartDown.lines.toStringArray == 4
 
 set_option trace.profiler true in solve 1 1044
 
@@ -132,7 +132,7 @@ def test2 := "111111111111
 999999999991
 999999999991"
 
-#assert part2 (test2.splitOn "\n").toArray == 71
+#assert part2 test2.lines.toStringArray == 71
 
 /-- `testCounter` is a grid on which the jump-length counter must also count the cells
 that are already in `all`: skipping them gives `88` instead of `80`. -/
@@ -150,7 +150,7 @@ def testCounter := "1991111919911
 9991111911119
 1199911999191"
 
-#assert part2 (testCounter.splitOn "\n").toArray == 80
+#assert part2 testCounter.lines.toStringArray == 80
 
 set_option trace.profiler true in solve 2 1227
 

@@ -19,7 +19,7 @@ def test := "029A
 379A"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /--
 Converts a *direction* (an integer vector with distance 1 to `(0, 0)`) to the corresponding

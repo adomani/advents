@@ -20,7 +20,7 @@ def test := "19, 13, 30 @ -2,  1, -2
 20, 19, 15 @  1, -5, -3"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /-- `vol` is an abbreviation for a triple of integers, representing a point in
 3-dimensional space. -/

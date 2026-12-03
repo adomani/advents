@@ -14,7 +14,7 @@ def input : FilePath := ("Advents"/"AoC2024"/"day09" : FilePath).withExtension "
 def test := "2333133121414131402"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /-- `F`ree or `F`ile: the main structure for encoding information about the blocks of a file. -/
 structure ff where

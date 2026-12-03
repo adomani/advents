@@ -17,7 +17,7 @@ def test := "987654321111111
 818181911112111"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /--
 Converts the input string to the list of digits composing it.

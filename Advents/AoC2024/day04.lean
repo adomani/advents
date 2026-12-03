@@ -24,7 +24,7 @@ MAMMMXMMMM
 MXMXAXMASX"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /-- The scalar multiplication between an integer and pair of integers. -/
 instance : HMul Int pos pos where

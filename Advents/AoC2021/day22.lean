@@ -18,7 +18,7 @@ off x=9..11,y=9..11,z=9..11
 on x=10..10,y=10..10,z=10..10"
 
 /-- `atest1` is the first test string for the problem, split into rows. -/
-def atest1 := (test1.splitOn "\n").toArray
+def atest1 := test1.lines.toStringArray
 
 /-- `test2` is the second test string for the problem. -/
 def test2 := "on x=-20..26,y=-36..17,z=-47..7
@@ -45,7 +45,7 @@ on x=-54112..-39298,y=-85059..-49293,z=-27449..7877
 on x=967..23432,y=45373..81175,z=27513..53682"
 
 /-- `atest2` is the second test string for the problem, split into rows. -/
-def atest2 := (test2.splitOn "\n").toArray
+def atest2 := test2.lines.toStringArray
 
 /-- `test3` is the third test string for the problem. -/
 def test3 := "on x=-5..47,y=-31..22,z=-19..33
@@ -110,7 +110,7 @@ on x=-53470..21291,y=-120233..-33476,z=-44150..38147
 off x=-93533..-4276,y=-16170..68771,z=-104985..-24507"
 
 /-- `atest3` is the third test string for the problem, split into rows. -/
-def atest3 := (test3.splitOn "\n").toArray
+def atest3 := test3.lines.toStringArray
 
 /--
 Converts the input an array of

@@ -19,7 +19,7 @@ def test := "3   4
 3   3"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /-- Given the input string, extract the arrays of left and right potential locations. -/
 def inputToArrays (dat : Array String) : Array Nat × Array Nat :=

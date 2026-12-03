@@ -25,7 +25,7 @@ def test := "...........
 ..........."
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /-- `dirs` is the list of directions `[.U, .D, .L, .R]`. -/
 abbrev dirs : List dir := [.U, .D, .L, .R]
