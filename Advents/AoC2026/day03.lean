@@ -36,25 +36,18 @@ def lineToHash (s : String) : HashSet Nat :=
 /-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
 def part1 (dat : Array String) : Nat := Id.run do
   let gr := sparseGrid dat (· == '#')
-  let mut lines : Array (HashSet Nat) := ∅
-  for d in dat do
-    lines := lines.push (lineToHash d)
-  let mut cols : Array (HashSet Nat) := ∅
-  for d in dat.transposeString do
-    cols := cols.push (lineToHash d)
+  let lines : Array (HashSet Nat) := dat.foldl (·.push <| lineToHash ·) ∅
   let mut squares : HashSet (Array pos) := ∅
-  for p0@(x0, y0) in gr do
-    for x in lines[x0.toNat]! do
-      for y in cols[y0.toNat]! do
-        let p1 : pos := (x0, x)
-        let p2 : pos := (y, y0)
-        let p3 : pos := (y, x)
-        if p3 ∈ gr then
-          let cand := #[p0, p1, p2, p3].qsort
-          if (HashSet.ofArray cand).size != 4 then continue
-          if (y - x0).natAbs != (x - y0).natAbs then continue
-          if cand ∉ squares then
-            squares := squares.insert cand
+  for l in [:lines.size] do
+    let line := lines[l]!
+    for a in line do
+      for b in line do
+        if b ≤ a then continue
+        let dist := b - a
+        let c : pos := (l + dist, a)
+        let d : pos := (l + dist, b)
+        if c ∈ gr && d ∈ gr then
+          squares := squares.insert #[(l, a), (l, b), c, d]
   squares.size
 
 #assert part1 atest == 1
