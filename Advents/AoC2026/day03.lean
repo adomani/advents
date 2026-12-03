@@ -29,6 +29,16 @@ def test1 := "#####
 
 def atest1 := (test1.splitOn "\n").toArray
 
+def test3 := "#######
+#######
+#######
+#######
+#######
+#######
+#######"
+
+def atest3 := (test3.splitOn "\n").toArray
+
 def lineToHash (s : String) : HashSet Nat :=
   (Array.range s.length).foldl (init := ∅) fun tot n =>
     if String.Pos.Raw.get s ⟨n⟩ == '#' then tot.insert n else tot
@@ -66,12 +76,39 @@ set_option trace.profiler true in solve 1 427
 #  Question 2
 -/
 
+def test2 := ".#...
+....#
+.....
+#....
+...#."
+
+/-- `atest` is the test string for the problem, split into rows. -/
+def atest2 := (test2.splitOn "\n").toArray
+
+def rot (p : pos) : pos :=
+  (p.2, -p.1)
 
 #eval do
-  let dat := atest1
   let dat := atest
+  let dat := atest2
   let dat ← IO.FS.lines input
+  let dat := atest3
   let gr := sparseGrid dat (· == '#')
+  let mut sqs1 : HashSet (Array pos) := ∅
+  for a@(x0, y0) in gr do
+    for b@(x1, y1) in gr do
+      if a == b then continue
+      let c := a + rot (b - a)
+      let d := b + rot (b - a)
+      if c ∉ gr then continue
+      if d ∉ gr then continue
+      let cand := #[a, b, c, d].qsort
+      sqs1 := sqs1.insert cand
+      --dbg_trace "inserted {cand}"
+  dbg_trace sqs1.size
+
+#exit
+
   --draw <| drawSparse gr dat.size dat.size
   let mut lines : Array (HashSet Nat) := ∅
   for d in dat do
