@@ -76,9 +76,9 @@ starting from valve `AA`, where `dat` is the formatted input.
 -/
 def maxPressure (dat : List (String × Nat × List String)) (upTo : Nat) : Nat :=
   let _ := @lexOrd
-  let dst (v w : String) : Nat :=
-    smallestDist v w (fun m => dat[(dat.map Prod.fst).idxOf m]!.2.2) + 1
-  let fl (v : String) : Nat := dat[(dat.map Prod.fst).idxOf v]!.2.1
+  let valves : HashMap String (Nat × List String) := .ofList dat
+  let dst (v w : String) : Nat := smallestDist v w (fun m => valves[m]!.2) + 1
+  let fl (v : String) : Nat := valves[v]!.1
   let flowing := (((dat.filter fun e => ! e.2.1 == 0).map Prod.fst).toArray.qsort
     fun d e => fl e ≤ fl d).toList
   Id.run do
@@ -136,9 +136,9 @@ state found so far: `bound` is the flow of the initial best state.
 def maxPressureWithElephant (dat : List (String × Nat × List String)) (upTo : Nat)
     (bound : Nat) : Nat :=
   let _ := @lexOrd
-  let dst (v w : String) : Nat :=
-    smallestDist v w (fun m => dat[(dat.map Prod.fst).idxOf m]!.2.2) + 1
-  let fl (v : String) : Nat := dat[(dat.map Prod.fst).idxOf v]!.2.1
+  let valves : HashMap String (Nat × List String) := .ofList dat
+  let dst (v w : String) : Nat := smallestDist v w (fun m => valves[m]!.2) + 1
+  let fl (v : String) : Nat := valves[v]!.1
   let flowing := (((dat.filter fun e => ! Prod.fst (Prod.snd e) == 0).map Prod.fst).toArray.qsort
     fun d e => fl e ≤ fl d)
   let fll := flowing.size
@@ -176,7 +176,6 @@ def part2 (dat : Array String) : Nat :=
 
 #assert maxPressureWithElephant (formatData atest.toList) 26 0 == 1707
 
--- The search on the real input is too slow to run here: the next commits speed it up.
--- solve 2 2213
+solve 2 2213
 
 end AoC2022_Day16
