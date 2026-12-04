@@ -132,6 +132,22 @@ We should find the number of positions that the tail visits at least once.
 
 The rope now has ten knots: each knot follows the knot in front of it, as the tail followed the head in part 1.
 We should find the number of positions that the last knot visits at least once.
+-- Day 11
+The input is a list of descriptions of monkeys: the worry levels of the items that each monkey holds, an operation, a divisibility test and the monkeys to which it throws its items.
+
+### Description
+
+#### Part 1
+
+In each round, the monkeys take turns in order.
+On its turn, a monkey inspects each of its items in order: it applies its operation to the worry level of the item, divides the result by `3`, rounding down, and throws the item to one of two monkeys, depending on whether the new worry level is divisible by its test number.
+The monkey business is the product of the numbers of items inspected by the two most active monkeys.
+We should find the monkey business after 20 rounds.
+
+#### Part 2
+
+The worry levels are no longer divided by `3` after each inspection.
+We should find the monkey business after 10000 rounds.
 -- Day 12
 The input is a rectangular grid of lowercase letters, the heights of a heightmap, with a start `S` (height `a`) and an end `E` (height `z`).
 
@@ -180,6 +196,20 @@ We should find the height of the tower of rocks after 2022 rocks have come to re
 #### Part 2
 
 We should find the height of the tower after 1000000000000 rocks have come to rest.
+-- Day 21
+The input is a list of monkeys and their jobs: each monkey either yells a number, or yells the result of an arithmetic operation on the numbers yelled by two other monkeys.
+
+### Description
+
+#### Part 1
+
+The operations are addition, subtraction, multiplication and division, and a monkey with an operation waits for the two monkeys that it listens to before yelling.
+We should find the number that the monkey named `root` yells.
+
+#### Part 2
+
+It turns out that `root` checks whether the two numbers that it receives are equal, and that the monkey named `humn` is actually us.
+We should find the number that we should yell so that the two numbers received by `root` are equal.
 -- Day 22
 The input is a map of open tiles `.` and walls `#`, followed by a path of numbers of steps and turns `L`/`R`.
 
