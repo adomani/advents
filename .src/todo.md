@@ -8,6 +8,9 @@
 
 ### 2022
 
+* Day 12 is not a search: it follows stopping points found by hand for the input, and does not
+  prove that the path is the shortest (shortest climb up a heightmap -- implement a breadth-first
+  search, so that it also works on the example)
 * Day 15 is not ported yet: part 1 takes about 16s (scanning a row for the positions that no
   beacon can occupy, point by point)
 * Day 19 is not ported yet: it takes minutes (choosing which robots to build from blueprints --
