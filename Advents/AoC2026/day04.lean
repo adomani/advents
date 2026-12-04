@@ -40,22 +40,49 @@ b?g??
 /-- `atest1` is the test string for the second part of the problem, split into rows. -/
 def atest1 := test1.lines.toStringArray
 
+/--
+`overlay? j s t` merges the lists `s` and `t` position by position, treating `j` as a wildcard.
+
+At each position, an entry equal to `j` gives way to the other entry, and two equal entries are
+kept.  If two non-wildcard entries differ, the result is `none`.
+If one list is longer than the other, the extra tail of the longer list is kept unchanged.
+In particular, `overlay? j s [] = some s`.
+-/
 def overlay? {α} [BEq α] (j : α) : List α → List α → Option (List α)
   | [], t => some t
   | s, [] => some s
   | a::s, b::t =>
-    let first := if a == j then some b else if b == j then some a else if a == b then some a else none
+    let first :=
+      if a == j then
+        some b
+      else if b == j then
+        some a
+      else if a == b then
+        some a
+      else none
     match first with
     | none => none
     | some c => match overlay? j s t with
       | none => none
       | some l => some (c::l)
 
+/--
+`hasPeriod? s n` checks whether the characters in `s` can have period `n`, treating `?` as a
+wildcard.
+
+If they can, it returns `some w`, where `w` is the length-`n` window obtained by overlaying all
+the consecutive length-`n` chunks of `s`: `w` is a witness for the period.
+If `s` has at most `n` characters, it returns `some s`.
+Otherwise, it returns `none`.
+-/
 def hasPeriod? (s : List Char) (n : Nat) : Option String := Id.run do
   let slength := s.length
   if slength ≤ n then
     return some (.ofList s)
   let mut (window, curr) := s.splitAt n
+  -- After the first chunk, there are `⌈slength / n⌉ - 1 ≤ slength / n` chunks left.
+  -- When `n` divides `slength`, the last iteration gets `newWindow = []`, which is harmless,
+  -- since `overlay? '?' window [] = some window`.
   for _ in [:slength / n] do
     let (newWindow, newCurr) := curr.splitAt n
     curr := newCurr
