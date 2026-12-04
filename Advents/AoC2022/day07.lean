@@ -1,17 +1,50 @@
 import Advents.Utils
 
-set_option profiler true
+namespace AoC2022_Day07
 
-namespace Day07
+open System in
+/-- `input` is the location of the file with the data for the problem. -/
+def input : FilePath := ("Advents"/"AoC2022"/"day07" : FilePath).withExtension "input"
 
-def input : System.FilePath := ("Advents"/"AoC2022"/"day07" : System.FilePath).withExtension "input"
+/-!
+#  Question 1
+-/
 
-/-- `getListDandF <path> <{in_and_out}puts>` extracts a list of pairs `(<path_to_a_dir>, <size_of_file>)`
-where `<path_to_a_dir>` is the path to a directory and `<size_of_file>` is the size of a file in that directory.
-The inputs are:
-* `<path>` -- the current path;
-* `<{in_and_out}puts>` -- the list of remaining commands and outputs.
- -/
+/-- `test` is the test string for the problem. -/
+def test := "$ cd /
+$ ls
+dir a
+14848514 b.txt
+8504156 c.dat
+dir d
+$ cd a
+$ ls
+dir e
+29116 f
+2557 g
+62596 h.lst
+$ cd e
+$ ls
+584 i
+$ cd ..
+$ cd ..
+$ cd d
+$ ls
+4060174 j
+8033020 d.log
+5626152 d.ext
+7214296 k"
+
+/-- `atest` is the test string for the problem, split into rows. -/
+def atest := test.lines.toStringArray
+
+/--
+`getListDandF path puts` extracts a list of pairs `(pathToADir, sizeOfFile)`, where
+`pathToADir` is the path to a directory and `sizeOfFile` is the size of a file in that directory.
+The inputs are
+* `path`, the current path;
+* `puts`, the list of remaining commands and outputs, each split at its spaces.
+-/
 def getListDandF : List String → List (List String) → List ((List String) × Nat)
   | _, []    => []
   | path, c::cs => if c[0]!.isNat then [(path, c[0]!.toNat!)] ++ getListDandF path cs else
@@ -22,31 +55,63 @@ def getListDandF : List String → List (List String) → List ((List String) ×
         | dir  => getListDandF (path ++ [dir]) cs
       | _ => getListDandF path cs
 
-/-- `dirSize <danf> <path>` computes the size of the directory `<path>`, using the data in `<danf>`.
-`<danf>` is the output of `getListDandF`. -/
+/--
+`dirSize danf path` computes the size of the directory `path`, using the data in `danf`.
+`danf` is the output of `getListDandF`.
+-/
 def dirSize (danf : List ((List String) × Nat)) (path : List String) : Nat :=
-(danf.filter fun pands => path.isPrefixOf pands.1).unzip.2.sum
+  (danf.filter fun pands => path.isPrefixOf pands.1).unzip.2.sum
 
-/--  Use this to extract subdirectories, since there _are_ directories that directly contain no file. -/
-def subdirs (maxdirs : List (List α)) : List (List α) :=
-(maxdirs.map fun l => (List.range (l.length + 1)).map l.take).flatten
+/--
+`subdirs maxdirs` returns all the initial segments of the lists in `maxdirs`, shortest first.
 
+Use this to extract subdirectories, since there *are* directories that directly contain no file.
+-/
+def subdirs {α} (maxdirs : List (List α)) : List (List α) :=
+  (maxdirs.map fun l => (List.range (l.length + 1)).map l.take).flatten
+
+#assert subdirs [[1, 2, 3], [4]] == [[], [1], [1, 2], [1, 2, 3], [], [4]]
+
+/-- `bound` is the largest size of a directory that counts towards the answer of part 1. -/
 def bound   : Nat := 100000
+/-- `totSize` is the total disk space. -/
 def totSize : Nat := 70000000
+/-- `wtdSize` is the unused space that is needed. -/
 def wtdSize : Nat := 30000000
 
-def part (n : Nat) : IO Nat := do
-  let inp     := (← IO.FS.lines input).toList.map String.splitOn
+/--
+`dirsAndFiles dat` returns the pair consisting of
+* the output of `getListDandF` on the input `dat`;
+* the list of all the directories, without repetitions.
+-/
+def dirsAndFiles (dat : Array String) : List ((List String) × Nat) × List (List String) :=
+  let inp     := dat.toList.map (·.splitOn)
   let DandF   := getListDandF [] inp
   let Dirs    := (subdirs (DandF.map Prod.fst)).eraseDups
+  (DandF, Dirs)
+
+/-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
+def part1 (dat : Array String) : Nat :=
+  let (DandF, Dirs) := dirsAndFiles dat
   let smDirs  := Dirs.filter (fun dir => dirSize DandF dir ≤ bound)
+  (smDirs.map (dirSize DandF)).sum
+
+#assert part1 atest == 95437
+
+solve 1 1297159
+
+/-!
+#  Question 2
+-/
+
+/-- `part2 dat` takes as input the input of the problem and returns the solution to part 2. -/
+def part2 (dat : Array String) : Nat :=
+  let (DandF, Dirs) := dirsAndFiles dat
   let bigDirs := Dirs.filter (fun dir => wtdSize + dirSize DandF [] - totSize ≤ dirSize DandF dir)
-  match n with
-    | 1 => return (smDirs.map (dirSize DandF)).sum
-    | 2 => return (bigDirs.map (dirSize DandF)).min?.get!
-    | _ => panic "There were only two parts!"
+  (bigDirs.map (dirSize DandF)).min?.get!
 
-#eval part 1 -- 1297159
-#eval part 2 -- 3866390
+#assert part2 atest == 24933642
 
-end Day07
+solve 2 3866390
+
+end AoC2022_Day07
