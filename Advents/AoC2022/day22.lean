@@ -2,16 +2,7 @@ import Advents.Utils
 
 namespace AoC2022_Day22
 
-/--
-The four directions:
-* `U` -- up;
-* `D` -- down;
-* `L` -- left;
-* `R` -- right.
--/
-inductive dirs | U | L | R | D deriving BEq, Inhabited
-
-open dirs
+open dir
 
 open System in
 /-- `input` is the location of the file with the data for the problem. -/
@@ -126,15 +117,11 @@ def udBdry (mz : List String) (c : Nat) : Int × Int :=
     return lis
   charBoundaries col
 
-/-- Adding a direction to a position moves the position one step in that direction. -/
-instance : HAdd pos dirs pos where hAdd
-  | v, U => v + (-1,0)
-  | v, D => v + ( 1,0)
-  | v, L => v + (0,-1)
-  | v, R => v + (0, 1)
+/-- Adding a `dir`ection to a position moves the position one step in that direction. -/
+instance : HAdd pos dir pos where hAdd v d := v + d.toPos
 
-/-- Adding a turn, `"L"` or `"R"`, to a direction rotates the direction left or right. -/
-instance : HAdd String dirs dirs where hAdd
+/-- Adding a turn, `"L"` or `"R"`, to a `dir`ection rotates the direction left or right. -/
+instance : HAdd String dir dir where hAdd
   | "L", U => L      | "R", L => U
   | "L", L => D      | "R", D => L
   | "L", D => R      | "R", R => D
@@ -145,7 +132,7 @@ instance : HAdd String dirs dirs where hAdd
 `step mz p d` moves the position `p` one step in the direction `d` on the map `mz`.
 It wraps around the boundaries of the map, but walks over `#`.
 -/
-def step (mz : List String) (p : pos) (d : dirs) : pos :=
+def step (mz : List String) (p : pos) (d : dir) : pos :=
   if d == L || d == R then
     let bds := lrBdry mz p.1.natAbs
     let diff := p - (0, bds.1) + d
@@ -171,7 +158,7 @@ def step (mz : List String) (p : pos) (d : dirs) : pos :=
 `mv m p d` moves the position `p` one step in the direction `d` on the map `m`, as `step` does,
 unless the new position is a `#`, in which case it returns `p`.
 -/
-def mv (m : List String) (p : pos) (d : dirs) : pos :=
+def mv (m : List String) (p : pos) (d : dir) : pos :=
   let cand := step m p d
   if m[cand.1.natAbs]!.toList[cand.2.natAbs]! == '.' then cand else p
 
@@ -179,7 +166,7 @@ def mv (m : List String) (p : pos) (d : dirs) : pos :=
 `mvs m p d n` returns the list of the positions visited by moving `n` times with `mv`,
 starting from `p` in the direction `d`, starting position included.
 -/
-def mvs (m : List String) (p : pos) (d : dirs) : Nat → List pos
+def mvs (m : List String) (p : pos) (d : dir) : Nat → List pos
   | 0     => [p]
   | n + 1 => p :: mvs m (mv m p d) d n
 
@@ -188,7 +175,7 @@ def mvs (m : List String) (p : pos) (d : dirs) : Nat → List pos
 position of the top row, facing right.
 It returns the list of the visited positions and the final direction.
 -/
-def run (mz : List String) (Mvs : Int × List (String × Int)) : List pos × dirs :=
+def run (mz : List String) (Mvs : Int × List (String × Int)) : List pos × dir :=
   let init : pos := (0, mz[0]!.toList.idxOf '.')
   Id.run do
     let mut path := mvs mz init R Mvs.1.natAbs
@@ -205,7 +192,7 @@ def part1 (dat : Array String) : Int :=
   let mz := maze dat
   let path := run mz Mvs
   let last := path.1.getLast! + R + D -- `R` and `D` to account for counting from `0` or `1`
-  let dirVal := match path.2 with | R => 0 | D => 1 | L => 2 | U => 3
+  let dirVal := match path.2 with | R => 0 | D => 1 | L => 2 | U | X => 3
   1000 * last.1 + 4 * last.2 + dirVal
 
 #assert part1 atest == 6032
@@ -221,7 +208,7 @@ solve 1 76332
 paired with the direction pointing outwards: for each row, the first position of the row,
 paired with `L`, and the last position of the row, paired with `R`.
 -/
-def lrBdryPosF (S : List String) : List (pos × dirs) :=
+def lrBdryPosF (S : List String) : List (pos × dir) :=
   ((List.range S.length).reverse.map
     fun i => let (l, r) := lrBdry S i; [((i, l), L), ((i, r - 1), R)]).flatten
 
@@ -230,7 +217,7 @@ def lrBdryPosF (S : List String) : List (pos × dirs) :=
 paired with the direction pointing outwards: for each column, the first position of the column,
 paired with `U`, and the last position of the column, paired with `D`.
 -/
-def udBdryPosF (S : List String) : List (pos × dirs) :=
+def udBdryPosF (S : List String) : List (pos × dir) :=
   ((List.range (S.map fun l => l.length).max?.get!).reverse.map
     fun i => let (u, d) := udBdry S i; [((u, i), U), ((d - 1, i), D)]).flatten
 
@@ -239,7 +226,7 @@ def udBdryPosF (S : List String) : List (pos × dirs) :=
 direction pointing outwards.
 A corner position appears twice, once for each of its outward-pointing directions.
 -/
-def totBdryF (L : List String) : List (pos × dirs) :=
+def totBdryF (L : List String) : List (pos × dir) :=
   udBdryPosF L ++ lrBdryPosF L
 
 /-- `dst p q` is the `L¹`-distance between the positions `p` and `q`. -/
@@ -260,7 +247,7 @@ The list of pairs `((l,d), (r,d'))` of entries of `Ld`, where
 These are the inner corners of the boundary of the map, where the scan of the edges that are
 glued together starts.
 -/
-def breaksF (Ld : List (pos × dirs)) : List ((pos × dirs) × (pos × dirs)) :=
+def breaksF (Ld : List (pos × dir)) : List ((pos × dir) × (pos × dir)) :=
   let (Li, _) := Ld.unzip
   Id.run do
     let mut br := []
@@ -275,14 +262,14 @@ def breaksF (Ld : List (pos × dirs)) : List ((pos × dirs) × (pos × dirs)) :=
     return br
 
 /-- `cornerF? L l` checks whether the position `l` appears at least twice in `L`. -/
-def cornerF? (L : List (pos × dirs)) (l : pos) : Bool :=
+def cornerF? (L : List (pos × dir)) (l : pos) : Bool :=
   2 ≤ (L.filter (Prod.fst · == l)).length
 
 /--
 `dstF p q` is the distance between the positions of `p` and `q`, increased by one if their
 directions are different.
 -/
-def dstF (p q : pos × dirs) : Nat := dst p.1 q.1 + if p.2 == q.2 then 0 else 1
+def dstF (p q : pos × dir) : Nat := dst p.1 q.1 + if p.2 == q.2 then 0 else 1
 
 /--
 `oneScanF L v0 w0` walks along the boundary `L` simultaneously from `v0` and from `w0`,
@@ -290,8 +277,8 @@ pairing up the entries that it meets, until it reaches a corner on both sides at
 or it runs out of entries.
 It returns the list of pairs and the entries of `L` that were not met.
 -/
-def oneScanF (L : List (pos × dirs)) (v0 w0 : pos × dirs) :
-    List ((pos × dirs) × (pos × dirs)) × List (pos × dirs) :=
+def oneScanF (L : List (pos × dir)) (v0 w0 : pos × dir) :
+    List ((pos × dir) × (pos × dir)) × List (pos × dir) :=
   Id.run do
     let mut L' := (L.erase v0).erase w0
     let mut v1? := L'.find? (dstF · v0 == 1)
@@ -308,19 +295,15 @@ def oneScanF (L : List (pos × dirs)) (v0 w0 : pos × dirs) :
         w1? := L'.find? (dstF · w1 == 1)
     return (fin, L')
 
-/-- The negation of a direction is the opposite direction. -/
-instance : Neg dirs where neg
-  | U => D
-  | D => U
-  | L => R
-  | R => L
+/-- The negation of a `dir`ection is the opposite direction. -/
+instance : Neg dir where neg := dir.rev
 
 /--
 `cubeCorrespondence mz` glues the boundary of the map `mz` into a cube.
 It returns the list of pairs `(v, w)`, where `v` is an entry of the boundary of `mz` and `w` is
 the position and direction reached by walking out of `v`.
 -/
-def cubeCorrespondence (mz : List String) : List ((pos × dirs) × pos × dirs) :=
+def cubeCorrespondence (mz : List String) : List ((pos × dir) × pos × dir) :=
   Id.run do
     let mut totB := totBdryF mz
     let bks := breaksF totB
@@ -337,7 +320,7 @@ def cubeCorrespondence (mz : List String) : List ((pos × dirs) × pos × dirs) 
 the boundary of the cube correspondence `mz`, and otherwise follows the cube correspondence.
 It walks over `#`.
 -/
-def stepCube (mz : List ((pos × dirs) × pos × dirs)) (v : pos × dirs) : pos × dirs :=
+def stepCube (mz : List ((pos × dir) × pos × dir)) (v : pos × dir) : pos × dir :=
   (mz.lookup v).getD (v.1 + v.2, v.2)
 
 /--
@@ -345,8 +328,8 @@ def stepCube (mz : List ((pos × dirs) × pos × dirs)) (v : pos × dirs) : pos 
 using the cube correspondence `cc`, unless the new position is a `#`, in which case it
 returns `p`.
 -/
-def mvCube (m : List String) (cc : List ((pos × dirs) × pos × dirs)) (p : pos × dirs) :
-    pos × dirs :=
+def mvCube (m : List String) (cc : List ((pos × dir) × pos × dir)) (p : pos × dir) :
+    pos × dir :=
   let cand@((x, y), _) := stepCube cc p
   if m[x.natAbs]!.toList[y.natAbs]! == '.' then cand else p
 
@@ -354,8 +337,8 @@ def mvCube (m : List String) (cc : List ((pos × dirs) × pos × dirs)) (p : pos
 `mvsCube m cc p n` returns the list of the positions and directions visited by moving `n` times
 with `mvCube`, starting from `p`, starting position included.
 -/
-def mvsCube (m : List String) (cc : List ((pos × dirs) × pos × dirs)) (p : pos × dirs) :
-    Nat → List (pos × dirs)
+def mvsCube (m : List String) (cc : List ((pos × dir) × pos × dir)) (p : pos × dir) :
+    Nat → List (pos × dir)
   | 0     => [p]
   | n + 1 => p :: mvsCube m cc (mvCube m cc p) n
 
@@ -365,9 +348,9 @@ the cube correspondence `cc`, starting from the leftmost open position of the to
 facing right.
 It returns the list of the visited positions, with the corresponding directions.
 -/
-def runCube (mz : List String) (cc : List ((pos × dirs) × pos × dirs))
-    (Mvs : Int × List (String × Int)) : List (pos × dirs) :=
-  let init : pos × dirs := ((0, mz[0]!.toList.idxOf '.'), R)
+def runCube (mz : List String) (cc : List ((pos × dir) × pos × dir))
+    (Mvs : Int × List (String × Int)) : List (pos × dir) :=
+  let init : pos × dir := ((0, mz[0]!.toList.idxOf '.'), R)
   Id.run do
     let mut path := mvsCube mz cc init Mvs.1.natAbs
     for (rot, n) in Mvs.2 do
@@ -383,7 +366,7 @@ def part2 (dat : Array String) : Int :=
   let path := runCube mz (cubeCorrespondence mz) Mvs
   let (lastPos', lastDir) := path.getLast!
   let lastPos := lastPos' + R + D -- `R` and `D` to account for counting from `0` or `1`
-  let dirVal := match lastDir with | R => 0 | D => 1 | L => 2 | U => 3
+  let dirVal := match lastDir with | R => 0 | D => 1 | L => 2 | U | X => 3
   1000 * lastPos.1 + 4 * lastPos.2 + dirVal
 
 #assert part2 atest == 5031
