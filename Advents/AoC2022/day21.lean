@@ -1,12 +1,11 @@
 --import Std.Data.List.Basic
-import Std.Data.Rat.Basic
-import AoC.MyLems
+import Advents.Utils
 
 set_option profiler true
 
 namespace Day21
 
-def input : System.FilePath := "/home/damiano/Advent_of_Code_2022/AoC/ind21"
+def input : System.FilePath := ("Advents"/"AoC2022"/"day21" : System.FilePath).withExtension "input"
 
 partial def monkey (udata : List (List String)) (S : String) : Int :=
 let inp := (udata.filter (fun x => x[0]! == S))[0]![1]!
