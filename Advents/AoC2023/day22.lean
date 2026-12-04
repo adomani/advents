@@ -23,28 +23,9 @@ def test := "1,0,1~1,2,1
 /-- `atest` is the test string for the problem, split into rows. -/
 def atest := test.lines.toStringArray
 
-/-- `vol` is the type of triples of integers: a `vol`ume. -/
-abbrev vol := Int × Int × Int
-
-/-- Component-wise scalar multiplication of a `vol`ume by a natural number. -/
-instance : HMul Nat vol vol where
-  hMul a x := (a * x.1, a * x.2.1, a * x.2.2)
-
+/-- Component-wise scalar multiplication of a `pos`ition by a natural number. -/
 instance : HMul Nat pos pos where
   hMul a x := (a * x.1, a * x.2)
-
-/-- A `brick` is a "linear" string of `vol`umes.  It is encoded by
-* `src`, its beginning position -- chosen so that the brick is in the
-  positive orthant starting from `src`;
-* `dir`, its direction -- one of the standard unit vectors;
-* `lth`, its length -- a natural number that represents one less than the number of blocks
-  of the brick.
--/
-structure brick where
-  src : vol
-  dir : vol
-  lth : Nat
-  deriving Inhabited, BEq, Hashable
 
 /--
 The state of the bricks as they fall.
@@ -64,11 +45,24 @@ structure state where
   below : Array (Array Nat)
   above : Array (Array Nat)
 
+/--
+`lowestZ h1 h2` checks whether the lowest height of the brick `h1` is smaller than the lowest
+height of the brick `h2`.
+The bricks fall in this order.
+-/
 def lowestZ (h1 h2 : HashMap pos pos) : Bool :=
   let mz1 := h1.fold (init := (h1.toArray.getD 0 default).2.1) fun h _ (ql, _) => min ql h
   let mz2 := h2.fold (init := (h2.toArray.getD 0 default).2.1) fun h _ (ql, _) => min ql h
   mz1 < mz2
 
+/--
+`inputToState dat` parses the bricks in `dat` and returns the `state` in which no brick has
+fallen yet, with the bricks sorted lowest first.
+
+A horizontal brick has one column for each of its cubes, all with the same lowest and highest
+height.
+A vertical brick has a single column, from its lowest to its highest height.
+-/
 def inputToState (dat : Array String) : state :=
   let bricks : Array (HashMap pos pos) := dat.foldl (init := ∅) fun h b =>
     match b.getNats with
@@ -76,14 +70,11 @@ def inputToState (dat : Array String) : state :=
         -- first, we reorganize `(a, b, c), (d, e, f)` so that `(a, b, c) < (d, e, f)`
         let (x, y) := ((a, b, c), (d, e, f))
         let ((a, b, c), (d, e, f)) := if y < x then (y, x) else (x, y)
-        -- second, we extract the direction `v` and length `l` of the brick
+        -- second, we extract the horizontal direction `dir` of the brick, `(0, 0)` if it is
+        -- vertical, and its length `lth`
         let (dir, lth) : pos × Nat := if a < d then ((1, 0), d - a) else
                                       if b < e then ((0, 1), e - b) else
                                       ((0, 0), f - c)
-        --h.insert (a, b) <|
-        --  if a < d then (d - a) else
-        --  if b < e then (e - b) else
-        --  (f - c)
         if dir != (0, 0) then
           h.push <| .ofList <| (List.range (lth + 1)).map fun v =>
             (((a, b) : pos) + v * dir, (c.cast, c.cast))
@@ -92,6 +83,11 @@ def inputToState (dat : Array String) : state :=
       | _ => panic "Malformed input!"
   { bricks := bricks.qsort lowestZ, fallen := ∅, profile := ∅, below := ∅, above := ∅ }
 
+/--
+`fallsBy s b` is how far the brick `b` falls, until it rests on the top of one of the columns
+in `s.profile`, or on the ground.
+The ground has height `0`, so a brick resting on the ground has its lowest cube at height `1`.
+-/
 def fallsBy (s : state) (b : HashMap pos pos) : Int :=
   let minDiff : Int := b.fold (init := (b.toArray.getD 0 default).2.1) fun h p c =>
     let ht := c.1 - ((s.profile[p]?.map (·.1)).getD 0)
@@ -128,14 +124,6 @@ def collapse (s : state) : state :=
     let ht := fallsBy s b
     mkFall s b ht
 
-set_option trace.profiler true in
-#eval do
-  let s := collapse (inputToState (← IO.FS.lines input))
-  let nBelow := (s.below.filter fun (b : Array Nat) => !b.isEmpty).size
-  let nAbove := (s.above.filter fun (b : Array Nat) => !b.isEmpty).size
-  IO.println s!"{s.fallen.size} bricks: {nBelow} with something below, \
-    {nAbove} with something above"
-
 /--
 `removable s` is the number of bricks of `s` that can be removed without any other brick falling:
 a brick can be removed if every brick resting on it also rests on some other brick.
@@ -147,94 +135,6 @@ def removable (s : state) : Nat :=
   (s.above.filter fun ab => ab.all fun j => 1 < s.below[j]!.size).size
 
 #assert removable (collapse (inputToState atest)) == 5
-
-/-- A pretty-printer for `brick`s. -/
-instance : ToString brick where
-  toString b :=
-    let (x, y, z) := b.src
-    let (p, q, r) := b.dir
-    s!"({x}, {y}, {z}) → {b.lth} * ({p}, {q}, {r})"
-
-/-- `String.toBrick s` converts a string `s` to a brick, by parsing `s` according to the
-rules of the day. -/
-def String.toBrick (s : String) : brick :=
-  match s.getNats with
-    | [a, b, c, d, e, f] =>
-      -- first, we reorganize `(a, b, c), (d, e, f)` so that `(a, b, c) < (d, e, f)`
-      let (x, y) := ((a, b, c), (d, e, f))
-      let ((a, b, c), (d, e, f)) := if y < x then (y, x) else (x, y)
-      -- second, we extract the direction `v` and length `l` of the brick
-      let (v, l) : vol × Nat := if a < d then ((1, 0, 0), d - a) else
-                                if b < e then ((0, 1, 0), e - b) else
-                                ((0, 0, 1), f - c)
-      ⟨(a, b, c), v, l⟩
-    | _ => panic "oh no!"
-
-/-- `bricks dat` parses all the strings in the array `dat`, producing an array of `brick`s. -/
-def bricks (dat : Array String) : Array brick :=
-  dat.map String.toBrick
-
-/-- `brick.toArray bk` takes as input a `brick` `bk` and converts it into the array of `vol`umes
-that `bk` occupies. -/
-def brick.toArray (bk : brick) : Array vol :=
-  (Array.range (bk.lth + 1)).map (bk.src + · * bk.dir)
-
-/-- `getPos dat` takes as input an array `dat` of strings.
-It returns the collection of all the `vol`umes occupied by some brick determined by `dat`.
--/
-def getPos (dat : Array String) : HashSet vol :=
-  (bricks dat).foldl (·.insertMany ·.toArray) ∅
-
-/-- `checkNbr bks d bk` takes as input
-* a collection of occupied `vol`umes `bks`,
-* a `vol`ume `d`, and
-* a `brick` `bk`.
-
-It determines if translating `bk` by `d` we overlap with a `vol`ume occupied by `bks`. -/
-def checkNbr (bks : HashSet vol) (d : vol) (bk : brick) : Bool :=
-  let (bk, dir, lth) :=
-    -- if the brick is vertical...
-    if bk.dir = (0, 0, 1) then
-      -- and we are looking for neighbours below
-      (if d = (0, 0, -1) then (bk.src, bk.dir, 0) else (bk.src + bk.lth * bk.dir, bk.dir, 0)) else
-      (bk.src, bk.dir, bk.lth)
-  (2 ≤ bk.2.2) && ((Array.range lth.succ).map fun n =>
-    (bks.get? (bk + n * dir + d)).isNone).all (·)
-
-/-- `canFall bks bk` check whether, with the occupied space in `bks`, the brick `bk` can fall. -/
-def canFall (bks : HashSet vol) (bk : brick) : Bool :=
-  checkNbr bks (0, 0, -1) bk
-
-/-- `supports bks bk` check whether, with the occupied space in `bks`, the brick `bk` has
-some brick on top of itself. -/
-def supports (bks : HashSet vol) (bk : brick) : Bool :=
-  checkNbr bks (0, 0, 1) bk
-
-/-- We can add a `vol`ume to a brick, simply by adding the `vol`ume to the source of the brick. -/
-instance : HAdd brick vol brick where
-  hAdd b p := ⟨b.src + p, b.dir, b.lth⟩
-
-/-- `canFallBy bks bk` determines by how many steps can a brick `bk` fall before meeting
-either the plane with `z`-coordinate equal to `1` or a `vol`ume occupied by `bks`. -/
-def canFallBy (bks : HashSet vol) (bk : brick) : Nat :=
-  let down : vol := (0, 0, -1)
-  Id.run do
-  let mut amt := 0
-  let mut bk := bk
-  while canFall bks bk do
-    amt := amt + 1
-    bk := bk + down
-  return amt
-
-/-- `fallOne bksH bk` takes as input a collection `bksH` of occupied volume and a brick`bk`.
-It replaces the volume in `bksH` occupied by `bk` by the volume occupied by the result of
-making `bk` fall as much as `canFallBy bksH bk` allows. -/
-def fallOne (bksH : HashSet vol) (bk : brick) : HashSet vol × brick :=
-  let n := canFallBy bksH bk
-  let old := (Array.range bk.lth.succ).map (bk.src + · * bk.dir)
-  let s : HashSet vol := old.foldl (init := bksH) fun s x =>
-    (s.erase x).insert (x + n * ((0, 0, -1) : vol))
-  (s, ⟨bk.src + n * ((0, 0, -1) : vol), bk.dir, bk.lth⟩)
 
 /-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
 def part1 (dat : Array String) : Nat := removable (collapse (inputToState dat))
