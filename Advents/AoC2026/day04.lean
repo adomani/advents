@@ -22,6 +22,25 @@ o??v???y
 /-- `atest` is the test string for the problem, split into rows. -/
 def atest := test.lines.toStringArray
 
+/-- `test1` is the test string for the second part of the problem. -/
+def test1 := "rro??
+?g
+?g???
+??r?????
+??g?
+??
+yy?v?o
+???v
+b?g??
+?y??v?or
+????r?o
+??
+?????
+?r??v?r"
+
+/-- `test1` is the test string for the second part of the problem, split into rows. -/
+def atest1 := test1.lines.toStringArray
+
 def overlay {α} [BEq α] (j : α) : List α → List α → Option (List α)
   | [], t => some t
   | s, [] => some s
@@ -85,23 +104,29 @@ def hasPeriod (s : String) (n : Nat) : Option String := Id.run do
 
 
 /-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
-def part1 (dat : Array String) : Nat := sorry
---def part1 (dat : String) : Nat := sorry
+def part1 (dat : Array String) : Nat := Id.run do
+  let mut tot := 0
+  for s in dat do
+    for i' in [: String.length s] do
+      let i := i' + 1
+      if let some w := hasPeriod s i then
+        tot := tot + w.length
+        break
+  return tot
 
---#assert part1 atest == ???
+#assert part1 atest == 16
 
---set_option trace.profiler true in solve 1
+solve 1 8057
 
 /-!
 #  Question 2
 -/
 
 /-- `part2 dat` takes as input the input of the problem and returns the solution to part 2. -/
-def part2 (dat : Array String) : Nat := sorry
---def part2 (dat : String) : Nat :=
+def part2 (dat : Array String) : Nat := part1 #["".intercalate dat.toList]
 
---#assert part2 atest == ???
+#assert part2 atest1 == 16
 
---set_option trace.profiler true in solve 2
+set_option trace.profiler true in solve 2 1921
 
 end AoC2026_Day04
