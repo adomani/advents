@@ -79,25 +79,11 @@ def inputToState (dat : Array String) : state :=
       | _ => panic "Malformed input!"
   { bricks := bricks.qsort lowestZ, fallen := ∅, profile := ∅}
 
-nonrec
-def min1 : Option Int → Option Int → Option Int
-  | none, some a => some a
-  | some a, none => some a
-  | some a, some b => some (min a b)
-  | none, none => none
-
 def fallsBy (s : state) (b : HashMap pos pos) : Int :=
   let minDiff : Int := b.fold (init := (b.toArray.getD 0 default).2.1) fun h p c =>
     let ht := c.1 - (s.profile[p]?.getD default)
     min ht h
   minDiff - 1
-
-#eval do
-  let dat := atest
-  let s := inputToState dat
-  let s := {inputToState dat with profile := {((1, 1), 2), ((1, 2), 1)}}
-  IO.println <| fallsBy s {((1, 2), (5, 5))}
-  IO.println <| fallsBy s {((1, 1), (5, 5)), ((1, 2), (5, 5))}
 
 def mkFall (s : state) (b : HashMap pos pos) (h : Int) : state :=
   { bricks := s.bricks.erase b
@@ -170,24 +156,6 @@ set_option trace.profiler true in
   --  for (p, q) in h do
   --    IO.println (p, q)
 
-
-#eval do
-  let dat := atest
-  let s := inputToState dat
-  let bk := #[(1, 1, 5), (1, 2, 5)]
-  let ht := fallsBy s bk
-  IO.println <| ht
-  let s := mkFall s bk ht
-  IO.println s.profile.toArray
-  let bk := #[(1, 1, 5), (1, 2, 5)]
-  let ht := fallsBy s bk
-  let s := mkFall s bk ht
-  IO.println s.profile.toArray
-  let bk := #[(1, 1, 5), (1, 2, 5)]
-  let ht := fallsBy s bk
-  let s := mkFall s bk ht
-  IO.println s.profile.toArray
-
 /-- A pretty-printer for `brick`s. -/
 instance : ToString brick where
   toString b :=
@@ -226,7 +194,7 @@ def getPos (dat : Array String) : HashSet vol :=
   (bricks dat).foldl (·.insertMany ·.toArray) ∅
 
 /-- `checkNbr bks d bk` takes as input
-* a collection of occupied `vol`umes `bks,
+* a collection of occupied `vol`umes `bks`,
 * a `vol`ume `d`, and
 * a `brick` `bk`.
 
