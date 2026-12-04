@@ -6,6 +6,17 @@
 * Day 20, part 2 is slow (iterate 50 times the image enhancing algorithm -- the test takes ~11s, the solution ~65s)
 * Day 25, part 1 is slow (moving seacucumbers -- takes approximately 1m40s)
 
+### 2022
+
+* Day 15 is not ported yet: part 1 takes about 16s (scanning a row for the positions that no
+  beacon can occupy, point by point)
+* Day 16, part 2 starts its search from a hard-coded bound, one less than the answer
+  (the pressure released by opening valves with an elephant -- about 2 minutes without it)
+* Day 19 is not ported yet: it takes minutes (choosing which robots to build from blueprints --
+  part 1 approx 5m40s, part 2 well over 15 minutes)
+* Day 20 is not ported yet: part 2 takes about 51s (mixing a circular list of numbers)
+* Day 23 is not ported yet: part 2 takes about 38s (spreading elves until none of them moves)
+
 ### 2023
 
 * Day 14, part 2

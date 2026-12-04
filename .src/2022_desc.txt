@@ -11,3 +11,311 @@ We should find the largest total of a single group.
 #### Part 2
 
 We should find the sum of the three largest totals.
+-- Day 2
+The input is a list of rounds of rock-paper-scissors: the opponent's move (`A`, `B`, `C`) and a second letter (`X`, `Y`, `Z`).
+
+### Description
+
+#### Part 1
+
+The second letter is our move: `A`/`X` is rock, `B`/`Y` is paper and `C`/`Z` is scissors.
+The score of a round is the value of our move (1 for rock, 2 for paper, 3 for scissors)
+plus the value of the outcome (0 for a loss, 3 for a draw, 6 for a win).
+We should find the total score of all the rounds.
+
+#### Part 2
+
+The second letter is now the outcome that the round should have:
+`X` means that we lose, `Y` that it is a draw and `Z` that we win.
+Choosing our move accordingly and scoring as before, we should find the total score of all the rounds.
+-- Day 3
+The input is a list of strings of letters: the items in each rucksack, one compartment in each half of the string.
+
+### Description
+
+#### Part 1
+
+The priority of a letter is `1` to `26` for `a` to `z` and `27` to `52` for `A` to `Z`.
+For each string, find the letter that appears in both of its halves.
+We should find the sum of the priorities of these letters.
+
+#### Part 2
+
+The strings come in consecutive groups of three.
+For each group, find the letter that appears in all three of its strings.
+We should find the sum of the priorities of these letters.
+-- Day 4
+The input is a list of pairs of intervals of natural numbers, written `a-b,c-d`: the sections assigned to two elves.
+
+### Description
+
+#### Part 1
+
+We should find the number of pairs in which one of the two intervals contains the other.
+
+#### Part 2
+
+We should find the number of pairs in which the two intervals overlap.
+-- Day 5
+The input is a drawing of stacks of crates labelled by letters, followed by a list of moves `move n from f to t`.
+
+### Description
+
+#### Part 1
+
+Each move takes the top `n` crates of stack `f` and puts them on top of stack `t`, one at a time,
+so that their order is reversed.
+After performing all the moves, we should find the string made up of the letters of the crates
+at the top of each stack.
+
+#### Part 2
+
+Each move now takes the top `n` crates of stack `f` and puts them on top of stack `t` all at once,
+so that their order is preserved.
+After performing all the moves, we should find the string made up of the letters of the crates
+at the top of each stack.
+-- Day 6
+The input is a single string of letters: a datastream.
+
+### Description
+
+#### Part 1
+
+The start-of-packet marker is the first group of 4 consecutive characters that are all different.
+We should find the number of characters from the start of the string up to the end of the first marker.
+
+#### Part 2
+
+The start-of-message marker is the first group of 14 consecutive characters that are all different.
+We should find the number of characters from the start of the string up to the end of the first such marker.
+-- Day 7
+The input is a terminal session of `cd` and `ls` commands, with their outputs, exploring a filesystem.
+
+### Description
+
+#### Part 1
+
+The size of a directory is the total size of the files that it contains, directly or in its subdirectories.
+We should find the sum of the sizes of all the directories whose size is at most 100000.
+
+#### Part 2
+
+The disk has a total space of 70000000 and an update needs 30000000 of unused space.
+We should find the size of the smallest directory that, if deleted, frees up enough space for the update.
+-- Day 8
+The input is a rectangular grid of digits: the heights of the trees in a forest.
+
+### Description
+
+#### Part 1
+
+A tree is visible from one of the four sides of the grid if all the trees between it and that side are strictly shorter than it.
+We should find the number of trees that are visible from at least one side.
+
+#### Part 2
+
+Looking from a tree in one of the four directions, the viewing distance is the number of trees that it sees, stopping at the edge of the grid or at the first tree at least as tall as itself.
+The scenic score of a tree is the product of its four viewing distances.
+We should find the largest scenic score of a tree.
+-- Day 9
+The input is a list of moves of the head of a rope: a direction among `R`, `L`, `U`, `D` and a number of steps.
+
+### Description
+
+#### Part 1
+
+The head of the rope moves one step at a time, following the moves in the input.
+The tail of the rope starts at the same position as the head and, whenever it is no longer touching the head (horizontally, vertically or diagonally adjacent, or overlapping), it moves one step towards it, also diagonally.
+We should find the number of positions that the tail visits at least once.
+
+#### Part 2
+
+The rope now has ten knots: each knot follows the knot in front of it, as the tail followed the head in part 1.
+We should find the number of positions that the last knot visits at least once.
+-- Day 10
+The input is a program for a CPU with a single register `X`: a list of instructions `noop` and `addx V`.
+
+### Description
+
+#### Part 1
+
+The register `X` starts at `1`.
+The instruction `noop` takes one cycle and does nothing, the instruction `addx V` takes two cycles and, after them, adds `V` to `X`.
+The signal strength during a cycle is the number of the cycle times the value of `X` during that cycle.
+We should find the sum of the signal strengths during the 20th, 60th, 100th, 140th, 180th and 220th cycles.
+
+#### Part 2
+
+The register `X` is the horizontal position of the middle of a sprite that is 3 pixels wide.
+A CRT, 40 pixels wide and 6 pixels high, draws one pixel per cycle, row by row, left to right: the pixel is lit if the sprite covers it.
+We should find the eight capital letters that appear on the CRT.
+-- Day 11
+The input is a list of descriptions of monkeys: the worry levels of the items that each monkey holds, an operation, a divisibility test and the monkeys to which it throws its items.
+
+### Description
+
+#### Part 1
+
+In each round, the monkeys take turns in order.
+On its turn, a monkey inspects each of its items in order: it applies its operation to the worry level of the item, divides the result by `3`, rounding down, and throws the item to one of two monkeys, depending on whether the new worry level is divisible by its test number.
+The monkey business is the product of the numbers of items inspected by the two most active monkeys.
+We should find the monkey business after 20 rounds.
+
+#### Part 2
+
+The worry levels are no longer divided by `3` after each inspection.
+We should find the monkey business after 10000 rounds.
+-- Day 12
+The input is a rectangular grid of lowercase letters, the heights of a heightmap, with a start `S` (height `a`) and an end `E` (height `z`).
+
+### Description
+
+#### Part 1
+
+From each square, we can move one step up, down, left or right to a square whose height is at most one more than the current height: we can go down by any amount, but up by at most one.
+We should find the fewest steps needed to move from `S` to `E`.
+
+#### Part 2
+
+We may now start from any square of height `a`.
+We should find the fewest steps needed to reach `E` from a square of height `a`.
+-- Day 13
+The input is a list of pairs of packets, separated by empty lines: each packet is a list whose entries are natural numbers or, recursively, lists.
+
+### Description
+
+#### Part 1
+
+Two packets are compared entry by entry.
+Two numbers are in the right order if the left one is smaller; two lists are in the right order if their first differing entries are, or if the left list runs out of entries first; a number compared with a list is first converted to the list containing only that number.
+We should find the sum of the (1-based) indices of the pairs of packets that are in the right order.
+
+#### Part 2
+
+We should add the two divider packets `[[2]]` and `[[6]]` to all the packets of the input and sort them into the right order.
+We should find the product of the (1-based) positions of the two divider packets.
+-- Day 14
+The input is a list of paths of horizontal and vertical rock segments, each given by the sequence of its corners `x,y`, joined by `->`.
+
+### Description
+
+#### Part 1
+
+Sand enters one unit at a time from the point `500,0` (with `y` growing downwards).
+Each unit of sand falls down one step if it can; otherwise it moves diagonally down and to the left; otherwise diagonally down and to the right.
+If none of these moves is possible, then the unit of sand comes to rest and the next unit is produced.
+We should find how many units of sand come to rest before sand starts falling forever into the abyss below the lowest rock.
+
+#### Part 2
+
+There is now an infinite horizontal floor two units below the lowest rock.
+We should find how many units of sand come to rest before the source of the sand at `500,0` is blocked.
+-- Day 16
+The input is a network of valves: each valve has a flow rate and tunnels leading to other valves.
+
+### Description
+
+#### Part 1
+
+Starting at valve `AA`, each minute we can either move through a tunnel to a neighbouring valve,
+or open the valve where we are.
+Once a valve is open, it releases pressure equal to its flow rate in each of the remaining
+minutes.
+We should find the most pressure that can be released in `30` minutes.
+
+#### Part 2
+
+Same as part 1, except that we only have `26` minutes, but an elephant, also starting at
+valve `AA`, opens valves together with us.
+We should find the most pressure that the two of us can release.
+-- Day 17
+The input is a single line of `<` and `>`: the pattern of jets of hot gas pushing falling rocks.
+
+### Description
+
+#### Part 1
+
+Rocks of five shapes fall, one at a time and in a fixed cyclic order, in a chamber that is 7 units wide.
+Each rock appears with its left edge two units away from the left wall and its bottom edge three units above the highest rock (or the floor).
+It then alternates between being pushed one unit sideways by the next jet of the cyclic pattern, unless a wall or a rock is in the way, and falling one unit.
+When it cannot fall, it comes to rest and the next rock appears.
+We should find the height of the tower of rocks after 2022 rocks have come to rest.
+
+#### Part 2
+
+We should find the height of the tower after 1000000000000 rocks have come to rest.
+-- Day 18
+The input is a list of integer triples: the unit cubes that make up a lava droplet.
+
+### Description
+
+#### Part 1
+
+We should find the surface area of the droplet: the number of faces of the cubes that are not
+shared with another cube of the droplet.
+
+#### Part 2
+
+Same as part 1, except that we only count the faces that can be reached from outside the
+droplet, ignoring the faces that border air pockets trapped inside the droplet.
+-- Day 21
+The input is a list of monkeys and their jobs: each monkey either yells a number, or yells the result of an arithmetic operation on the numbers yelled by two other monkeys.
+
+### Description
+
+#### Part 1
+
+The operations are addition, subtraction, multiplication and division, and a monkey with an operation waits for the two monkeys that it listens to before yelling.
+We should find the number that the monkey named `root` yells.
+
+#### Part 2
+
+It turns out that `root` checks whether the two numbers that it receives are equal, and that the monkey named `humn` is actually us.
+We should find the number that we should yell so that the two numbers received by `root` are equal.
+-- Day 22
+The input is a map of open tiles `.` and walls `#`, followed by a path of numbers of steps and turns `L`/`R`.
+
+### Description
+
+#### Part 1
+
+Starting from the leftmost open tile of the top row of the map, facing right, we follow the path: a number means walking forward that many tiles, stopping early in front of a wall, and `L` or `R` means turning 90 degrees counterclockwise or clockwise.
+Walking off an edge of the map wraps around to the opposite edge of the same row or column.
+The password is 1000 times the final row, plus 4 times the final column, plus the final facing (0 for right, 1 for down, 2 for left, 3 for up), counting rows and columns from 1.
+We should find the password.
+
+#### Part 2
+
+The map is the net of a cube, with faces of side 50 (4 in the example).
+Walking off an edge of the map now continues on the adjacent face of the cube, with the corresponding change of direction.
+We should find the password again.
+-- Day 24
+The input is the map of a rectangular valley surrounded by walls, with an entrance in the top wall, an exit in the bottom wall and blizzards inside, each pointing in one of the four directions.
+
+### Description
+
+#### Part 1
+
+The expedition starts at the entrance of the valley and wants to reach the exit.
+Every minute, each blizzard moves one step in its direction: when it reaches a wall, it reappears on the opposite side of the valley.
+Blizzards pass through each other.
+At the same time, the expedition moves one step up, down, left or right, or waits in place, but it can never share a position with a blizzard.
+We should find the fewest number of minutes required to reach the exit.
+
+#### Part 2
+
+One of the elves forgot their snacks at the entrance: the expedition has to go from the entrance to the exit, back to the entrance and then to the exit again.
+We should find the fewest number of minutes required for the three trips.
+-- Day 25
+The input is a list of numbers written in SNAFU notation: balanced base 5 with digits `=`, `-`, `0`, `1`, `2`.
+
+### Description
+
+#### Part 1
+
+Each line is a number in base `5`, whose digits `2`, `1`, `0`, `-`, `=` stand for `2`, `1`, `0`, `-1`, `-2`.
+We should add up all the numbers and write the sum in the same notation.
+
+#### Part 2
+
+There is no second puzzle: the last star comes from having collected all the other stars.
