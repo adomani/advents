@@ -105,15 +105,15 @@ def yMax := (inp.toList.map Prod.snd).max?.get!.natAbs
 `occupied inp grains p` checks whether the position `p` is occupied, either by a rock in `inp`
 or by a grain of sand in `grains`.
 -/
-def occupied (inp : HashSet pos) (grains : List pos) (p : pos) : Bool :=
-  p ∈ grains || inp.contains p
+def occupied (inp grains : HashSet pos) (p : pos) : Bool :=
+  grains.contains p || inp.contains p
 
 /--
 `fallStep inp grains p` returns the position reached by a grain of sand at `p` after one step,
 for the rocks `inp` and the grains of sand at rest `grains`.
 If the grain cannot move, then it returns `p`.
 -/
-def fallStep (inp : HashSet pos) (grains : List pos) (p : pos) : pos :=
+def fallStep (inp grains : HashSet pos) (p : pos) : pos :=
   if ! occupied inp grains (p + mv .D)
   then
     p + mv .D
@@ -130,7 +130,7 @@ grains of sand at rest `grains`.
 It returns the position where the grain comes to rest, together with `true` if the grain falls
 below `yMax`, that is, it falls forever, and `false` otherwise.
 -/
-def toBot (inp : HashSet pos) (grains : List pos) : pos × Bool :=
+def toBot (inp grains : HashSet pos) : pos × Bool :=
   Id.run do
   let mut prev  := (500, 0)
   let mut new   := prev
@@ -150,14 +150,14 @@ It ignores its argument: the rocks are the ones in `inp`.
 -/
 def part1 (_dat : Array String) : Nat := Id.run do
   let inp : HashSet pos := .ofArray inp
-  let mut grains := []
+  let mut grains := {}
   for _ in [0:820] do
     let (next, overflow?) := toBot inp grains
     if overflow? then
       break
     else
-      grains := grains ++ [next]
-  return grains.length
+      grains := grains.insert next
+  return grains.size
 
 solve 1 805
 
