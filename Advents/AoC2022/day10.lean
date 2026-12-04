@@ -1,10 +1,10 @@
-import AoC.MyLems
+import Advents.Utils
 
 set_option profiler true
 
 namespace Day10
 
-def input : System.FilePath := "/home/damiano/Advent_of_Code_2022/AoC/ind10"
+def input : System.FilePath := ("Advents"/"AoC2022"/"day10" : System.FilePath).withExtension "input"
 
 instance [OfNat α 0] [Add α] : Add (List α) where
   add := fun l m =>
@@ -27,13 +27,13 @@ instance : HMul Int Nat Int where
 
 def part (n : Nat) : IO Int := do
   let dat := toData (← IO.FS.lines input).toList
-  let inds := (List.iota 6).map fun i =>  20 + 40 * (6 - i)
+  let inds := (List.range' 1 6).reverse.map fun i =>  20 + 40 * (6 - i)
   match n with
     | 1 => return ((inds.map (spriteC dat)).zipWith (· * ·) inds).sum
-    | 2 => let spriteP :=(List.iota dat.length).reverse.map (spriteC dat)
+    | 2 => let spriteP :=(List.range' 1 dat.length).map (spriteC dat)
            for i in [0:6] do
              let curSpr := spriteP.drop (i * 40)
-             let vis? := (List.iota 39).reverse.map
+             let vis? := (List.range' 1 39).map
                fun pos => ((pos - 1 - (curSpr[(pos - 1)]!)).natAbs ≤ 1 : Bool)
              let row := vis?.map fun px => if px then '#' else ' '
              IO.println (row.foldl String.push "")
