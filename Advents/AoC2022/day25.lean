@@ -1,11 +1,18 @@
 --import Std.Data.List.Basic
-import AoC.MyLems
+import Advents.Utils
+
+/-- Copied from `AoC/MyLems.lean`. -/
+def nonNegMod (z : Int) (n : Nat) : Nat :=
+((n + (z % n)) % n).natAbs
+
+/-- `List.iota` is no longer in core: `List.iota n` is `[n, n - 1, ..., 1]`. -/
+def List.iota (n : Nat) : List Nat := (List.range' 1 n).reverse
 
 set_option profiler true
 
 namespace Day25
 
-def input : System.FilePath := "/home/damiano/Advent_of_Code_2022/AoC/ind25"
+def input : System.FilePath := ("Advents"/"AoC2022"/"day25" : System.FilePath).withExtension "input"
 
 def test := [ "1=-0-2", "12111", "2=0=", "21", "2=01", "111", "20012", "112", "1=-1=",
               "1-12", "12", "1=", "122"]
@@ -13,7 +20,7 @@ def test := [ "1=-0-2", "12111", "2=0=", "21", "2=01", "111", "20012", "112", "1
 def parseMin : Char → Int
   | '-' => -1
   | '=' => -2
-  | x   => String.toInt! ⟨[x]⟩
+  | x   => String.toInt! (String.ofList [x])
 
 def parseBack (n : Int) : Char :=
 if n == -2 then '=' else
@@ -50,7 +57,7 @@ for _ in [0:n.natAbs] do
   if cn == 0 then return part else continue
 return part
 
-def toSnafu (n : Int) : String := ⟨(toSnafuAux n).map parseBack⟩
+def toSnafu (n : Int) : String := String.ofList ((toSnafuAux n).map parseBack)
 
 def part1 (dat : List String) : String :=
 toSnafu (dat.map <| fun i => toBase10 <| i.toList.map parseMin).sum
