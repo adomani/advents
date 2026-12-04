@@ -73,7 +73,7 @@ partial def count (cache : HashMap red Nat) (cs : List Char) (ns : List Nat) :
 /--
 `unfold s n` repeats the pattern of `s` `n` times, separated by `?`,
 and repeats its list of group lengths `n` times.
-Part 2 uses `n = 5`.
+Part 1 uses `n = 1`, which returns `s` unchanged, and part 2 uses `n = 5`.
 -/
 def unfold (s : red) (n : Nat := 5) : red :=
   let (l, r) := s
@@ -84,8 +84,13 @@ def unfold (s : red) (n : Nat := 5) : red :=
 #assert unfold ("???.### 1,1,3".ep) ==
   "???.###????.###????.###????.###????.### 1,1,3,1,1,3,1,1,3,1,1,3,1,1,3".ep
 
+/--
+`commonUnfolding dat n` unfolds each row of `dat` `n` times and returns the sum of the numbers
+of arrangements of the unfolded rows.
+Each row starts with an empty cache.
+-/
 def commonUnfolding (dat : Array String) (n : Nat) : Nat :=
-  let ls := (dat.map String.ep).map (let (a, b) := unfold · n; (count ∅ a b).1)
+  let ls := (dat.map String.ep).map fun r => let (a, b) := unfold r n; (count ∅ a b).1
   ls.sum
 
 /-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
