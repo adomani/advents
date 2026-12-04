@@ -14,38 +14,23 @@ def input : FilePath := ("Advents"/"AoC2022"/"day17" : FilePath).withExtension "
 def test := ">>><<><>><<<>><>>><<<>>><<<><<<>><>><<>>"
 
 /--
-The four directions:
-* `U` -- up;
-* `D` -- down;
-* `L` -- left;
-* `R` -- right.
--/
-inductive dirs | U | L | R | D deriving BEq, Inhabited
-
-/--
 `padTo m n` pads each row of `m` on the right with `.`, so that it has length at least `n`.
 -/
 def padTo (m : List String) (n : Nat) : List String :=
   m.map (fun row => row ++ String.ofList (List.replicate (n - row.length) '.'))
 
-/-- `toDirs c` converts the jet `c` into the direction in which it pushes. -/
-def toDirs : Char → dirs
-  | '>' => .R
-  | '<' => .L
-  | _   => .U
-
 /--
 `genMoves dat` converts the jet pattern `dat` into the sequence of moves of the rocks:
 each push of a jet (`L` or `R`) is followed by a fall (`D`).
 -/
-def genMoves (dat : String) : Array dirs :=
-  (((dat.toList.filter (· ≠ '\n')).map toDirs).intersperse .D).toArray.push .D
+def genMoves (dat : String) : Array dir :=
+  (((dat.toList.filter (· ≠ '\n')).map Char.toDir).intersperse .D).toArray.push .D
 
 /--
 `getMove mvs` is the function that assigns to each natural number `n` the `n`-th move,
 cycling through the moves `mvs`.
 -/
-def getMove (mvs : Array dirs) : Nat → dirs :=
+def getMove (mvs : Array dir) : Nat → dir :=
   fun n => mvs[n % mvs.size]!
 
 /-- `inpShapes` is the string with the five shapes of the rocks, in the order in which they fall. -/
@@ -124,14 +109,15 @@ def mvRightB? (L : List String) : Bool :=
 `mvOne s d` moves the rock `s` one step in the direction `d`.
 The top row of `s` is the top row of the chamber.
 -/
-def mvOne (s : List String) : dirs → List String
+def mvOne (s : List String) : dir → List String
   | .U => s ++ [""]
   | .D => [""] ++ s
   | .R => s.map (fun x => "." ++ x)
   | .L => s.map (fun x => (x.drop 1).toString)
+  | .X => s
 
 /-- `mv L d n` moves the rock `L` by `n` steps in the direction `d`, ignoring all obstacles. -/
-def mv (L : List String) (d : dirs) (n : Nat := 1) : List String :=
+def mv (L : List String) (d : dir) (n : Nat := 1) : List String :=
   match n with
     | 0    => L
     | n + 1 => mv (mvOne L d) d n
@@ -153,7 +139,7 @@ def merge (m s : List String) : List String :=
 `canMv? m s d n` checks whether the rock `s` can move by `n` steps in the direction `d`
 in the chamber `m`, without hitting the walls or the rocks in `m`.
 -/
-def canMv? (m s : List String) (d : dirs) (n : Nat := 1) : Bool :=
+def canMv? (m s : List String) (d : dir) (n : Nat := 1) : Bool :=
   match n, d with
     | 0, _     => true
     | n + 1, .D => let news := mvOne s .D;
@@ -164,7 +150,7 @@ def canMv? (m s : List String) (d : dirs) (n : Nat := 1) : Bool :=
     | n + 1, .R => let news := mvOne s .R;
       if ! mvRightB? s         then false else
       if overlap m news then false else canMv? m news .R n
-    | _,     .U => true
+    | _,     _ => true
 
 /--
 `game myDirs ct m s` lets the rock `s` fall in the chamber `m`, starting with the move
@@ -173,7 +159,7 @@ It returns the chamber with the rock at rest and the number of moves that the ro
 increased by `ct`.
 -/
 partial
-def game (myDirs : Nat → dirs) (ct : Nat) (m s : List String) : List String × Nat :=
+def game (myDirs : Nat → dir) (ct : Nat) (m s : List String) : List String × Nat :=
   let d := myDirs ct
   let (news, crashD?) := if canMv? m s d then (mv s d, false) else (s, d == .D)
   if crashD? then (merge m s, ct + 1) else game myDirs (ct + 1) m news
@@ -191,14 +177,14 @@ def resetMaze (m : List String) : List String :=
 `Mvs`.
 It returns the chamber with the rock at rest and the number of moves that the rock made.
 -/
-def oneRock (Mvs : Nat → dirs) (m : List String) (shPos : Nat) : List String × Nat :=
+def oneRock (Mvs : Nat → dir) (m : List String) (shPos : Nat) : List String × Nat :=
   let news := mv shapesN[shPos % 5]! .R 2
   let newm := padTo (List.replicate (3 + news.length) ".") 7 ++ (resetMaze m)
   game Mvs 0 newm news
 
 /-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
 def part1 (dat : String) : Nat := Id.run do
-  let mut myF : Nat → dirs := getMove (genMoves dat)
+  let mut myF : Nat → dir := getMove (genMoves dat)
   let mut maze := ["#######"]
   for sPos in [0:2022] do
     let (newmaze, newcount) := oneRock myF maze sPos
