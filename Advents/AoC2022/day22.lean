@@ -1,12 +1,33 @@
 --import Std.Data.List.Basic
-import AoC.MyLems
-import AoC.dirs
+import Advents.Utils
+
+/-!
+Copied from `AoC/MyLems.lean` and `AoC/dirs.lean`: the only parts of them that this file uses.
+-/
+
+def nonNegMod (z : Int) (n : Nat) : Nat :=
+((n + (z % n)) % n).natAbs
+
+/--  The Type consisting of the 4 possible directions:
+* `U` -- up;
+* `D` -- down;
+* `L` -- left;
+* `R` -- right.
+-/
+inductive dirs | U | L | R | D deriving BEq, Inhabited
+
+namespace dirs
+open dirs
+
+instance : ToString dirs where toString | U => "U" | L => "L" | R => "R" | D => "D"
+
+end dirs
 
 set_option profiler true
 
 namespace Day22
 
-def input : System.FilePath := "/home/damiano/Advent_of_Code_2022/AoC/ind22"
+def input : System.FilePath := ("Advents"/"AoC2022"/"day22" : System.FilePath).withExtension "input"
 
 open dirs
 
@@ -15,9 +36,9 @@ partial def parseNatDir : List Char → List String
   | l@(m::ms) =>
     if m.isDigit then
       let cnat := l.takeWhile Char.isDigit
-      ⟨cnat⟩ :: parseNatDir (l.dropWhile Char.isDigit)
+      String.ofList cnat :: parseNatDir (l.dropWhile Char.isDigit)
     else
-      ⟨[m]⟩ :: parseNatDir ms
+      String.ofList [m] :: parseNatDir ms
 
 #eval parseNatDir "10rs139g00h".toList
 
@@ -47,21 +68,21 @@ def Mvs' : IO (Int × List (String × Int)) := do
   let mvStr := mvTurn' (parseNatDir mvs[0]!.toList)
   return mvStr
 
-#eval Mvs
-#eval Mvs'
+set_option eval.pp false in #eval Mvs
+set_option eval.pp false in #eval Mvs'
 #check String.replace
 def mazeC (c : Char) : IO (List String) := do
   let inp := (← IO.FS.lines input).toList
   let prem := inp.filter fun l : String => ! l.length == 0 && ! l.toList[0]!.isDigit
-  return prem.map fun z => z.replace " " ⟨[c]⟩
+  return prem.map fun z => z.replace " " (String.ofList [c])
 
 def maze : IO (List String) := do
   let L := ← mazeC ' '
-  let lth := (L.map (String.length)).maximum?.get!
+  let lth := (L.map (String.length)).max?.get!
   let mut toPrint := []
   for li in [0:L.length] do
     let l := L[li]!
-    let pad : String := ⟨List.replicate (lth - l.length) ' '⟩
+    let pad : String := String.ofList (List.replicate (lth - l.length) ' ')
     toPrint := toPrint ++ [l ++ pad]
   return toPrint
 
@@ -69,24 +90,24 @@ def maze : IO (List String) := do
 
 def mergeOne : List Char → List Char → String
   | [], _        => ""
-  | m, []        => ⟨m⟩
-  | m::ms, c::cs => (if m == '.' then ⟨[c]⟩ else ⟨[m]⟩) ++ mergeOne ms cs
+  | m, []        => String.ofList m
+  | m::ms, c::cs => (if m == '.' then String.ofList [c] else String.ofList [m]) ++ mergeOne ms cs
 
 def merge (m s : List String) : List String :=
 m.zipWith (fun x y => mergeOne x.toList y.toList) s ++ m.drop s.length
 
 def padTo (m : List String) (n : Nat) : List String :=
-m.map fun row => row ++ ⟨List.replicate (n - row.length) '.'⟩
+m.map fun row => row ++ String.ofList (List.replicate (n - row.length) '.')
 
 def draw (L : List String) : IO Unit :=
 do
-  let lth := (L.map String.length).maximum?.get!
-  let seq : String := ⟨(List.iota lth).map fun i => (Nat.toDigits 10 (lth - i)).getLast!⟩
+  let lth := (L.map String.length).max?.get!
+  let seq : String := String.ofList ((List.range' 1 lth).reverse.map fun i => (Nat.toDigits 10 (lth - i)).getLast!)
   let sep : String := "|" ++ seq ++ "|"
   IO.println sep
   for li in [0:L.length] do
     let l := L[li]!
-    let pad : String := ⟨List.replicate (lth - l.length) '@'⟩
+    let pad : String := String.ofList (List.replicate (lth - l.length) '@')
     let ls := (Nat.toDigits 10 li).foldl String.push ""
     let toPrint := "|" ++ l ++ pad ++ "|" ++ ls
     IO.println toPrint
@@ -95,8 +116,8 @@ do
 
 def charBoundaries (row : String) : Int × Int :=
 let rLth := row.length
-let sum := rLth - row.trim.length
-let first := (row.takeWhile (· == ' ')).length
+let sum := rLth - row.trimAscii.copy.length
+let first := (row.takeWhile (· == ' ')).copy.length
 (first, rLth - sum + first)
 
 #eval charBoundaries ["  a.#$   ", "   bcdefgb   "][0]
@@ -119,7 +140,7 @@ for ri in [0:S.length] do
   if ! ri == pos.1.natAbs then
     finS := finS ++ [S[ri]!]
   else
-    finS := finS ++ [⟨(S[ri]!.toList.toArray.modify pos.2.natAbs (fun _ => c)).toList⟩]
+    finS := finS ++ [String.ofList (S[ri]!.toList.toArray.modify pos.2.natAbs (fun _ => c)).toList]
 return finS
 --S.map (fun x => if ! S.pos x == pos.2.natAbs then x else ⟨(x.toList.toArray.modify pos.1.natAbs (fun _ => 'H')).toList⟩)
 -- (f :  Char → Char := fun _ => 'H')
@@ -173,7 +194,7 @@ def steps (mz : List String) (pos : Int × Int) (d : dirs) : Nat → List (Int �
 #eval do
 --  let mvs := ← Mvs'
   let mz := ← maze
-  let init : Int × Int := (0,mz[0]!.toList.pos '.')
+  let init : Int × Int := (0,mz[0]!.toList.idxOf '.')
   dbg_trace init
   dbg_trace lrBdry mz init.1.natAbs
 --  let init := ((mz[0]!.toList.find? (! · == ' ')).get!.pos, 0)
@@ -227,7 +248,7 @@ def mvs (m : List String) (pos : Int × Int) (d : dirs) : Nat → List (Int × I
   | n + 1 => pos :: mvs m (mv m pos d) d n
 
 def run (mz : List String) (Mvs : Int × List (String × Int)) : List (Int × Int) × dirs :=
-let init : Int × Int := (0, mz[0]!.toList.pos '.')
+let init : Int × Int := (0, mz[0]!.toList.idxOf '.')
 Id.run do
   let mut path := mvs mz init R Mvs.1.natAbs
   let mut dir := R
@@ -260,16 +281,16 @@ mvTurn' (parseNatDir mvs[0]!.toList)
 
 def mazeCTest (c : Char) : List String :=
 let prem := test.filter fun l => ! l.length == 0 && ! l.toList[0]!.isDigit
-prem.map fun z => z.replace " " ⟨[c]⟩
+prem.map fun z => z.replace " " (String.ofList [c])
 
 def mazeTest : List String :=
 let L := mazeCTest ' '
-let lth := (L.map (String.length)).maximum?.get!
+let lth := (L.map (String.length)).max?.get!
 Id.run do
 let mut toPrint := []
 for li in [0:L.length] do
   let l := L[li]!
-  let pad : String := ⟨List.replicate (lth - l.length) ' '⟩
+  let pad : String := String.ofList (List.replicate (lth - l.length) ' ')
   toPrint := toPrint ++ [l ++ pad]
 return toPrint
 
@@ -293,32 +314,32 @@ let dirVal := match path.2 with | R => 0 | D => 1 | L => 2 | U => 3
 #eval part1 MvsTest mazeTest -- == 6032
 -- #eval return part1 (← Mvs') (← maze) -- == 76332
 
-#eval return draw (← maze)
+#eval do draw (← maze)
 
 def lrBdryPosF (S : List String) : List ((Int × Int) × dirs) :=
-List.join $ (List.iota S.length).map
+List.flatten $ (List.range' 1 S.length).reverse.map
   fun i' => let i := i' - 1; let (l, r) := lrBdry S i; [((i, l), L), ((i,r-1), R)]
 
 /-  The points with a negative coordinate get an absolute value from `change` and
 show as pointing *inwards* even though they really point *outwards*. -/
 #eval do  let test := true
-          let mz := if test then mazeTest else ← maze
+          let mz ← if test then pure mazeTest else maze
           let bd := lrBdryPosF mz
-          let bn := List.join $ bd.map fun x : (Int × Int) × dirs => [x.1, x.1 + x.2]
+          let bn := List.flatten $ bd.map fun x : (Int × Int) × dirs => [x.1, x.1 + x.2]
           IO.println bn
           draw (change mz bn)
           draw mz
 
 def udBdryPosF (L : List String) : List ((Int × Int) × dirs) :=
-List.join $ (List.iota (L.map fun l => l.length).maximum?.get!).map
+List.flatten $ (List.range' 1 (L.map fun l => l.length).max?.get!).reverse.map
   fun i' => let i := i' - 1; let (u, d) := udBdry L i; [((u, i), U), ((d-1, i), D)]
 
 /-  The points with a negative coordinate get an absolute value from `change` and
 show as pointing *inwards* even though they really point *outwards*. -/
 #eval do  let test := true
-          let mz := if test then mazeTest else ← maze
+          let mz ← if test then pure mazeTest else maze
           let bd := udBdryPosF mz
-          let bn := List.join $ bd.map fun x : (Int × Int) × dirs => [x.1, x.1 + x.2]
+          let bn := List.flatten $ bd.map fun x : (Int × Int) × dirs => [x.1, x.1 + x.2]
           IO.println bn
           draw (change mz bn)
           draw mz
@@ -369,7 +390,7 @@ def cornerF? (L : List ((Int × Int) × dirs)) (l : Int × Int) : Bool :=
 2 ≤ (L.filter (Prod.fst · == l)).length
 
 #eval do  let test := true
-          let mz := if test then mazeTest else ← maze
+          let mz ← if test then pure mazeTest else maze
           draw mz
           let totB := totBdryF mz
           return [(8,14), (8,15)].map $ cornerF? totB
@@ -413,7 +434,7 @@ let finFlip := fin ++ (fin.map fun x => (x.2, x.1))
 return finFlip.map fun x => (x.1, (x.2.1, -x.2.2))
 
 #eval do  let test := false
-          let mz := if test then mazeTest else ← maze
+          let mz ← if test then pure mazeTest else maze
 --          draw mz
           let mut totB := totBdryF mz
           let bks := breaksF totB
@@ -423,7 +444,7 @@ return finFlip.map fun x => (x.1, (x.2.1, -x.2.2))
             totB := newB
             fin := fin ++ part
           dbg_trace fin == cubeCorrespondence mz
-          let refin := ((fin.map fun x => [Prod.fst (Prod.fst x), Prod.fst (Prod.snd x)]).join)
+          let refin := ((fin.map fun x => [Prod.fst (Prod.fst x), Prod.fst (Prod.snd x)]).flatten)
           draw (change mz refin)
 
 /--  If `(pos, dir)` is not on the extended boundary, move `pos` in the direction `dir`,
@@ -443,7 +464,7 @@ def mvsCube (m : List String) (cc : List (((Int × Int) × dirs) × (Int × Int)
 
 def runCube (mz : List String) (cc : List (((Int × Int) × dirs) × (Int × Int) × dirs)) (Mvs : Int × List (String × Int)) :
     List ((Int × Int) × dirs) :=
-let init : (Int × Int) × dirs := ((0, mz[0]!.toList.pos '.'), R)
+let init : (Int × Int) × dirs := ((0, mz[0]!.toList.idxOf '.'), R)
 Id.run do
 let mut path := mvsCube mz cc init Mvs.1.natAbs
 for (rot, n) in Mvs.2 do
@@ -466,7 +487,7 @@ return ans
 
 #eval part2 MvsTest mazeTest true-- == 5031
 
-#eval return part2 (← Mvs') (← maze) -- == 144012 15.5s
+#eval do part2 (← Mvs') (← maze) -- == 144012 15.5s
 
 #exit
 def part (n : Nat) : IO Nat := do
