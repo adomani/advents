@@ -72,7 +72,7 @@ partial def count (cache : HashMap red Nat) (cs : List Char) (ns : List Nat) :
 
 /-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
 def part1 (dat : Array String) : Nat :=
-  let ls := ((dat.map String.ep)).map fun (a, b) => (count ∅ a b).1
+  let ls := (dat.map String.ep).map fun (a, b) => (count ∅ a b).1
   ls.sum
 
 #assert part1 atest == 21
@@ -99,7 +99,7 @@ def unfold (s : red) (n : Nat := 5) : red :=
 
 /-- `part2 dat` takes as input the input of the problem and returns the solution to part 2. -/
 def part2 (dat : Array String) : Nat :=
-  let ls := ((dat.map String.ep)).map (let (a, b) := unfold ·; (count ∅ a b).1)
+  let ls := (dat.map String.ep).map (let (a, b) := unfold ·; (count ∅ a b).1)
   ls.sum
 
 #assert part2 atest == 525152
