@@ -202,22 +202,47 @@ solve 1 3147 file
 -/
 
 /--
+`heights dat` lets the rocks fall in the chamber, using the jet pattern `dat`.
+It looks for the numbers `k` of fallen rocks after which the moves start again from the first one,
+and stops at the first two such numbers `k₁ < k₂` with the same next rock, that is, with
+`k₁ % 5 = k₂ % 5`.
+It returns the array whose entry `k` is the height of the tower after `k` rocks have fallen,
+for `k ≤ k₂`, and the pair `(k₁, k₂)`.
+The pair is `(0, 0)` if there are no such numbers within `(genMoves dat).size` rocks.
+-/
+def heights (dat : String) : Array Nat × Nat × Nat := Id.run do
+  let mvs := genMoves dat
+  let mut maze := ["#######"]
+  let mut newcs := 0
+  let mut hts := #[0]
+  let mut starts : Array Nat := #[]
+  for sPos in [0:mvs.size] do
+    let (newmaze, newcount) := oneRock (fun x => getMove mvs (x + newcs)) maze sPos
+    maze := newmaze
+    newcs := newcs + newcount
+    hts := hts.push ((resetMaze maze).length - 1)
+    if newcs % mvs.size == 0 then
+      match starts.find? (· % 5 == (sPos + 1) % 5) with
+        | some k => return (hts, k, sPos + 1)
+        | none => starts := starts.push (sPos + 1)
+  return (hts, 0, 0)
+
+/--
 `part2 dat` takes as input the input of the problem and returns the solution to part 2.
 
-The constants come from running the simulation on the input:
-* after `1720` rocks, the tower has height `2717`;
-* from then on, every `1710` rocks use exactly a whole cycle of the moves, and the tower grows
-  by `2620`;
-* `10 ^ 12 = 1720 + (q - 1) * 1710 + 1080`, and the last `1080` rocks add `1641` to the height,
-  as the rocks from `1720` to `2800` do.
-
-The constants only apply to the input: `dat` is not used.
+With `k₁ < k₂` as in `heights dat`, the tower grows by the same amount, the growth from `k₁` to
+`k₂` rocks, every `k₂ - k₁` rocks, starting from `k₁` rocks.
+On the input, `k₁ = 1731` and `k₂ = 3441`: the period is the same `1710` rocks as in the
+constants found by hand.
 -/
-def part2 (_dat : String) : Nat :=
-  let q := (1000000000000 - 10) / 1710
-  2717 + (q-1) * 2620 + 1641
+def part2 (dat : String) : Nat :=
+  let (hts, k1, k2) := heights dat
+  let p := k2 - k1
+  let q := (10 ^ 12 - k1) / p
+  let r := (10 ^ 12 - k1) % p
+  hts[k1]! + q * (hts[k2]! - hts[k1]!) + (hts[k1 + r]! - hts[k1]!)
 
--- The constants of `part2` are those of the input: the example needs its own.
+-- The moves of the test never start again from the first one when a rock starts falling.
 --#assert part2 test == 1514285714288
 
 solve 2 1532163742758 file
