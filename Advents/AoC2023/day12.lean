@@ -50,8 +50,8 @@ It also returns `cache`, updated with the counts computed along the way.
 The value of `cache` at `(cs, ns)` is the number of ways for `cs` and `ns`,
 so that each such pair is computed only once.
 -/
-partial def count (cache : Std.HashMap red Nat) (cs : List Char) (ns : List Nat) :
-    Nat × Std.HashMap red Nat :=
+partial def count (cache : HashMap red Nat) (cs : List Char) (ns : List Nat) :
+    Nat × HashMap red Nat :=
   if let some v := cache[(cs, ns)]? then
     (v, cache)
   else
