@@ -323,6 +323,179 @@ We should find the number of positions that the last knot visits at least once.
 
 ---
 
+#  [Day 12](https://adventofcode.com/2022/day/12)
+
+The input is a rectangular grid of lowercase letters, the heights of a heightmap, with a start `S` (height `a`) and an end `E` (height `z`).
+
+####  Test
+
+<pre>
+Sabqponm
+abcryxxl
+accszExk
+acctuvwj
+abdefghi
+</pre>
+
+### Description
+
+#### Part 1
+
+From each square, we can move one step up, down, left or right to a square whose height is at most one more than the current height: we can go down by any amount, but up by at most one.
+We should find the fewest steps needed to move from `S` to `E`.
+
+#### Part 2
+
+We may now start from any square of height `a`.
+We should find the fewest steps needed to reach `E` from a square of height `a`.
+
+[Solution in Lean](day12.lean)
+
+---
+
+#  [Day 16](https://adventofcode.com/2022/day/16)
+
+The input is a network of valves: each valve has a flow rate and tunnels leading to other valves.
+
+####  Test
+
+<pre>
+Valve AA has flow rate=0; tunnels lead to valves DD, II, BB
+Valve BB has flow rate=13; tunnels lead to valves CC, AA
+Valve CC has flow rate=2; tunnels lead to valves DD, BB
+Valve DD has flow rate=20; tunnels lead to valves CC, AA, EE
+Valve EE has flow rate=3; tunnels lead to valves FF, DD
+Valve FF has flow rate=0; tunnels lead to valves EE, GG
+Valve GG has flow rate=0; tunnels lead to valves FF, HH
+Valve HH has flow rate=22; tunnel leads to valve GG
+Valve II has flow rate=0; tunnels lead to valves AA, JJ
+Valve JJ has flow rate=21; tunnel leads to valve II
+</pre>
+
+### Description
+
+#### Part 1
+
+Starting at valve `AA`, each minute we can either move through a tunnel to a neighbouring valve,
+or open the valve where we are.
+Once a valve is open, it releases pressure equal to its flow rate in each of the remaining
+minutes.
+We should find the most pressure that can be released in `30` minutes.
+
+#### Part 2
+
+Same as part 1, except that we only have `26` minutes, but an elephant, also starting at
+valve `AA`, opens valves together with us.
+We should find the most pressure that the two of us can release.
+
+[Solution in Lean](day16.lean)
+
+---
+
+#  [Day 17](https://adventofcode.com/2022/day/17)
+
+The input is a single line of `<` and `>`: the pattern of jets of hot gas pushing falling rocks.
+
+####  Test
+
+<pre>
+>>><<><>><<<>><>>><<<>>><<<><<<>><>><<>>
+</pre>
+
+### Description
+
+#### Part 1
+
+Rocks of five shapes fall, one at a time and in a fixed cyclic order, in a chamber that is 7 units wide.
+Each rock appears with its left edge two units away from the left wall and its bottom edge three units above the highest rock (or the floor).
+It then alternates between being pushed one unit sideways by the next jet of the cyclic pattern, unless a wall or a rock is in the way, and falling one unit.
+When it cannot fall, it comes to rest and the next rock appears.
+We should find the height of the tower of rocks after 2022 rocks have come to rest.
+
+#### Part 2
+
+We should find the height of the tower after 1000000000000 rocks have come to rest.
+
+[Solution in Lean](day17.lean)
+
+---
+
+#  [Day 22](https://adventofcode.com/2022/day/22)
+
+The input is a map of open tiles `.` and walls `#`, followed by a path of numbers of steps and turns `L`/`R`.
+
+####  Test
+
+<pre>
+        ...#
+        .#..
+        #...
+        ....
+...#.......#
+........#...
+..#....#....
+..........#.
+        ...#....
+        .....#..
+        .#......
+        ......#.
+
+10R5L5R10L4R5L5
+</pre>
+
+### Description
+
+#### Part 1
+
+Starting from the leftmost open tile of the top row of the map, facing right, we follow the path: a number means walking forward that many tiles, stopping early in front of a wall, and `L` or `R` means turning 90 degrees counterclockwise or clockwise.
+Walking off an edge of the map wraps around to the opposite edge of the same row or column.
+The password is 1000 times the final row, plus 4 times the final column, plus the final facing (0 for right, 1 for down, 2 for left, 3 for up), counting rows and columns from 1.
+We should find the password.
+
+#### Part 2
+
+The map is the net of a cube, with faces of side 50 (4 in the example).
+Walking off an edge of the map now continues on the adjacent face of the cube, with the corresponding change of direction.
+We should find the password again.
+
+[Solution in Lean](day22.lean)
+
+---
+
+#  [Day 24](https://adventofcode.com/2022/day/24)
+
+The input is the map of a rectangular valley surrounded by walls, with an entrance in the top wall, an exit in the bottom wall and blizzards inside, each pointing in one of the four directions.
+
+####  Test
+
+<pre>
+#.######
+#>>.<^<#
+#.<..<<#
+#>v.><>#
+#<^v^^>#
+######.#
+</pre>
+
+### Description
+
+#### Part 1
+
+The expedition starts at the entrance of the valley and wants to reach the exit.
+Every minute, each blizzard moves one step in its direction: when it reaches a wall, it reappears on the opposite side of the valley.
+Blizzards pass through each other.
+At the same time, the expedition moves one step up, down, left or right, or waits in place, but it can never share a position with a blizzard.
+We should find the fewest number of minutes required to reach the exit.
+
+#### Part 2
+
+One of the elves forgot their snacks at the entrance: the expedition has to go from the entrance to the exit, back to the entrance and then to the exit again.
+We should find the fewest number of minutes required for the three trips.
+
+[Solution in Lean](day24.lean)
+
+---
+
 #  [Day 25](https://adventofcode.com/2022/day/25)
 
 The input is a list of numbers written in SNAFU notation: balanced base 5 with digits `=`, `-`, `0`, `1`, `2`.
