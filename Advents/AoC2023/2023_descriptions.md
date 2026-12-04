@@ -11,7 +11,7 @@
 | [9](2023_descriptions_with_tests.md#day-9)   | Oasis measurements: compute iterated differences of sequences of integers.                                                    |
 | [10](2023_descriptions_with_tests.md#day-10) | Paths along pipes.                                                                                                            |
 | [11](2023_descriptions_with_tests.md#day-11) | Distances between galaxies in an expanding universe.                                                                          |
-| [12](2023_descriptions_with_tests.md#day-12) | Counting ways of filling in `#`s and `.`s. (Missing part 2)                                                                   |
+| [12](2023_descriptions_with_tests.md#day-12) | Counting ways of filling in `#`s and `.`s.                                                                                    |
 | [13](2023_descriptions_with_tests.md#day-13) | Finding axes of symmetry among rock and ash.                                                                                  |
 | [14](2023_descriptions_with_tests.md#day-14) | Rolling rocks in a maze.  (Missing part 2)                                                                                    |
 | [15](2023_descriptions_with_tests.md#day-15) | Fitting lenses.                                                                                                               |

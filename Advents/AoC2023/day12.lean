@@ -42,10 +42,14 @@ abbrev red := List Char × List Nat
 def fits (n : Nat) (cs : List Char) : Bool :=
   n ≤ cs.length && (cs.take n).all (· != '.') && cs[n]? != some '#'
 
-/-- `tot r` takes as input an element of `red` and returns
-the number of assignments of `?` in the first element of the
-pair that are compatible con the control sequence given by
-the second pair. -/
+/--
+`count cache cs ns` returns the number of ways of replacing each `?` in `cs` by `#` or `.`,
+so that the lengths of the consecutive groups of `#`s are the entries of `ns`, in order.
+It also returns `cache`, updated with the counts computed along the way.
+
+The value of `cache` at `(cs, ns)` is the number of ways for `cs` and `ns`,
+so that each such pair is computed only once.
+-/
 partial def count (cache : Std.HashMap red Nat) (cs : List Char) (ns : List Nat) :
     Nat × Std.HashMap red Nat :=
   if let some v := cache[(cs, ns)]? then
@@ -78,6 +82,11 @@ solve 1 6935
 #  Question 2
 -/
 
+/--
+`unfold s n` repeats the pattern of `s` `n` times, separated by `?`,
+and repeats its list of group lengths `n` times.
+Part 2 uses `n = 5`.
+-/
 def unfold (s : red) (n : Nat := 5) : red :=
   let (l, r) := s
   (List.intercalate ['?'] (List.replicate n l), (List.replicate n r).flatten)
