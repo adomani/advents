@@ -157,15 +157,19 @@ def nextFree (mz : List String) (pos : Nat × Nat) (time : Nat) : Nat :=
   return min
 
 /--
-`part1 dat` takes as input the input of the problem and returns the solution to part 1.
-
-The expedition enters the valley at position `(0, 0)` at minute `2`, the first minute at which
-this position is free, and leaves it next to position `(34, 99)`.
+`ends dat` returns the positions inside the walls of the valley `dat` that are next to the
+entrance and next to the exit.
 -/
-def part1 (dat : Array String) : Nat := fromTo dat.toList (0, 0) (34, 99) 2 240
+def ends (dat : Array String) : (Nat × Nat) × (Nat × Nat) :=
+  ((0, 0), (dat.size - 3, dat[0]!.length - 3))
 
--- In the example, the valley is smaller and position `(0, 0)` is already free at minute `1`.
-#assert fromTo atest.toList (0, 0) (3, 5) 1 == 18
+/-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
+def part1 (dat : Array String) : Nat :=
+  let mz := dat.toList
+  let (ini, fin) := ends dat
+  fromTo mz ini fin (nextFree mz ini 0)
+
+#assert part1 atest == 18
 
 solve 1 240
 
@@ -176,14 +180,14 @@ solve 1 240
 /--
 `part2 dat` takes as input the input of the problem and returns the solution to part 2.
 
-The first trip ends at minute `240`, the answer to part 1.  The expedition then goes back to
-position `(0, 0)` and again to `(34, 99)`: each time, it enters the valley at the first minute at
-which its starting position is free.
+Each trip enters the valley at the first minute at which its starting position is free.
 -/
 def part2 (dat : Array String) : Nat :=
   let mz := dat.toList
-  let back := fromTo mz (34, 99) (0, 0) (nextFree mz (34, 99) 240)
-  fromTo mz (0, 0) (34, 99) (nextFree mz (0, 0) back) 300
+  let (ini, fin) := ends dat
+  let there := fromTo mz ini fin (nextFree mz ini 0)
+  let back := fromTo mz fin ini (nextFree mz fin there)
+  fromTo mz ini fin (nextFree mz ini back) 300
 
 solve 2 717
 
