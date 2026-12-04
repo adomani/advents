@@ -51,9 +51,9 @@ def overlay {α} [BEq α] (j : α) : List α → List α → Option (List α)
       | none => none
       | some l => c::l
 
-def hasPeriod (s : String) (n : Nat) : Option String := Id.run do
-  if s.length ≤ n then return s else
-  let schars := s.chars.toList
+def hasPeriod (s : List Char) (n : Nat) : Option String := Id.run do
+  if s.length ≤ n then return some (.ofList s) else
+  let schars := s
   let mut curr := schars.drop n
   let mut window := schars.take n
   for _ in [:s.length / n] do
@@ -69,7 +69,8 @@ def hasPeriod (s : String) (n : Nat) : Option String := Id.run do
 def part1 (dat : Array String) : Nat := Id.run do
   let mut tot := 0
   for s in dat do
-    for i' in [: String.length s] do
+    let s := s.toList
+    for i' in [:s.length] do
       let i := i' + 1
       if (hasPeriod s i).isSome then
         tot := tot + i
