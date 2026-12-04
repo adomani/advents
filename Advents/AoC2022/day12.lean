@@ -1,4 +1,4 @@
-import Std.Data.List.Basic
+import Advents.Utils
 /-
 I have not been able to get Lean to check that the given path is the shortest.
 I simply verified that there are paths with the given lengths.  :-(
@@ -8,7 +8,7 @@ set_option profiler true
 
 namespace Day12
 
-def input : System.FilePath := "/home/damiano/Advent_of_Code_2022/AoC/ind12"
+def input : System.FilePath := ("Advents"/"AoC2022"/"day12" : System.FilePath).withExtension "input"
 
 def drawPath (linp : List (List Char)) (length? : Bool) (pth : List (Int × Int)) : (List String) :=
 Id.run do
@@ -28,22 +28,22 @@ Id.run do
   return rows
 
 /--  The lowercase alphabet, preceded by `S` and followed by `E`:
-```lean
+```
 #eval alph
 --['S', 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w',
 -- 'x', 'y', 'z', 'E']
 
 ```
 -/
-def alph := [Char.ofNat 83] ++ (List.iota 26).reverse.map
+def alph := [Char.ofNat 83] ++ (List.range' 1 26).map
   (fun x => Char.ofNat (x + 96)) ++ [Char.ofNat 69]
 
 /-- `printRowNos H` prints the list of strings `H` padded on the left and right with
 the row numbers.  The padding assumes that `H` has up to `99` rows. -/
 def printRowNos (H : List String) : IO Unit :=
-let rN := (List.iota 10).reverse.map
+let rN := (List.range' 1 10).map
   (fun l => String.push "0" (Nat.toDigits 10 (l-1))[0]!) ++
-    (List.iota (H.length - 10)).reverse.map
+    (List.range' 1 (H.length - 10)).map
       (fun l => (Nat.toDigits 10 (l + 9)).foldl String.push "")
 IO.println f!"{(H.zipWith (fun h n => n ++ " " ++ h ++ " " ++ n) rN)}"
 
