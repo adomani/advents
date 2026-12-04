@@ -26,3 +26,31 @@ Report the total number of steps.
 
 For the second part, we can visit the colours of the input in any order and we should report the
 largest number of steps that we can take.
+-- Day 3
+The input is a grid of `#` and `.` and we should count the squares whose corners are all `#`.
+
+### Description
+
+#### Part 1
+
+Count the squares with sides parallel to the grid, whose four corners are `#`.
+
+#### Part 2
+
+Count all the squares whose four corners are `#`, including the tilted ones.
+-- Day 4
+The input is a list of sequences of colours, some of them unknown, and we should find their periods.
+The colours are `roygbv` and an unknown colour is shown as `?`: it can be replaced by any colour.
+
+### Description
+
+#### Part 1
+
+For each sequence, find the shortest period that it can have, once its unknown colours are filled
+in.
+Report the sum of these shortest periods.
+
+#### Part 2
+
+Join all the sequences, in order, into a single one and report the shortest period that it can
+have.
