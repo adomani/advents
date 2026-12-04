@@ -323,6 +323,36 @@ We should find the number of positions that the last knot visits at least once.
 
 ---
 
+#  [Day 12](https://adventofcode.com/2022/day/12)
+
+The input is a rectangular grid of lowercase letters, the heights of a heightmap, with a start `S` (height `a`) and an end `E` (height `z`).
+
+####  Test
+
+<pre>
+Sabqponm
+abcryxxl
+accszExk
+acctuvwj
+abdefghi
+</pre>
+
+### Description
+
+#### Part 1
+
+From each square, we can move one step up, down, left or right to a square whose height is at most one more than the current height: we can go down by any amount, but up by at most one.
+We should find the fewest steps needed to move from `S` to `E`.
+
+#### Part 2
+
+We may now start from any square of height `a`.
+We should find the fewest steps needed to reach `E` from a square of height `a`.
+
+[Solution in Lean](day12.lean)
+
+---
+
 #  [Day 25](https://adventofcode.com/2022/day/25)
 
 The input is a list of numbers written in SNAFU notation: balanced base 5 with digits `=`, `-`, `0`, `1`, `2`.

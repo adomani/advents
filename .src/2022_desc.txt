@@ -132,6 +132,20 @@ We should find the number of positions that the tail visits at least once.
 
 The rope now has ten knots: each knot follows the knot in front of it, as the tail followed the head in part 1.
 We should find the number of positions that the last knot visits at least once.
+-- Day 12
+The input is a rectangular grid of lowercase letters, the heights of a heightmap, with a start `S` (height `a`) and an end `E` (height `z`).
+
+### Description
+
+#### Part 1
+
+From each square, we can move one step up, down, left or right to a square whose height is at most one more than the current height: we can go down by any amount, but up by at most one.
+We should find the fewest steps needed to move from `S` to `E`.
+
+#### Part 2
+
+We may now start from any square of height `a`.
+We should find the fewest steps needed to reach `E` from a square of height `a`.
 -- Day 25
 The input is a list of numbers written in SNAFU notation: balanced base 5 with digits `=`, `-`, `0`, `1`, `2`.
 
