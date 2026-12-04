@@ -137,10 +137,17 @@ def maxPressureWithElephant (dat : List (String × Nat × List String)) (upTo : 
     (bound : Nat) : Nat :=
   let _ := @lexOrd
   let valves : HashMap String (Nat × List String) := .ofList dat
-  let dst (v w : String) : Nat := smallestDist v w (fun m => valves[m]!.2) + 1
   let fl (v : String) : Nat := valves[v]!.1
   let flowing := (((dat.filter fun e => ! Prod.fst (Prod.snd e) == 0).map Prod.fst).toArray.qsort
     fun d e => fl e ≤ fl d)
+  -- the distances that the search uses, computed once
+  let dsts : HashMap (String × String) Nat := Id.run do
+    let mut h := {}
+    for v in flowing do
+      for w in #["AA"] ++ flowing do
+        h := h.insert (v, w) (smallestDist v w (fun m => valves[m]!.2) + 1)
+    return h
+  let dst (v w : String) : Nat := dsts[(v, w)]!
   let fll := flowing.size
   Id.run do
   let mut q : TreeSet (Nat × Nat × Nat × String × String × Array String) compare :=
