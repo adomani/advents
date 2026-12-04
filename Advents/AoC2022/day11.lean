@@ -158,19 +158,21 @@ solve 1 69918 file
 -/
 
 /--
-`modul` is the product of the divisors in the tests of the monkeys of the input:
-`2 * 3 * 5 * 7 * 11 * 13 * 17 * 19 = 9699690`.
-Reducing the worry levels modulo `modul` does not change the outcome of any test.
+`modul inp` is the product of the divisors in the tests of the monkeys described by `inp`.
+Reducing the worry levels modulo `modul inp` does not change the outcome of any test.
+
+For the input, this is `2 * 3 * 5 * 7 * 11 * 13 * 17 * 19 = 9699690`.
 -/
-def modul := 9699690
+def modul (inp : String) : Nat :=
+  ((inp.splitOn "\n\n").map fun M => let nos := (pm M).1; nos[nos.length - 3]!).prod
 
 /--
-`pmFun2 M` converts the output `M` of `pm` into the pair consisting of
+`pmFun2 modul M` converts the output `M` of `pm` into the pair consisting of
 * the list of the worry levels of the items of the monkey;
 * the function that takes a worry level and returns the pair consisting of the monkey to which the
   item is thrown and the new worry level, after the operation and the reduction modulo `modul`.
 -/
-def pmFun2 (M : (List Nat) × Option Bool) : (List Nat) × (Nat → (Nat × Nat)) :=
+def pmFun2 (modul : Nat) (M : (List Nat) × Option Bool) : (List Nat) × (Nat → (Nat × Nat)) :=
   let (nos, cond) := M
   let mod := nos[nos.length - 3]!
   let fad := nos[nos.length - 4]!
@@ -183,7 +185,9 @@ def pmFun2 (M : (List Nat) × Option Bool) : (List Nat) × (Nat → (Nat × Nat)
   (oldWorry, fuw)
 
 /-- `part2 dat` takes as input the input of the problem and returns the solution to part 2. -/
-def part2 (dat : String) : Nat := monkeyBusiness dat 10000 pmFun2
+def part2 (dat : String) : Nat := monkeyBusiness dat 10000 (pmFun2 (modul dat))
+
+#assert part2 test == 2713310158
 
 solve 2 19573408701 file
 
