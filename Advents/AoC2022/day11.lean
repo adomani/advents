@@ -1,15 +1,33 @@
-import Std.Data.List.Basic
-import Init.Data.Array.QSort
-import AoC.MyLems
+import Advents.Utils
+
+/-!
+Copied from `AoC/MyLems.lean`: `topElts` and the two helpers that it uses.
+-/
+namespace List
+
+def findMax : List Nat → Nat
+  | (a::as) => let A := as.findMax; max a A
+  | _       => 0
+
+def remove : Nat → List Nat → List Nat
+  | _, []    => []
+  | a, b::bs => if a = b then bs else b::bs.remove a
+
+def topElts : Nat → List Nat → List Nat
+  | _, []  => []
+  | 0, _   => []
+  | n+1, l => let L := l.findMax; L::(l.remove L).topElts n
+
+end List
 
 set_option profiler true
 
 namespace Day11
 
-def input : System.FilePath := "/home/damiano/Advent_of_Code_2022/AoC/ind11"
+def input : System.FilePath := ("Advents"/"AoC2022"/"day11" : System.FilePath).withExtension "input"
 
 def newSplit (sep : String) (S : List String) : List String :=
-(S.map fun s => s.splitOn sep).join
+(S.map fun s => s.splitOn sep).flatten
 
 def newSplits : List String → List String → List String
   | [],    w => w
