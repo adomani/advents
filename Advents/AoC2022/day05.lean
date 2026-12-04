@@ -1,14 +1,44 @@
-import Std.Data.List.Basic
+import Advents.Utils
+
+/--
+Copied from `Batteries.Data.List.Basic`, a file that this repository does not build.
+
+Transpose of a list of lists, treated as a matrix.
+```
+transpose [[1, 2], [3, 4], [5, 6]] = [[1, 3, 5], [2, 4, 6]]
+```
+-/
+def List.transpose (l : List (List α)) : List (List α) := (l.foldr go #[]).toList where
+  /-- `pop : List α → StateM (List α) (List α)` transforms the input list `old`
+  by taking the head of the current state and pushing it on the head of `old`.
+  If the state list is empty, then `old` is left unchanged. -/
+  pop (old : List α) : StateM (List α) (List α)
+    | [] => (old, [])
+    | a :: l => (a :: old, l)
+
+  /-- `go : List α → Array (List α) → Array (List α)` handles the insertion of
+  a new list into all the lists in the array:
+  `go [a, b, c] #[l₁, l₂, l₃] = #[a::l₁, b::l₂, c::l₃]`.
+  If the new list is too short, the later lists are unchanged, and if it is too long
+  the array is extended:
+  ```
+  go [a] #[l₁, l₂, l₃] = #[a::l₁, l₂, l₃]
+  go [a, b, c, d] #[l₁, l₂, l₃] = #[a::l₁, b::l₂, c::l₃, [d]]
+  ```
+  -/
+  go (l : List α) (acc : Array (List α)) : Array (List α) :=
+    let (acc, l) := acc.mapM pop l
+    l.foldl (init := acc) fun arr a => arr.push [a]
 
 set_option profiler true
 
 namespace Day05
 
-def input : System.FilePath := "/home/damiano/Advent_of_Code_2022/AoC/ind05"
+def input : System.FilePath := ("Advents"/"AoC2022"/"day05" : System.FilePath).withExtension "input"
 
 /-- Extracts a list of `Nat`s from a string.  It separates the string at spaces ` ` and
 converts the resulting "words", whenever they are natural numbers.
-```lean
+```
 #eval toListNat "move 6 from 3 to 8" -- [6, 3, 8]
 ```
 -/
