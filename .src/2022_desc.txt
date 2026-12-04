@@ -1,0 +1,13 @@
+-- Day 1
+The input is a list of groups of natural numbers, separated by empty lines: the calories carried by each elf.
+
+### Description
+
+#### Part 1
+
+The total of a group is the sum of the natural numbers that it contains.
+We should find the largest total of a single group.
+
+#### Part 2
+
+We should find the sum of the three largest totals.
