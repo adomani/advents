@@ -1,4 +1,5 @@
 import Advents.Utils
+open Std
 
 namespace AoC2022_Day18
 
@@ -29,7 +30,7 @@ def test := "2,2,2
 def atest := test.lines.toStringArray
 
 /-- A `V` is a triple of integers: the coordinates of a unit cube in space. -/
-def V : Type := Int × Int × Int deriving ToString, Inhabited, BEq, DecidableEq
+def V : Type := Int × Int × Int deriving ToString, Inhabited, BEq, DecidableEq, Hashable
 
 /-- `toV l` converts the first three entries of the list `l` into a `V`. -/
 def toV : List Int → V
@@ -76,18 +77,18 @@ instance : HMul Nat V V where hMul | n, v => (n * v.1, n * v.2.1, n * v.2.2)
 `scanOne S s d` returns the cubes `s, s + d, s + 2 * d,...` (at most `22` of them),
 stopping just before the first one that is in `S`.
 -/
-def scanOne (S : Array V) (s d : V) : Array V :=
+def scanOne (S : HashSet V) (s d : V) : Array V :=
   Id.run do
   let mut row := #[]
   for x in [0:22] do
     let sx := s + x * d
-    if (S.find? (. == sx)).isSome then break
+    if S.contains sx then break
     else row := row.push sx
   return row
 
 /-- `scanLine S s d1 d2` concatenates the results of `scanOne S s' d1`, as `s'` ranges over the
 `22` cubes `s, s + d2, s + 2 * d2,...`. -/
-def scanLine (S : Array V) (s d1 d2 : V) : Array V :=
+def scanLine (S : HashSet V) (s d1 d2 : V) : Array V :=
   Id.run do
   let mut row := #[]
   for x in [0:22] do
@@ -96,7 +97,7 @@ def scanLine (S : Array V) (s d1 d2 : V) : Array V :=
 
 /-- `scanPlane S s d1 d2 d3` concatenates the results of `scanLine S s' d1 d2`, as `s'` ranges
 over the `22` cubes `s, s + d3, s + 2 * d3,...`. -/
-def scanPlane (S : Array V) (s d1 d2 d3 : V) : Array V :=
+def scanPlane (S : HashSet V) (s d1 d2 d3 : V) : Array V :=
   Id.run do
   let mut row := #[]
   for x in [0:22] do
@@ -107,16 +108,16 @@ def scanPlane (S : Array V) (s d1 d2 d3 : V) : Array V :=
 `expOne S excl` returns the cubes with coordinates in `[0, 22)` that are neither in `S`,
 nor in `excl`, and that share a face with a cube in `S`.
 -/
-def expOne (S : Array V) (excl : Array V) : Array V :=
+def expOne (S : HashSet V) (excl : HashSet V) : Array V :=
   Id.run do
   let mut new := #[]
   for x in [0:22] do
     for y in [0:22] do
       for z in [0:22] do
         let pt : V := (Int.ofNat x, Int.ofNat y, Int.ofNat z)
-        if (excl.find? (· == pt)).isNone && (S.find? (· == pt)).isNone &&
+        if !excl.contains pt && !S.contains pt &&
          (([(0,0,1), (0,0,-1), (0,1,0), (0,-1,0), (1,0,0), (-1,0,0)] : List V).map
-         (fun d => (S.find? (· == pt + d)).isSome)).or then new := new.push pt else continue
+         (fun d => S.contains (pt + d))).or then new := new.push pt else continue
   return new
 
 /--
@@ -126,19 +127,19 @@ made of the cubes in `inp`.
 First, it scans the cubes from two opposite corners of the box, stopping at the cubes of `inp`,
 then it expands the region found so far with `expOne`, until no more cubes get added.
 -/
-def outCubes (inp : Array V) : Array V := Id.run do
+def outCubes (inp : HashSet V) : HashSet V := Id.run do
   let one := scanPlane inp (0,0,0) (0,1,0) (0,0,1) (1,0,0)
-  let two := scanPlane (inp ++ one) (0,21,21) (0,-1,0) (0,0,-1) (1,0,0)
-  let mut out := one ++ two
+  let two := scanPlane (inp.insertMany one) (0,21,21) (0,-1,0) (0,0,-1) (1,0,0)
+  let mut out := ({} : HashSet V).insertMany (one ++ two)
   let mut new := expOne out inp
   while !new.isEmpty do
-    out := out ++ new
+    out := out.insertMany new
     new := expOne out inp
   return out
 
 /-- `part2 dat` takes as input the input of the problem and returns the solution to part 2. -/
 def part2 (dat : Array String) : Nat := Id.run do
-  let out := outCubes (cubes dat)
+  let out := outCubes (({} : HashSet V).insertMany (cubes dat))
   let inCubes :=
     Id.run do
       let mut new := #[]
@@ -146,7 +147,7 @@ def part2 (dat : Array String) : Nat := Id.run do
         for y in [0:22] do
           for z in [0:22] do
             let pt : V := (Int.ofNat x, Int.ofNat y, Int.ofNat z)
-            if (out.find? (· == pt)).isNone then new := new.push pt else continue
+            if !out.contains pt then new := new.push pt else continue
       return new
   let inc := inCubes.size
   let mut co := 0
