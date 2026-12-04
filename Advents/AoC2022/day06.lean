@@ -2,7 +2,7 @@ set_option profiler true
 
 namespace Day06
 
-def input : System.FilePath := "/home/damiano/Advent_of_Code_2022/AoC/ind06"
+def input : System.FilePath := ("Advents"/"AoC2022"/"day06" : System.FilePath).withExtension "input"
 
 def notin [DecidableRel (·≠· : α → α → Prop)] (a : α) : List α → Bool
   | [] => true
