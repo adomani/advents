@@ -53,28 +53,25 @@ The two lengths identify the pair, since every recursive call is on a suffix of 
 a suffix of `ns`.
 For this reason, a cache should only be shared by calls that start from the same row.
 -/
-partial def count (cache : HashMap (Nat × Nat) Nat) (cs : List Char) (ns : List Nat) :
-    Nat × HashMap (Nat × Nat) Nat :=
+partial def countM (cs : List Char) (ns : List Nat) : StateM (HashMap (Nat × Nat) Nat) Nat := do
   let key := (cs.length, ns.length)
-  if let some v := cache[key]? then
-    (v, cache)
-  else
-  let (v, cache) := match cs, ns with
-    | cs, [] => if cs.contains '#' then (0, cache) else (1, cache)
-    | [], _ :: _ => (0, cache)
-    | '.' :: cs, ns => count cache cs ns
+  if let some v := (← get)[key]? then
+    return v
+  let v ← match cs, ns with
+    | cs, [] => pure (if cs.contains '#' then 0 else 1)
+    | [], _ :: _ => pure 0
+    | '.' :: cs, ns => countM cs ns
     | '#' :: cs, n :: ns =>
-      if fits n ('#' :: cs) then count cache (('#' :: cs).drop (n + 1)) ns else (0, cache)
-    | '?' :: cs, n :: ns =>
-      let (v1, c1) := count cache cs (n :: ns)
-      -- place the group here directly: recursing on `'#' :: cs` would not be on a suffix
-      let (v2, c2) :=
-        if fits n ('?' :: cs) then count c1 (('?' :: cs).drop (n + 1)) ns else (0, c1)
-      (v1 + v2, c2)
+      if fits n ('#' :: cs) then countM (('#' :: cs).drop (n + 1)) ns else pure 0
+    | '?' :: cs, n :: ns => do
+      let v1 ← countM cs (n :: ns)
+      let v2 ← if fits n ('?' :: cs) then countM (('?' :: cs).drop (n + 1)) ns else pure 0
+      pure (v1 + v2)   -- not `return`: that would leave `countM` and skip the `modify`
     | _ :: _, _ :: _ => panic! "unexpected character"
-  (v, cache.insert key v)
+  modify (·.insert key v)
+  return v
 
-#assert (atest.map String.ep).map (fun (a, b) => (count ∅ a b).1) == #[1, 4, 1, 1, 4, 10]
+#assert (atest.map String.ep).map (fun (a, b) => (countM a b).run' ∅) == #[1, 4, 1, 1, 4, 10]
 
 /--
 `unfold s n` repeats the pattern of `s` `n` times, separated by `?`,
@@ -96,7 +93,7 @@ of arrangements of the unfolded rows.
 Each row starts with an empty cache.
 -/
 def commonUnfolding (dat : Array String) (n : Nat) : Nat :=
-  let ls := (dat.map String.ep).map fun r => let (a, b) := unfold r n; (count ∅ a b).1
+  let ls := (dat.map String.ep).map fun r => let (a, b) := unfold r n; (countM a b).run' ∅
   ls.sum
 
 /-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
