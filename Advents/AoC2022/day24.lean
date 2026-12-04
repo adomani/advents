@@ -80,25 +80,25 @@ def maskInner' (L : List String) : List (List (List Char)) :=
 /--
 `List.shGet L sh pos` returns the entry of `L` in position `sh + pos`, where positions are
 taken modulo the length of `L`.
-If `L` is empty, then the lookup panics and returns `default`.
+If `L` is empty, then it returns `default`.
 -/
 def _root_.List.shGet {α} [Inhabited α] (L : List α) (sh : Int) (pos : Nat) : α :=
-  L[nonNegMod (sh + pos) L.length]!
+  L.getD (nonNegMod (sh + pos) L.length) default
 
 /--
 `List.blizAt time pos L` takes the four masks `L` of `<`, `>`, `^`, `v`, as produced by
 `maskInner'`, and returns the characters that they have at position `pos` at minute `time`.
 Each character is either `.`, if there is no blizzard, or the direction of the blizzard.
 
-If `pos` is outside the valley, then one of the masks has no row (or column) for `pos`:
-the lookup panics and the corresponding character is `default`, so that `pos` is not free.
+If `pos` is outside the valley, then one of the masks has no row (or column) for `pos`,
+and the corresponding character is `default`, so that `pos` is not free.
 -/
 def _root_.List.blizAt (time : Int) (pos : Nat × Nat) : List (List (List Char)) → List Char
   | [left, right, up, down] =>
-    [ left[pos.1]!.shGet ( time) pos.2,
-     right[pos.1]!.shGet (-time) pos.2,
-        up[pos.2]!.shGet ( time) pos.1,
-      down[pos.2]!.shGet (-time) pos.1]
+    [ (left.getD pos.1 []).shGet ( time) pos.2,
+     (right.getD pos.1 []).shGet (-time) pos.2,
+        (up.getD pos.2 []).shGet ( time) pos.1,
+      (down.getD pos.2 []).shGet (-time) pos.1]
   | _ => unreachable!
 
 /--
@@ -172,9 +172,7 @@ def part1 (dat : Array String) : Nat := fromTo dat.toList (0, 0) (34, 99) 2 240
 -- In the example, the valley is smaller and position `(0, 0)` is already free at minute `1`.
 #assert fromTo atest.toList (0, 0) (3, 5) 1 == 18
 
--- On the real input, every lookup past the walls panics and prints a backtrace, which makes the
--- search too slow to run here (more than 5 minutes): the next commit removes the panics.
--- solve 1 240
+solve 1 240
 
 /-!
 #  Question 2
@@ -192,7 +190,6 @@ def part2 (dat : Array String) : Nat :=
   let back := fromTo mz (34, 99) (0, 0) (nextFree mz (34, 99) 240)
   fromTo mz (0, 0) (34, 99) (nextFree mz (0, 0) back) 300
 
--- As for part 1, too slow to run here because of the panics.
--- solve 2 717
+solve 2 717
 
 end AoC2022_Day24
