@@ -131,14 +131,19 @@ def solv (rev? : Bool) (moves : List (List Nat)) (file : Array String) : String 
   String.join ((applymoves rev? wordsAsStrings moves).map List.getLast!)
 
 /--
-`getMoves dat` returns the list of the moves in `dat`: the lines of `dat` containing exactly
-three natural numbers, converted to the list of these numbers.
+`getMoves dat` returns the list of the moves in `dat`: the lines of `dat` starting with `move`
+and containing exactly three natural numbers, converted to the list of these numbers.
+
+Without the check that the line starts with `move`, the line ` 1   2   3` numbering the stacks
+of the example would also count as a move.
 -/
 def getMoves (dat : Array String) : List (List Nat) :=
-  (dat.toList.map toListNat).filter (fun sli => sli.length = 3)
+  ((dat.toList.filter (·.startsWith "move")).map toListNat).filter (fun sli => sli.length = 3)
 
 /-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
 def part1 (dat : Array String) : String := solv true (getMoves dat) dat
+
+#assert part1 atest == "CMZ"
 
 solve 1 "ZSQVCCJLL"
 
@@ -148,6 +153,8 @@ solve 1 "ZSQVCCJLL"
 
 /-- `part2 dat` takes as input the input of the problem and returns the solution to part 2. -/
 def part2 (dat : Array String) : String := solv false (getMoves dat) dat
+
+#assert part2 atest == "MCD"
 
 solve 2 "QZFJRWHGS"
 
