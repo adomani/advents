@@ -24,36 +24,15 @@ abdefghi"
 /-- `atest` is the test string for the problem, split into rows. -/
 def atest := test.lines.toStringArray
 
-/-- `sign z` is the sign of the integer `z`: `-1`, `0` or `1`. -/
-def sign (z : Int) : Int := if z < 0 then (-1) else min 1 z
-
 /-- `sn z` applies the sign function to each one of the two coordinates of `z`. -/
-def sn (z : pos) : pos := (sign z.1, sign z.2)
+def sn (z : pos) : pos := (z.1.sign, z.2.sign)
 
-/--
-The Type consisting of the 4 possible directions:
-* `U` -- up;
-* `D` -- down;
-* `L` -- left;
-* `R` -- right.
--/
-inductive dirs | U | L | R | D deriving BEq, Inhabited
-
-open dirs
-
-/-- `mv x` is the unit vector corresponding to the direction `x`. -/
-def mv : dirs → pos
-  | U => ( 0,  1)
-  | D => ( 0, -1)
-  | L => (-1,  0)
-  | R => ( 1,  0)
-
-/-- `toDir v` converts the unit vector `v` to the corresponding direction. -/
-def toDir : pos → dirs
-  | ( 0,  1) => U
-  | ( 0, -1) => D
-  | (-1,  0) => L
-  | ( 1,  0) => R
+/-- `toDir v` converts the unit vector `v` to the corresponding `dir`ection. -/
+def toDir : pos → dir
+  | ( 1,  0) => .D
+  | (-1,  0) => .U
+  | ( 0,  1) => .R
+  | ( 0, -1) => .L
   | _        => unreachable!
 
 /-- `toLet linp p` is the natural number encoding the character in position `p` of `linp`. -/
@@ -64,15 +43,15 @@ def toLet (linp : List (List Char)) (p : pos) : Nat :=
 `mv? linp p x` is `true` if, from `p`, you can move in the direction `x` for the background
 `linp`.
 -/
-def mv? (linp : List (List Char)) (p : pos) (x : dirs) : Bool :=
-  toLet linp (p + mv x) ≤ toLet linp p + 1
+def mv? (linp : List (List Char)) (p : pos) (x : dir) : Bool :=
+  toLet linp (p + x.toPos) ≤ toLet linp p + 1
 
 /--
 `MV? linp p x` is similar to `mv?` but stricter: it only allows you to move
 "without backtracking", that is, the height of the target must be at least the height of `p`.
 -/
-def MV? (linp : List (List Char)) (p : pos) (x : dirs) : Bool :=
-  mv? linp p x && toLet linp p ≤ toLet linp (p + mv x)
+def MV? (linp : List (List Char)) (p : pos) (x : dir) : Bool :=
+  mv? linp p x && toLet linp p ≤ toLet linp (p + x.toPos)
 
 /--
 `findPath linp s t` returns a path from `s` to `t` on the background `linp`, moving towards `t`
@@ -81,13 +60,13 @@ It first tries to move along the first coordinate and then along the second one.
 If it gets stuck, then the path stops there.
 -/
 partial def findPath (linp : List (List Char)) : pos → pos → List pos
-  | s, t => let dir := sn (t - s)
-    match dir with
+  | s, t => let d := sn (t - s)
+    match d with
       | ( 0,  0) => [s]
-      | ( 1,  0) => if MV? linp s R then [s] ++ findPath linp (s + mv R) t else []
-      | (-1,  0) => if MV? linp s L then [s] ++ findPath linp (s + mv L) t else []
-      | ( 0,  1) => if MV? linp s U then [s] ++ findPath linp (s + mv U) t else []
-      | ( 0, -1) => if MV? linp s D then [s] ++ findPath linp (s + mv D) t else []
+      | ( 1,  0) => if MV? linp s .D then [s] ++ findPath linp (s + dir.D.toPos) t else []
+      | (-1,  0) => if MV? linp s .U then [s] ++ findPath linp (s + dir.U.toPos) t else []
+      | ( 0,  1) => if MV? linp s .R then [s] ++ findPath linp (s + dir.R.toPos) t else []
+      | ( 0, -1) => if MV? linp s .L then [s] ++ findPath linp (s + dir.L.toPos) t else []
       | ( a,  b) =>
         if MV? linp s (toDir (a, 0)) then [s] ++ findPath linp (s + (a, 0)) t else
         if MV? linp s (toDir (0, b)) then [s] ++ findPath linp (s + (0, b)) t else []
