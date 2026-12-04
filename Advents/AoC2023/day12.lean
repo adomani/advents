@@ -70,19 +70,6 @@ partial def count (cache : HashMap red Nat) (cs : List Char) (ns : List Nat) :
 
 #assert (atest.map String.ep).map (fun (a, b) => (count ∅ a b).1) == #[1, 4, 1, 1, 4, 10]
 
-/-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
-def part1 (dat : Array String) : Nat :=
-  let ls := (dat.map String.ep).map fun (a, b) => (count ∅ a b).1
-  ls.sum
-
-#assert part1 atest == 21
-
-solve 1 6935
-
-/-!
-#  Question 2
--/
-
 /--
 `unfold s n` repeats the pattern of `s` `n` times, separated by `?`,
 and repeats its list of group lengths `n` times.
@@ -97,10 +84,23 @@ def unfold (s : red) (n : Nat := 5) : red :=
 #assert unfold ("???.### 1,1,3".ep) ==
   "???.###????.###????.###????.###????.### 1,1,3,1,1,3,1,1,3,1,1,3,1,1,3".ep
 
-/-- `part2 dat` takes as input the input of the problem and returns the solution to part 2. -/
-def part2 (dat : Array String) : Nat :=
-  let ls := (dat.map String.ep).map (let (a, b) := unfold ·; (count ∅ a b).1)
+def commonUnfolding (dat : Array String) (n : Nat) : Nat :=
+  let ls := (dat.map String.ep).map (let (a, b) := unfold · n; (count ∅ a b).1)
   ls.sum
+
+/-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
+def part1 (dat : Array String) : Nat := commonUnfolding dat 1
+
+#assert part1 atest == 21
+
+solve 1 6935
+
+/-!
+#  Question 2
+-/
+
+/-- `part2 dat` takes as input the input of the problem and returns the solution to part 2. -/
+def part2 (dat : Array String) : Nat := commonUnfolding dat 5
 
 #assert part2 atest == 525152
 
