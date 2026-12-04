@@ -3,3 +3,9 @@ import Advents.AoC2022.day01
 import Advents.AoC2022.day02
 import Advents.AoC2022.day03
 import Advents.AoC2022.day04
+import Advents.AoC2022.day05
+import Advents.AoC2022.day06
+import Advents.AoC2022.day07
+import Advents.AoC2022.day08
+import Advents.AoC2022.day09
+import Advents.AoC2022.day25
