@@ -39,24 +39,15 @@ Monkey 3:
     If true: throw to monkey 0
     If false: throw to monkey 1"
 
-/-- `findMax l` returns the largest element of the list `l`, or `0` if `l` is empty. -/
-def findMax : List Nat → Nat
-  | (a::as) => let A := findMax as; max a A
-  | _       => 0
-
-/-- `remove a l` removes the first occurrence of `a` from the list `l`, if there is one. -/
-def remove : Nat → List Nat → List Nat
-  | _, []    => []
-  | a, b::bs => if a = b then bs else b::remove a bs
-
 /--
 `topElts n l` returns the `n` largest elements of the list `l`, largest first.
 If `l` has fewer than `n` elements, then it returns all of them.
 -/
 def topElts : Nat → List Nat → List Nat
-  | _, []  => []
-  | 0, _   => []
-  | n+1, l => let L := findMax l; L::topElts n (remove L l)
+  | 0, _ => []
+  | n + 1, l => match l.max? with
+    | none => []
+    | some m => m :: topElts n (l.erase m)
 
 /-- `newSplit sep S` splits each string in `S` at the separator `sep` and joins the results. -/
 def newSplit (sep : String) (S : List String) : List String :=
