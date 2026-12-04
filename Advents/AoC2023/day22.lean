@@ -141,7 +141,7 @@ def part1 (dat : Array String) : Nat := removable (collapse (inputToState dat))
 
 #assert part1 atest == 5
 
-set_option trace.profiler true in solve 1 441
+solve 1 441
 
 /-!
 #  Question 2
@@ -173,6 +173,6 @@ def part2 (dat : Array String) : Nat :=
 
 #assert part2 atest == 7
 
-set_option trace.profiler true in solve 2 80778
+solve 2 80778
 
 end Day22
