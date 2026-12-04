@@ -40,39 +40,38 @@ b?g??
 /-- `atest1` is the test string for the second part of the problem, split into rows. -/
 def atest1 := test1.lines.toStringArray
 
-def overlay {α} [BEq α] (j : α) : List α → List α → Option (List α)
+def overlay? {α} [BEq α] (j : α) : List α → List α → Option (List α)
   | [], t => some t
   | s, [] => some s
   | a::s, b::t =>
     let first := if a == j then some b else if b == j then some a else if a == b then some a else none
     match first with
     | none => none
-    | some c => match overlay j s t with
+    | some c => match overlay? j s t with
       | none => none
-      | some l => c::l
+      | some l => some (c::l)
 
-def hasPeriod (s : List Char) (n : Nat) : Option String := Id.run do
-  if s.length ≤ n then return some (.ofList s) else
-  let schars := s
-  let mut curr := schars.drop n
-  let mut window := schars.take n
-  for _ in [:s.length / n] do
-    let newWindow := curr.take n
-    curr := curr.drop n
-    if let some w := overlay '?' window newWindow then
+def hasPeriod? (s : List Char) (n : Nat) : Option String := Id.run do
+  let slength := s.length
+  if slength ≤ n then
+    return some (.ofList s)
+  let mut (window, curr) := s.splitAt n
+  for _ in [:slength / n] do
+    let (newWindow, newCurr) := curr.splitAt n
+    curr := newCurr
+    if let some w := overlay? '?' window newWindow then
       window := w
     else
       return none
-  pure <| some (.ofList window)
+  return some (.ofList window)
 
 /-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
 def part1 (dat : Array String) : Nat := Id.run do
   let mut tot := 0
   for s in dat do
     let s := s.toList
-    for i' in [:s.length] do
-      let i := i' + 1
-      if (hasPeriod s i).isSome then
+    for i in [1:s.length + 1] do
+      if (hasPeriod? s i).isSome then
         tot := tot + i
         break
   return tot
@@ -86,7 +85,7 @@ solve 1 8057
 -/
 
 /-- `part2 dat` takes as input the input of the problem and returns the solution to part 2. -/
-def part2 (dat : Array String) : Nat := part1 #["".intercalate dat.toList]
+def part2 (dat : Array String) : Nat := part1 #[String.join dat.toList]
 
 #assert part2 atest1 == 16
 
