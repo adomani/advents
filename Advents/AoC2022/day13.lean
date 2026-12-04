@@ -1,18 +1,16 @@
 import Advents.Utils
---import AoC.MyLems
 
-set_option profiler true
+namespace AoC2022_Day13
 
-namespace Day13
+open System in
+/-- `input` is the location of the file with the data for the problem. -/
+def input : FilePath := ("Advents"/"AoC2022"/"day13" : FilePath).withExtension "input"
 
-def input : System.FilePath := ("Advents"/"AoC2022"/"day13" : System.FilePath).withExtension "input"
+/-!
+#  Question 1
+-/
 
-def draw (L : List (Nat × Char)) : IO Unit :=
-do
-  let (ns, cs) := L.unzip
-  IO.println f!"string: {String.ofList cs}"
-  IO.println f!"# pars: {String.ofList (ns.map (fun n => (Nat.toDigits 10 n)[0]!))}"
-
+/-- An `HList` is either a natural number or a list of `HList`s. -/
 inductive HList
   | fromNat : Nat → HList
   | fromList : List HList → HList
@@ -20,57 +18,55 @@ inductive HList
 
 open HList
 
-partial def preS : HList → String
-  | fromNat na => toString na
-  | fromList l => toString (l.map preS)
-
-instance : ToString HList where
-  toString := preS
-
+/-- A numeral `n` is the `HList` `fromNat n`. -/
 instance (n : Nat) : OfNat HList n where
   ofNat := fromNat n
 
-instance [h : Coe α HList]: Coe (List α) HList where
+/-- If `α` coerces to `HList`, then so does `List α`, by applying `fromList`. -/
+instance {α} [h : Coe α HList] : Coe (List α) HList where
   coe := fun l => fromList (l.map h.coe)
 
+/-- A list of natural numbers coerces to the `HList` of the corresponding `fromNat`s. -/
 instance : Coe (List Nat) HList where
   coe := fun l => fromList (l.map fromNat)
 
-def HList.length : HList → Nat
-  | fromNat _ => 0
-  | fromList l => l.length
-
-def introIparAux : List Char → String
-  | []      => ""
-  | '['::cs => "fromList [" ++ introIparAux cs
-  | c::cs   => String.ofList [c] ++ introIparAux cs
-
-def introIpar (str : String) : String :=
-introIparAux str.toList
-
-def pro : String := "[[[4],[[9,9,4,10,8],[2,2,4,8,5],10,[4,4,10,7,2]],5,7,7]]"
-
+/--
+`getNat ms` returns the natural number formed by the initial digits of `ms`, followed by the
+remaining characters of `ms`.
+-/
 def getNat : List Char → Nat × List Char
   | ms => ((String.ofList (ms.takeWhile Char.isDigit)).toNat?.getD 0, ms.dropWhile Char.isDigit)
 
-#eval getNat "123,45".toList
-#eval getNat ",45".toList
+#assert getNat "123,45".toList == (123, ",45".toList)
+#assert getNat ",45".toList == (0, ",45".toList)
 
+/--
+`countParens n cs` pairs each character of `cs` with the depth of the brackets that contain it,
+starting at depth `n`.
+An opening bracket counts as inside the brackets that it opens, a closing bracket as inside the
+brackets that it closes.
+-/
 def countParens : Nat → List Char → List (Nat × Char)
   | _, []      => []
   | n, '['::cs => (n + 1, '[') :: countParens (n + 1) cs
   | n, ']'::cs => (n, ']') :: countParens (n - 1) cs
   | n, c::cs   => (n, c) :: countParens n cs
 
+/--
+`getParens L` splits `L` into the initial bracketed block of `L` and the remaining characters.
+If `L` does not start with an opening bracket, then the initial block is empty.
+-/
 def getParens (L : List Char) : List Char × List Char :=
-if ! L[0]! == '[' then ([], L) else
-let cL := countParens 0 L
-((cL.takeWhile (fun x => 1 ≤ x.1)).map Prod.snd, (cL.dropWhile (fun x => 1 ≤ x.1)).map Prod.snd)
+  if ! L[0]! == '[' then ([], L) else
+  let cL := countParens 0 L
+  ((cL.takeWhile (fun x => 1 ≤ x.1)).map Prod.snd, (cL.dropWhile (fun x => 1 ≤ x.1)).map Prod.snd)
 
-#eval let (c1, c2) := getParens "[1,[2],[],3,],".toList; [c1,c2].map (String.ofList · : List Char → String)
+#assert getParens "[1,[2],[],3,],".toList == ("[1,[2],[],3,]".toList, ",".toList)
 
-#eval [fromNat 3, fromNat 5]
-
+/--
+`l ++ r` joins two `HList`s: if they are both lists, then it concatenates them,
+otherwise it returns the list with entries `l` and `r`.
+-/
 instance : HAppend HList HList HList where
   hAppend
    | fromNat n,  fromNat m  => fromList [fromNat n, fromNat m]
@@ -78,65 +74,54 @@ instance : HAppend HList HList HList where
    | fromNat m,  fromList L => fromList [fromNat m, fromList L]
    | fromList L, fromList M => fromList (L ++ M)
 
+/--
+`read L` is an attempt at parsing the characters `L` into an `HList`.
 
+It splits the inside of the initial bracketed block at every comma, parses each piece and joins
+the results with `++`.
+This does not parse nested lists correctly: the commas of a nested list also split it, and
+`++` nests the entries, so that `read "[1,2,3]".toList` is `[[1, 2], 3]`.
+For this reason, the solution below uses the pasted input `pinp` instead.
+-/
 partial def read : List Char → HList
   | [] => fromList []
---  | ['[', ']'] => fromList []
-  | L@('['::_) => let (par, rest) := getParens L
-    let parsedPar := (String.splitOn (String.ofList (par.drop 1).dropLast) ",").map (read ∘ String.toList)
-    dbg_trace parsedPar
+  | L@('['::_) =>
+    let (par, rest) := getParens L
+    let parsedPar :=
+      (String.splitOn (String.ofList (par.drop 1).dropLast) ",").map (read ∘ String.toList)
     let joinedPar := match parsedPar with
       | [] => fromList []
       | c::cs => cs.foldl (fun x y => x ++ y) c
-    --(parsedPar).foldl (· ++ ·) (fromList [])
---    dbg_trace rest
---    dbg_trace par
---    dbg_trace parsedPar
-    if rest == [] then
---    fromList []
-    joinedPar else joinedPar ++ read (rest.drop 1)
-  | L => --fromList []
-          let (n, rest) := getNat L; --dbg_trace n
-          if rest == [] then fromNat n else fromNat n ++ read (rest.drop 1)
+    if rest == [] then joinedPar else joinedPar ++ read (rest.drop 1)
+  | L =>
+    let (n, rest) := getNat L
+    if rest == [] then fromNat n else fromNat n ++ read (rest.drop 1)
 
-
-#eval fromList [1, 3] ++ fromList [2] ++ fromList [3]
-#eval read "[1,2,3,4,1,[5],6]".toList
-#eval read "[[1,2,3],[4],1,5,6]".toList
-
-#eval fromList [fromList [fromNat 1,fromNat 2,fromNat 3], fromList [fromNat 4], fromNat 1,fromNat 5,fromNat 6]
-
-/-
-def getPar : List Char → List Char × List Char
-  |
-
-#eval do
-  let inp := (← IO.FS.readFile input)
-  let pair := (String.splitOn inp "\n\n").map (fun y => String.splitOn y "\n")
-  dbg_trace pair[0]!
-  IO.println "def pinp := #["
-  for p in pair.dropLast do
-    IO.println f!"({introIpar (p[0]!)},\n  {introIpar p[1]!}),"
-  IO.println f!"({introIpar (pair.getLast![0]!)},\n  {introIpar pair.getLast![1]!}) ]"
-
-#eval do
-  let inp := (← IO.FS.readFile input).toList
-  let
-  --dbg_trace inp
-
-#exit
+/--
+`introIparAux cs` converts the characters `cs` of a packet into Lean syntax for an `HList`,
+by writing `fromList` before every opening bracket.
 -/
+def introIparAux : List Char → String
+  | []      => ""
+  | '['::cs => "fromList [" ++ introIparAux cs
+  | c::cs   => String.ofList [c] ++ introIparAux cs
 
+/-- `introIpar str` converts the packet `str` into Lean syntax for an `HList`. -/
+def introIpar (str : String) : String :=
+  introIparAux str.toList
 
-
-
-
--- The pasted data uses `ipar`, an older name of `fromList`.
+/--
+`ipar` is an older name of `fromList`: when the input was converted to `pinp`,
+`introIparAux` wrote `ipar` before every opening bracket.
+-/
 def ipar : List HList → HList := fromList
 
-set_option maxRecDepth 10000
-
-def pinp := #[
+set_option maxRecDepth 10000 in
+/--
+`pinp` is the input of the problem: each packet was converted into Lean syntax by `introIpar`
+and the result was pasted here.
+-/
+def pinp : Array (HList × HList) := #[
 (ipar [ipar [],ipar [10,3,10,9]],
   ipar [ipar [ipar [7]],ipar []]),
 (ipar [ipar [ipar [4],ipar [ipar [9,9,4,10,8],ipar [2,2,4,8,5],10,ipar [4,4,10,7,2]],5,7,7]],
@@ -438,6 +423,12 @@ def pinp := #[
 (ipar [ipar [5,7,ipar [9,ipar [],ipar [8],10,1]]],
   ipar [ipar [ipar [5],ipar [0,10,ipar [2,10,6,0,8]]],ipar [0,6,10,9]]) ]
 
+/--
+`digNat l r` digs simultaneously into `l` and `r` and returns the lists of natural numbers that
+it finds in them, stopping as soon as one of the two lists runs out of entries.
+A list that runs out first contributes no number, the other list contributes a `0`.
+A natural number compared with a list is converted to the list containing only that number.
+-/
 partial def digNat : HList → HList → (List Nat) × List Nat
   | fromList (l::ls), fromList (m::ms) =>
     let (l1, m1) := digNat l m
@@ -453,57 +444,59 @@ partial def digNat : HList → HList → (List Nat) × List Nat
   | fromList [], fromList _  => ([], [0])
   | fromNat n,   fromNat m   => ([n], [m])
 
-#eval digNat [1,1,3,1,1] [1,1,5,1,1]                                      -- 1 true
-#eval digNat [[1],[2,3,4]] (fromList [[1],4])                             -- 2 true
-#eval digNat [9]  [[8,7,6]]                                               -- 3 false
-#eval digNat (fromList [[4,4],4,4]) (fromList [[4,4],4,4,4])              -- 4 true
-#eval digNat [7,7,7,7] [7,7,7]                                            -- 5 false
-#eval digNat (fromList []) [3]                                            -- 6 true
-#eval digNat (fromList [fromList [fromList []]]) (fromList [fromList []]) -- 7 false
+#assert digNat [1, 1, 3, 1, 1] [1, 1, 5, 1, 1] == ([1, 1, 3, 1, 1], [1, 1, 5, 1, 1])
+#assert digNat [[1], [2, 3, 4]] (fromList [[1], 4]) == ([1, 2, 0], [1, 4])
+#assert digNat [9] [[8, 7, 6]] == ([9], [8, 0])
+#assert digNat (fromList [[4, 4], 4, 4]) (fromList [[4, 4], 4, 4, 4]) ==
+  ([4, 4, 4, 4], [4, 4, 4, 4, 0])
+#assert digNat [7, 7, 7, 7] [7, 7, 7] == ([7, 7, 7, 0], [7, 7, 7])
+#assert digNat (fromList []) [3] == ([], [0])
+#assert digNat (fromList [fromList [fromList []]]) (fromList [fromList []]) == ([0], [])
 
+/--
+`anc l r` returns whether the packets `l` and `r` are in the right order, comparing
+lexicographically the lists of natural numbers that `digNat` extracts from them.
+-/
 partial def anc (l r : HList) : Bool :=
-let (l1, r1) := digNat l r
-match l1, r1 with
-  | [], _ => true
-  | _, [] => false
-  | x::xs, y::ys => x < y || (x == y && anc xs ys)
+  let (l1, r1) := digNat l r
+  match l1, r1 with
+    | [], _ => true
+    | _, [] => false
+    | x::xs, y::ys => x < y || (x == y && anc xs ys)
 
-#eval anc [1,1,3,1,1] [1,1,5,1,1]                                      -- 1 true
-#eval anc [[1],[2,3,4]] (fromList [[1],4])                             -- 2 true
-#eval anc [9]  [[8,7,6]]                                               -- 3 false
-#eval anc (fromList [[4,4],4,4]) (fromList [[4,4],4,4,4])              -- 4 true
-#eval anc [7,7,7,7] [7,7,7]                                            -- 5 false
-#eval anc (fromList []) [3]                                            -- 6 true
-#eval anc (fromList [fromList [fromList []]]) (fromList [fromList []]) -- 7 false
+-- the first seven pairs of packets of the example
+#assert anc [1, 1, 3, 1, 1] [1, 1, 5, 1, 1]
+#assert anc [[1], [2, 3, 4]] (fromList [[1], 4])
+#assert !anc [9] [[8, 7, 6]]
+#assert anc (fromList [[4, 4], 4, 4]) (fromList [[4, 4], 4, 4, 4])
+#assert !anc [7, 7, 7, 7] [7, 7, 7]
+#assert anc (fromList []) [3]
+#assert !anc (fromList [fromList [fromList []]]) (fromList [fromList []])
 
-#eval -- 6101
-  Id.run do
+/-- `part1 pinp` takes as input the pairs of packets and returns the solution to part 1. -/
+def part1 (pinp : Array (HList × HList)) : Nat := Id.run do
   let mut con := 0
   for i in [0:pinp.size] do
     let comp := anc pinp[i]!.1 pinp[i]!.2
-    if comp then con := con + (i + 1) else continue
-    if comp == anc pinp[i]!.2 pinp[i]!.1 then dbg_trace pinp[i]! else continue
+    if comp then con := con + (i + 1)
   return con
 
+#assert part1 pinp == 6101
 
-#eval --  21909
+/-!
+#  Question 2
+-/
+
+/-- `part2 pinp` takes as input the pairs of packets and returns the solution to part 2. -/
+def part2 (pinp : Array (HList × HList)) : Nat :=
   let (a1, a2) := pinp.unzip
   let m1 := fromList [fromList [2]]
   let m2 := fromList [fromList [6]]
-  let soList := Array.qsort (a1 ++ a2 ++ [m1, m2]) anc
+  let soList := (a1 ++ a2 ++ #[m1, m2]).qsort anc
   let s1 := (soList.takeWhile (! · == m1)).size
   let s2 := (soList.takeWhile (! · == m2)).size
   (s1 + 1) * (s2 + 1)
 
-def part (n : Nat) : IO Nat := do
-  let inp := (← IO.FS.lines input).toList
-  dbg_trace inp
-  match n with
-    | 1 => return 0
-    | 2 => return 0
-    | _ => panic "There were only two parts!"
+#assert part2 pinp == 21909
 
-#eval part 1 -- ##
-#eval part 2 -- ##
-
-end Day13
+end AoC2022_Day13
