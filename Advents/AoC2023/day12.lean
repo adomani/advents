@@ -59,7 +59,8 @@ partial def count (cache : HashMap red Nat) (cs : List Char) (ns : List Nat) :
   | cs, [] => if cs.contains '#' then (0, cache) else (1, cache)
   | [], _ :: _ => (0, cache)
   | '.' :: cs, ns => count cache cs ns
-  | '#' :: cs, n :: ns => if fits n ('#' :: cs) then count cache (('#' :: cs).drop (n + 1)) ns else (0, cache)
+  | '#' :: cs, n :: ns =>
+    if fits n ('#' :: cs) then count cache (('#' :: cs).drop (n + 1)) ns else (0, cache)
   | '?' :: cs, n :: ns =>
     let (v1, c1) := count cache cs (n :: ns)
     let (v2, c2) := count c1 ('#' :: cs) (n :: ns)
