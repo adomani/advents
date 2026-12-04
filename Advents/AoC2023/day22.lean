@@ -136,6 +136,18 @@ set_option trace.profiler true in
   IO.println s!"{s.fallen.size} bricks: {nBelow} with something below, \
     {nAbove} with something above"
 
+/--
+`removable s` is the number of bricks of `s` that can be removed without any other brick falling:
+a brick can be removed if every brick resting on it also rests on some other brick.
+This assumes that the bricks of `s` have already fallen, so that `above` and `below` are complete.
+
+Every fallen brick has an entry in `above`, so the bricks with nothing above them are counted too.
+-/
+def removable (s : state) : Nat :=
+  (s.above.filter fun ab => ab.all fun j => 1 < s.below[j]!.size).size
+
+#assert removable (collapse (inputToState atest)) == 5
+
 /-- A pretty-printer for `brick`s. -/
 instance : ToString brick where
   toString b :=
@@ -225,37 +237,11 @@ def fallOne (bksH : HashSet vol) (bk : brick) : HashSet vol × brick :=
   (s, ⟨bk.src + n * ((0, 0, -1) : vol), bk.dir, bk.lth⟩)
 
 /-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
-def part1 (dat : Array String) : Nat :=
-  Id.run do
-  let mut bksH := getPos dat
-  let mut bks := (bricks dat).qsort fun b c => (b.src.2.2 < c.src.2.2)
-  let mut bksFall := bks.find? <| canFall bksH
-  let mut con := 0
-  while bksFall.isSome do
-    con := con + 1
-    let curr := bksFall.get!
-    let (newH, newB) := fallOne bksH curr
-    bksH := newH
-    bks := (bks.modify (bks.findIdx? (· == curr)).get! (fun _ => newB))
-    bksFall := bks.find? <| canFall bksH
-  let mut tot := 0
-  let bks' : HashSet brick := .ofArray bks
-  for bk in bks' do
-    let old := bk.toArray
-    let mut s : HashSet vol := bksH
-    for x in old do
-      s := (s.erase x)
-    let fallList := Id.run do
-      for x in (bks'.erase bk) do
-        if (canFall s x) then return false
-      return true
-    if fallList then tot := tot + 1
-  return tot
+def part1 (dat : Array String) : Nat := removable (collapse (inputToState dat))
 
 #assert part1 atest == 5
 
-#eval "Day 22, part 1: 441   (prerecorded, the actual computation takes: ~45 seconds!"
---set_option trace.profiler true in solve 1 441
+set_option trace.profiler true in solve 1 441
 
 /-!
 #  Question 2
