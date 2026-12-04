@@ -1,4 +1,23 @@
-import AoC.dirs
+import Advents.Utils
+
+/-!
+Copied from `AoC/dirs.lean`: the only parts of it that this file uses.
+-/
+
+/--  The Type consisting of the 4 possible directions:
+* `U` -- up;
+* `D` -- down;
+* `L` -- left;
+* `R` -- right.
+-/
+inductive dirs | U | L | R | D deriving BEq, Inhabited
+
+namespace dirs
+open dirs
+
+instance : ToString dirs where toString | U => "U" | L => "L" | R => "R" | D => "D"
+
+end dirs
 
 set_option profiler true
 
@@ -6,10 +25,10 @@ namespace Day17
 
 open dirs
 
-def input : System.FilePath := "/home/damiano/Advent_of_Code_2022/AoC/ind17"
+def input : System.FilePath := ("Advents"/"AoC2022"/"day17" : System.FilePath).withExtension "input"
 
 def padTo (m : List String) (n : Nat) : List String :=
-m.map (fun row => row ++ ⟨List.replicate (n - row.length) '.'⟩)
+m.map (fun row => row ++ String.ofList (List.replicate (n - row.length) '.'))
 
 def draw (L : List String) : IO Unit :=
 do
@@ -17,7 +36,7 @@ do
   IO.println sep
   for li in [0:L.length] do
     let l := L[li]!
-    let pad : String := ⟨List.replicate (7 - l.length) '.'⟩
+    let pad : String := String.ofList (List.replicate (7 - l.length) '.')
     let ls := (Nat.toDigits 10 li).foldl String.push " "
     let toPrint := ("|" ++ l ++ pad ++ "|")
        ++ ls
@@ -45,7 +64,7 @@ def genMovesT : Array dirs :=
 --((test.toList.map toDirs).intersperse D).toArray.push D
 #[R, D, R, D, R, D, L, D, L, D, R, D, L, D, R, D, R, D, L, D, L, D, L, D, R, D, R, D, L, D, R, D, R, D, R, D, L, D, L, D, L, D, R, D, R, D, R, D, L, D, L, D, L, D, R, D, L, D, L, D, L, D, R, D, R, D, L, D, R, D, R, D, L, D, L, D, R, D, R, D]
 
-def testfun (n : Nat) : dirs := genMovesT.get! (n % 80)
+def testfun (n : Nat) : dirs := genMovesT[n % 80]!
 
 def inpShapes : String := "####
 
@@ -68,7 +87,7 @@ def inpShapes : String := "####
 def shapes : List (List String) := (inpShapes.splitOn "\n\n").map (fun x => String.splitOn x "\n")
 
 def conv (s t : List Char) (c : Char) : Char :=
-let nos := (List.iota s.length).reverse
+let nos := List.range' 1 s.length
 match nos.find? (fun x => s[x-1]! == c) with
   | some n => t[n-1]!
   | none   => '.'
@@ -77,7 +96,7 @@ def shapesN : List (List String) :=
 Id.run do
   let mut newSh : List (List String):= []
   for i in [0:5] do
-    newSh := newSh ++ [shapes[i]!.map (fun x => (⟨x.toList.map (conv ['#'] [(Nat.toDigits 10 i)[0]!])⟩))]
+    newSh := newSh ++ [shapes[i]!.map (fun x => (String.ofList (x.toList.map (conv ['#'] [(Nat.toDigits 10 i)[0]!]))))]
   return newSh
 
 def shCondOneLine (maze new : List Char) : (List Bool) :=
@@ -99,7 +118,7 @@ def mvOne (s : List String) : dirs → List String
   | U => s ++ [""]
   | D => [""] ++ s
   | R => s.map (fun x => "." ++ x)
-  | L => s.map (fun x => x.drop 1)
+  | L => s.map (fun x => (x.drop 1).toString)
 
 def mv (L : List String) (d : dirs) (n : Nat := 1) : List String :=
 match n with
@@ -108,8 +127,8 @@ match n with
 
 def mergeOne : List Char → List Char → String
   | [], _        => ""
-  | m, []        => ⟨m⟩
-  | m::ms, c::cs => (if m == '.' then ⟨[c]⟩ else ⟨[m]⟩) ++ mergeOne ms cs
+  | m, []        => String.ofList m
+  | m::ms, c::cs => (if m == '.' then String.ofList [c] else String.ofList [m]) ++ mergeOne ms cs
 
 def merge (m s : List String) : List String :=
 m.zipWith (fun x y => mergeOne x.toList y.toList) s ++ m.drop (s.length)
