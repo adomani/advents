@@ -81,17 +81,19 @@ partial def monkeyRat (udata : List (List String)) (n : Rat) (S : String) : Rat 
 /--
 `part2 dat` takes as input the input of the problem and returns the solution to part 2.
 
-The monkey `root` listens to `cmmh` and `lqcd`, and only `cmmh` depends on `humn`.
-The constants were found by hand: when `humn` yells `1940`, `cmmh` yells `31901898679583`,
-and each time that `humn` yells `81` more, `cmmh` yells `550` less.
-The monkey `lqcd` yells `7012559479583`.
+The difference between the numbers yelled by the two monkeys that `root` listens to is an affine
+function of the number yelled by `humn`.
+We evaluate it at `0` and at `1` and find the value of `humn` where it vanishes.
 -/
 def part2 (dat : Array String) : Int :=
   let splinp := dat.toList.map (fun x => String.splitOn x ": ")
-  let res := 1940 + 81 * ((31901898679583 - 7012559479583) / 550 : Rat)
-  -- the two sides of the equality agree
-  if monkeyRat splinp res "cmmh" == monkeyRat splinp 0 "lqcd" then res.num
-  else panic! s!"The two sides of `root` differ for `humn = {res}`!"
+  let rootJob := String.splitOn (splinp.filter (fun x => x[0]! == "root"))[0]![1]! " "
+  let diff (n : Rat) : Rat := monkeyRat splinp n rootJob[0]! - monkeyRat splinp n rootJob[2]!
+  let res := diff 0 / (diff 0 - diff 1)
+  -- the value of `humn` that we found is an integer
+  if res.den == 1 then res.num else panic! s!"The solution {res} is not an integer!"
+
+#assert part2 atest == 301
 
 solve 2 3665520865940
 
