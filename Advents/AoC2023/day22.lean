@@ -46,10 +46,23 @@ structure brick where
   lth : Nat
   deriving Inhabited, BEq, Hashable
 
+/--
+The state of the bricks as they fall.
+A brick is a `HashMap` from each of its columns to the lowest and highest heights that it
+occupies in that column.
+* `bricks` are the bricks that are still to fall, lowest first.
+* `fallen` are the bricks that have already fallen, in the order in which they fell.
+  The index of a brick in `fallen` is how `below` and `above` refer to it.
+* `profile` maps each column to its top height, and the index of the brick at the top.
+* `below[i]` are the bricks on which `fallen[i]` rests.
+* `above[i]` are the bricks that rest on `fallen[i]`.
+-/
 structure state where
   bricks : Array (HashMap pos pos)
   fallen : Array (HashMap pos pos)
-  profile : HashMap pos Int
+  profile : HashMap pos (Int × Nat)
+  below : Array (Array Nat)
+  above : Array (Array Nat)
 
 def lowestZ (h1 h2 : HashMap pos pos) : Bool :=
   let mz1 := h1.fold (init := (h1.toArray.getD 0 default).2.1) fun h _ (ql, _) => min ql h
@@ -77,84 +90,51 @@ def inputToState (dat : Array String) : state :=
         else
           h.push <| {(((a, b) : pos), ((c, f) : pos))}
       | _ => panic "Malformed input!"
-  { bricks := bricks.qsort lowestZ, fallen := ∅, profile := ∅}
+  { bricks := bricks.qsort lowestZ, fallen := ∅, profile := ∅, below := ∅, above := ∅ }
 
 def fallsBy (s : state) (b : HashMap pos pos) : Int :=
   let minDiff : Int := b.fold (init := (b.toArray.getD 0 default).2.1) fun h p c =>
-    let ht := c.1 - (s.profile[p]?.getD default)
+    let ht := c.1 - ((s.profile[p]?.map (·.1)).getD 0)
     min ht h
   minDiff - 1
 
-def mkFall (s : state) (b : HashMap pos pos) (h : Int) : state :=
-  { bricks := s.bricks.erase b
-    fallen := s.fallen.push <| b.fold (init := ∅) fun f p q => f.insert p (q - (h, h))
-    profile :=
-      --let brickProfile : HashMap pos Int := b.foldl (init := ∅) fun b (x, y, z) =>
-      --  b.alter (x, y) (some <| z - ·.getD 0)
-      b.fold (init := s.profile) fun hp p q => hp.insert p (q.2 - h)
-  }
+/--
+`mkFall s b h` lowers the brick `b` by `h` and adds it to `s.fallen`, with index `s.fallen.size`.
 
+It also records the bricks on which the lowered brick rests: they are the bricks at the top of
+the columns of `b` whose height is exactly one less than the bottom of the lowered brick.
+-/
+def mkFall (s : state) (b : HashMap pos pos) (h : Int) : state :=
+  let id := s.fallen.size
+  let fallen : HashMap pos pos := b.fold (init := ∅) fun f p q => f.insert p (q - (h, h))
+  -- the bricks directly below `fallen`, each listed once
+  let below : Array Nat := fallen.fold (init := #[]) fun acc p (bot, _) =>
+    match s.profile[p]? with
+      | some (top, j) => if top + 1 == bot && !acc.contains j then acc.push j else acc
+      | none => acc
+  { bricks := s.bricks.erase b
+    fallen := s.fallen.push fallen
+    profile := fallen.fold (init := s.profile) fun hp p (_, top) => hp.insert p (top, id)
+    below := s.below.push below
+    above := below.foldl (init := s.above.push #[]) fun ab j => ab.modify j (·.push id) }
+
+/--
+`collapse s` lets all the bricks in `s.bricks` fall, lowest first, until each one rests on
+the ground or on a brick that has already fallen.
+Along the way, it records which bricks rest on which, in `below` and `above`.
+-/
 def collapse (s : state) : state :=
   s.bricks.foldl (init := s) fun s b =>
     let ht := fallsBy s b
     mkFall s b ht
 
-def upNbs (s : state) : HashMap (pos × pos) (Array (pos × pos)) × HashMap (pos × pos) (Array (pos × pos)) := Id.run do
-  let mut hasAbove := ∅
-  let mut hasBelow := ∅
-  let mut left := s.fallen
-  for a in s.fallen do
-    let am := (a.toArray.qsort (· < ·)).getD 0 default
-    left := left.erase a
-    for b in left do
-      let bm := (b.toArray.qsort (· < ·)).getD 0 default
-      for (p, r) in b do
-        match a[p]? with
-          | some (l, h) =>
-            if r.2  == l then
-              --dbg_trace "here"
-              hasAbove := hasAbove.alter bm fun x =>
-                let x := x.getD #[]
-                if x.contains am then x else x.push am
-              hasBelow := hasBelow.alter am fun x =>
-                let x := x.getD #[]
-                if x.contains bm then x else x.push bm
-            if h + 1 == r.1 then
-              --dbg_trace "there"
-              hasAbove := hasAbove.alter am fun x =>
-                let x := x.getD #[]
-                if x.contains bm then x else x.push bm
-              hasBelow := hasBelow.alter bm fun x =>
-                let x := x.getD #[]
-                if x.contains am then x else x.push am
-          | none => default
-  return (hasAbove, hasBelow)
-
-
 set_option trace.profiler true in
 #eval do
-  let dat := atest
-  let dat ← IO.FS.lines input
-  let s := inputToState dat
-  let s := collapse s
-  IO.println <| s.fallen.size --.map (HashMap.toArray)
-  let (hasAbove, hasBelow) := upNbs s
-  IO.println (hasBelow.size, hasAbove.size)
-  let mut tot := 0
-  for (x, y) in hasAbove do
-    for n in y do
-    --let belowY := y.foldl (β := Array (pos × pos)) (init := #[]) fun h n =>
-      let bn := hasBelow[n]! -- #[]
-      if bn != #[x] then tot := tot + 1
-  IO.println tot
-  for (y, x) in hasBelow do
-    if hasAbove[y]? == none then
-      tot := tot + 1
-  IO.println tot
-
-  --for h in s.fallen do
-  --  for (p, q) in h do
-  --    IO.println (p, q)
+  let s := collapse (inputToState (← IO.FS.lines input))
+  let nBelow := (s.below.filter fun (b : Array Nat) => !b.isEmpty).size
+  let nAbove := (s.above.filter fun (b : Array Nat) => !b.isEmpty).size
+  IO.println s!"{s.fallen.size} bricks: {nBelow} with something below, \
+    {nAbove} with something above"
 
 /-- A pretty-printer for `brick`s. -/
 instance : ToString brick where
