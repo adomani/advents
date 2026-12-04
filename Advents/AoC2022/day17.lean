@@ -184,12 +184,13 @@ def oneRock (Mvs : Nat → dir) (m : List String) (shPos : Nat) : List String ×
 
 /-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
 def part1 (dat : String) : Nat := Id.run do
-  let mut myF : Nat → dir := getMove (genMoves dat)
+  let mvs := genMoves dat
   let mut maze := ["#######"]
+  let mut newcs := 0
   for sPos in [0:2022] do
-    let (newmaze, newcount) := oneRock myF maze sPos
-    myF := fun x => myF (x + newcount)
+    let (newmaze, newcount) := oneRock (fun x => getMove mvs (x + newcs)) maze sPos
     maze := newmaze
+    newcs := newcs + newcount
   return (resetMaze maze).length - 1
 
 #assert part1 test == 3068
