@@ -157,6 +157,23 @@ def nextFree (mz : List String) (pos : Nat × Nat) (time : Nat) : Nat :=
   return min
 
 /--
+`trip mz ini fin time` returns the minute at which the expedition leaves the valley `mz`
+through the opening next to position `fin`, if it enters the valley at position `ini`
+after minute `time`.
+
+The expedition enters at the first minute at which `ini` is free: if `fromTo` finds no way out
+from there, then it tries again from the next minute at which `ini` is free, and so on.
+-/
+def trip (mz : List String) (ini fin : Nat × Nat) (time : Nat) (bd : Nat := 250) : Nat :=
+  Id.run do
+  let mut first := nextFree mz ini time
+  let mut newt := 0
+  while newt == 0 do
+    newt := fromTo mz ini fin first bd
+    first := nextFree mz ini first
+  return newt
+
+/--
 `ends dat` returns the positions inside the walls of the valley `dat` that are next to the
 entrance and next to the exit.
 -/
@@ -165,9 +182,8 @@ def ends (dat : Array String) : (Nat × Nat) × (Nat × Nat) :=
 
 /-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
 def part1 (dat : Array String) : Nat :=
-  let mz := dat.toList
   let (ini, fin) := ends dat
-  fromTo mz ini fin (nextFree mz ini 0)
+  trip dat.toList ini fin 0
 
 #assert part1 atest == 18
 
@@ -177,17 +193,15 @@ solve 1 240
 #  Question 2
 -/
 
-/--
-`part2 dat` takes as input the input of the problem and returns the solution to part 2.
-
-Each trip enters the valley at the first minute at which its starting position is free.
--/
+/-- `part2 dat` takes as input the input of the problem and returns the solution to part 2. -/
 def part2 (dat : Array String) : Nat :=
   let mz := dat.toList
   let (ini, fin) := ends dat
-  let there := fromTo mz ini fin (nextFree mz ini 0)
-  let back := fromTo mz fin ini (nextFree mz fin there)
-  fromTo mz ini fin (nextFree mz ini back) 300
+  let there := trip mz ini fin 0
+  let back := trip mz fin ini there
+  trip mz ini fin back 300
+
+#assert part2 atest == 54
 
 solve 2 717
 
