@@ -115,6 +115,6 @@ def part2 (dat : Array String) : Nat := commonUnfolding dat 5
 
 #assert part2 atest == 525152
 
-set_option trace.profiler true in solve 2 3920437278260
+solve 2 3920437278260
 
 end Day12
