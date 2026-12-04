@@ -3,8 +3,9 @@ open Std
 
 namespace Day17
 
+open System in
 /-- `input` is the location of the file with the data for the problem. -/
-def input : System.FilePath := "Advents/AoC2024/day17.input"
+def input : FilePath := ("Advents"/"AoC2024"/"day17" : FilePath).withExtension "input"
 
 /-!
 #  Question 1
@@ -18,7 +19,7 @@ Register C: 0
 Program: 0,1,5,4,3,0"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /-- `test2` is the test string for the problem. -/
 def test2 := "Register A: 2024
@@ -28,7 +29,7 @@ Register C: 0
 Program: 0,3,5,4,3,0"
 
 /-- `atest2` is the test2 string for the problem, split into rows. -/
-def atest2 := (test2.splitOn "\n").toArray
+def atest2 := test2.lines.toStringArray
 
 /--
 The state of the program.
@@ -134,7 +135,7 @@ def oneOp (s : State) : State :=
     ("2024\n2024\n43690\n4,0", (·.B == 44354)),
     (test, (·.out == #[4,6,3,5,6,3,5,2,1,0]))]
   for (inp, check) in inps do
-    let dat := (inp.splitOn "\n").toArray
+    let dat := inp.lines.toStringArray
     let mut s := inputToState dat
     let mut con := 0
     while (s.program[s.pos]?).isSome do
@@ -197,7 +198,7 @@ def reprogramOne (s : State) (a : Array Nat) : Array Nat × Nat :=
   -- we make the guess that the program goes through `lth`-many steps, before looping back
   let lth := (s.program.size - 2) / 2
   let new := (Array.range lth).foldl (init := {s with A := seed}) fun s _ => oneOp s
-  (((Nat.toDigits 2 new.A).map (fun d => String.toNat! (⟨[d]⟩))).toArray, new.out.back!)
+  (((Nat.toDigits 2 new.A).map (fun d => String.toNat! ("".push d))).toArray, new.out.back!)
 
 /--
 Returns all the 10-digit binary numbers that yield first digit `i` when used in the program.

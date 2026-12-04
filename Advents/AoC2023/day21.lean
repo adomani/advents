@@ -3,8 +3,9 @@ open Std
 
 namespace Day21
 
+open System in
 /-- `input` is the location of the file with the data for the problem. -/
-def input : System.FilePath := "Advents/AoC2023/day21.input"
+def input : FilePath := ("Advents"/"AoC2023"/"day21" : FilePath).withExtension "input"
 
 /-!
 #  Question 1
@@ -24,7 +25,7 @@ def test := "...........
 ..........."
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /-- `dirs` is the list of directions `[.U, .D, .L, .R]`. -/
 abbrev dirs : List dir := [.U, .D, .L, .R]
@@ -48,7 +49,7 @@ def findS (dat : Array String) : pos :=
         if dat[i]!.contains 'S' then
           x := i
       return x
-  (sx, (dat[sx]!.find (· == 'S')).byteIdx)
+  (sx, (dat[sx]!.find (· == 'S')).offset.byteIdx)
 
 #assert
   let dat := atest
@@ -62,7 +63,7 @@ def findS (dat : Array String) : pos :=
 def findRk (dat : Array String) : pos :=
   match dat.findIdx? (String.contains · '#') with
     | none => dbg_trace "no rocks!"; default
-    | some s => (s, (dat[s]!.find (· == '#')).byteIdx)
+    | some s => (s, (dat[s]!.find (· == '#')).offset.byteIdx)
 
 #assert findRk atest == (1, 5)
 #assert findRk (← IO.FS.lines input) == (1, 19)
@@ -70,7 +71,7 @@ def findRk (dat : Array String) : pos :=
 /-- creates the `HashSet` containing all the positions of all the rocks in `dat`. -/
 def getRocks (dat : Array String) (c : Char := '#') : HashSet pos :=
   Id.run do
-    let mut rks : HashSet pos := .empty
+    let mut rks : HashSet pos := ∅
     for i in [:dat.size] do
       let row := dat[i]!.toList
       for j in [:row.length] do
@@ -113,7 +114,7 @@ def parts (dat : Array String) (n : Nat := 64) (f : pos → pos := id) : HashSet
   Id.run do
   let init := findS dat
   let mut bd := #[init]
-  let mut gd : HashSet pos := HashSet.empty.insert init
+  let mut gd : HashSet pos := HashSet.emptyWithCapacity.insert init
   for _ in [:n] do
     (gd, bd) := (mvs rk gd bd f)
   return gd

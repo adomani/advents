@@ -3,8 +3,9 @@ open Std
 
 namespace Day25
 
+open System in
 /-- `input` is the location of the file with the data for the problem. -/
-def input : System.FilePath := "Advents/AoC2021/day25.input"
+def input : FilePath := ("Advents"/"AoC2021"/"day25" : FilePath).withExtension "input"
 
 /-!
 #  Question 1
@@ -22,7 +23,7 @@ v.v..>>v.v
 ....v..v.>"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /--
 `SeaCucumbers` encodes the sea cucumbers.
@@ -49,7 +50,7 @@ def drawSC (sc : SeaCucumbers) : IO Unit :=
   draw <| drawHash sc.cc sc.h sc.w
 
 /--
-info: --0123456789-
+info: __0123456789_
 0|v   >> vv>|
 1| vv>> vv  |
 2|>> >v>   v|
@@ -59,7 +60,7 @@ info: --0123456789-
 6| vv  > >v |
 7|v v  >>v v|
 8|    v  v >|
---0123456789-
+¯¯0123456789¯
 -/
 #guard_msgs in
 #eval drawSC (inputToSC atest)

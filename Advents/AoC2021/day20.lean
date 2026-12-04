@@ -3,8 +3,9 @@ open Std
 
 namespace Day20
 
+open System in
 /-- `input` is the location of the file with the data for the problem. -/
-def input : System.FilePath := "Advents/AoC2021/day20.input"
+def input : FilePath := ("Advents"/"AoC2021"/"day20" : FilePath).withExtension "input"
 
 /-!
 #  Question 1
@@ -39,10 +40,10 @@ structure Image where
 
 /-- Converts the string input to an `Image`. -/
 def inputToImage (dat : String) : Image :=
-  match dat.splitOn "\n\n" with
+  match (dat.split "\n\n").toStringList with
     | [iea, im] =>
       { iea := iea.replace "\n" ""
-        light := sparseGrid (im.splitOn "\n").toArray (· == '#') }
+        light := sparseGrid im.lines.toStringArray (· == '#') }
     | _ => panic "Malformed input!"
 
 /--
@@ -55,22 +56,19 @@ def showImage (i : Image) : IO Unit := do
   IO.println i.iea
 
 /--
-info: --01234-
+info: __01234_
 0|#··#·|
 1|#····|
 2|##··#|
 3|··#··|
 4|··###|
---01234-
+¯¯01234¯
 
 ..#.#..#####.#.#.#.###.##.....###.##.#..###.####..#####..#....#..#..##..###..######.###...####..#..#####..##..#.#####...##.#.#..#.##..#.#......#.###.######.###.####...#.##.##..#..#..#####.....#.#....###..#.##......#.....#..#..#..##..#...##.######.####.####.#.#...#.......#..#.#.#...####.##.#......#..#...##.#.##..#...##.#.##..###.#......#.#.......#.#.#.####.###.##...#.....####.#..#..#.##.#....##..#.####....##...##..#...#......#.#.......#.......##..####..#...#.#.#...##..#.#..###..#####........#..####......#..#
----
-warning: unused variable `dat`
-note: this linter can be disabled with `set_option linter.unusedVariables false`
 -/
 #guard_msgs in
 #eval do
-  let dat ← IO.FS.readFile input
+  -- let dat ← IO.FS.readFile input
   let dat := test
   let i := inputToImage dat
   showImage i
@@ -86,13 +84,13 @@ def checkNbs (i : Image) (p : pos) : Array Bool := nbs.foldl (·.push <| i.light
 
 /-- Converts an array of `Bool`eans to a natural number. -/
 def binToNat (as : Array Bool) : Nat :=
-  Array.sum <| as.reverse.zipWith (Array.range as.size) fun a n => 2 ^ n * if a then 1 else 0
+  Array.sum <| as.reverse.zipWith (bs := Array.range as.size) fun a n => 2 ^ n * if a then 1 else 0
 
 #assert binToNat #[false, false, false, true, false, false, false, true, false] == 34
 
 /-- Reads the new character that the enhancement of the `Image` `i` places at `p`. -/
 def newChar (i : Image) (p : pos) : Char :=
-  i.iea.get ⟨binToNat <| checkNbs i p⟩
+  String.Pos.Raw.get i.iea ⟨binToNat <| checkNbs i p⟩
 
 /-- `enhance i sz shift` takes as input an `Image` `i`, the size `sz` of the grid and a
 natural number `shift`.

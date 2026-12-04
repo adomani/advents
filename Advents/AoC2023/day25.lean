@@ -4,8 +4,9 @@ open Std
 
 namespace Day25
 
+open System in
 /-- `input` is the location of the file with the data for the problem. -/
-def input : System.FilePath := "Advents/AoC2023/day25.input"
+def input : FilePath := ("Advents"/"AoC2023"/"day25" : FilePath).withExtension "input"
 
 /-!
 #  Question 1
@@ -27,7 +28,7 @@ rzs: qnr cmg lsr rsh
 frs: qnr lhk lsr"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /-- `wires` is the type containing all (ordered) pairs of `String`s that correspond
 to wires in the graph of today's puzzle. -/
@@ -36,15 +37,17 @@ abbrev wires := HashSet (String × String)
 /-- `getStringsOne1 s` takes as input a string `s` and returns the ordered pair
 consisting of the string on the left of the input and the array of strings on the right. -/
 def getStringsOne1 (s : String) : String × Array String :=
-  match s.splitOn " " with
-    | a::as => (a.dropRight 1, as.toArray)
+  match (s.split ' ').toStringList with
+    | a::as => ((a.dropSuffix ':').copy, as.toArray)
     | _ => dbg_trace "oh no!"; default
 
 /-- `getStringsOne s` takes as input a string `s` and returns the list of ordered pairs
 consisting of the string on the left and each one of the strings on the right. -/
 def getStringsOne (s : String) : List (String × String) :=
-  match s.splitOn " " with
-    | a::as => as.map (Prod.mk (a.dropRight 1)) ++ as.map (Prod.mk · (a.dropRight 1))
+  match (s.split ' ').toStringList with
+    | a::as =>
+      let a := (a.dropSuffix ':').copy
+      as.map (Prod.mk a) ++ as.map (Prod.mk · a)
     | _ => dbg_trace "oh no!"; default
 
 /-- `getWires dat` converts the array of strings that is the input to a term of

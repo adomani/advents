@@ -1,10 +1,13 @@
 import Advents.Utils
+import Std.Data.TreeSet
+
 open Std
 
 namespace Day23
 
+open System in
 /-- `input` is the location of the file with the data for the problem. -/
-def input : System.FilePath := "Advents/AoC2023/day23.input"
+def input : FilePath := ("Advents"/"AoC2023"/"day23" : FilePath).withExtension "input"
 
 /-!
 #  Question 1
@@ -36,7 +39,7 @@ def test := "#.#####################
 #####################.#"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /-- `uts` are the unit vectors pointing in the four cardinal directions. -/
 def uts : Array pos := #[(  1,   0), (- 1,   0), (  0, - 1), (  0,   1)]
@@ -48,7 +51,7 @@ It returns a `HashMap` enconding, for each `pos`ition on the map, the correspond
 -/
 def getPos (dat : Array String) : HashMap pos dir :=
   Id.run do
-  let mut new : HashMap pos dir := .empty
+  let mut new : HashMap pos dir := ∅
   for i in [:dat.size] do
     let ri := dat[i]!.toList
     for j in [:ri.length] do
@@ -135,7 +138,6 @@ instance {α β} [Ord α] [Ord β] : Ord (α × β) where
     | .eq => compare x.2 y.2
     | g => g
 
-open Lean in
 /-- `findPaths dat` takes as input an array `dat` of strings and returns
 the array of all the lengths of the paths without repetitions in the maze
 determined by `dat`, sorted in descending order. -/
@@ -143,7 +145,7 @@ def findPaths (dat : Array String) : Array Nat :=
   let mz := getPos dat
   let sz := dat.size - 2
   Id.run do
-  let mut x : RBTree (Nat × Array (pos × pos)) (fun x y => compare x y) := RBTree.empty
+  let mut x : Std.TreeSet (Nat × Array (pos × pos)) compare := ∅
   x := x.insert (0, #[((0, 1), (1, 1))])
   let mut con := 0
   let mut tots := #[]

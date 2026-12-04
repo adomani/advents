@@ -3,8 +3,9 @@ open Std
 
 namespace Day16
 
+open System in
 /-- `input` is the location of the file with the data for the problem. -/
-def input : System.FilePath := "Advents/AoC2024/day16.input"
+def input : FilePath := ("Advents"/"AoC2024"/"day16" : FilePath).withExtension "input"
 
 /-!
 #  Question 1
@@ -28,7 +29,7 @@ def test1 := "###############
 ###############"
 
 /-- `atest1` is the test string for the problem, split into rows. -/
-def atest1 := (test1.splitOn "\n").toArray
+def atest1 := test1.lines.toStringArray
 
 /-- `test2` is the test string for the problem. -/
 def test2 := "#################
@@ -50,7 +51,7 @@ def test2 := "#################
 #################"
 
 /-- `atest2` is the test string for the problem, split into rows. -/
-def atest2 := (test2.splitOn "\n").toArray
+def atest2 := test2.lines.toStringArray
 
 /--
 `ReindeerMap` is the main state for the puzzle.

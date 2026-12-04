@@ -58,9 +58,9 @@ and produces a `cols` whose component corresponding to `color` has value `<numbe
 rest is `0`. -/
 def stx_to_color_one (col : TSyntax `color) : TermElabM cols := unsafe do
   let (stx, dir) := ← match col with
-    | `(color| $nu:num red)   => return (nu, (1, 0, 0))
-    | `(color| $nu:num green) => return (nu, (0, 1, 0))
-    | `(color| $nu:num blue)  => return (nu, (0, 0, 1))
+    | `(color| $nu:num red)   => pure (nu, (1, 0, 0))
+    | `(color| $nu:num green) => pure (nu, (0, 1, 0))
+    | `(color| $nu:num blue)  => pure (nu, (0, 0, 1))
     | _  => throwUnsupportedSyntax
   let val ← Term.elabTerm stx none
   let val ← Term.evalTerm Nat (← inferType val) stx
@@ -105,12 +105,12 @@ elab_rules : command
     let val := ← unsafe do Command.liftTermElabM do
       let vale ← Term.elabTermEnsuringType ID (some (.const `Nat []))
       Term.evalTerm Nat (← inferType vale) ID
-    let na1 : Name := .str .anonymous ("cubes" ++ ⟨Nat.toDigits 10 val⟩)
+    let na1 : Name := .str .anonymous ("cubes" ++ String.ofList (Nat.toDigits 10 val))
     let val0 := if upbd ≤ limit then toExpr val else toExpr 0
     let decl1 := mkDefinitionValEx na1 [] (.const `Nat []) val0 .abbrev .safe []
     Command.liftCoreM <| addDecl (Declaration.defnDecl decl1)
 
-    let na2 : Name := .str .anonymous ("powers" ++ ⟨Nat.toDigits 10 val⟩)
+    let na2 : Name := .str .anonymous ("powers" ++ String.ofList (Nat.toDigits 10 val))
     let val2 := toExpr (upbd.1 * upbd.2.1 * upbd.2.2)
     let decl2 := mkDefinitionValEx na2 [] (.const `Nat []) val2 .abbrev .safe []
     Command.liftCoreM <| addDecl (Declaration.defnDecl decl2)
@@ -136,8 +136,8 @@ def cadd (t : Nat) (na : Name) : MetaM Nat := do
 def addMyGames (num : Nat) : MetaM Unit := do
   let mut tot := (0, 0)
   for i in [:num] do
-    let tadd1 := ← cadd tot.1 (Name.str .anonymous ("cubes" ++ ⟨Nat.toDigits 10 i⟩))
-    let tadd2 := ← cadd tot.2 (Name.str .anonymous ("powers" ++ ⟨Nat.toDigits 10 i⟩))
+    let tadd1 := ← cadd tot.1 (Name.str .anonymous ("cubes" ++ String.ofList (Nat.toDigits 10 i)))
+    let tadd2 := ← cadd tot.2 (Name.str .anonymous ("powers" ++ String.ofList (Nat.toDigits 10 i)))
     tot := (tadd1, tadd2)
   IO.println f!"Day 2, part 1: {tot.1}\nDay 2, part 2: {tot.2}"
   guard (tot == (2169, 60948))

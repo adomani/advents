@@ -497,7 +497,7 @@ spacing in the *expansion* step.
 
 #  [Day 12](https://adventofcode.com/2023/day/12)
 
-Counting ways of filling in `#`s and `.`s. (Missing part 2)
+Counting ways of filling in `#`s and `.`s.
 
 ####  Test
 
@@ -512,7 +512,22 @@ Counting ways of filling in `#`s and `.`s. (Missing part 2)
 
 ### Description
 
-I solved part 1, but part 2 is still in progress!
+Each row is a pattern of `#`, `.` and `?`, followed by the lengths of the consecutive groups
+of `#`s.
+
+#### Part 1
+
+For each row, count the ways of replacing each `?` by `#` or `.` that produce the given groups,
+and add up the counts.
+The count is recursive: a `.` is skipped, a `#` must start the next group, and a `?` is tried
+both ways.
+
+#### Part 2
+
+Each row is *unfolded*: its pattern is repeated 5 times, separated by `?`, and its list of
+groups is repeated 5 times.
+The recursion is the same as in part 1, but there are now far too many arrangements to go
+through them one by one, so the count for each intermediate state is cached.
 
 [Solution in Lean](day12.lean)
 
@@ -697,13 +712,67 @@ enters from *anywhere* on the boundary of the grid.
 
 *My input contained no empty line: every row and column of the diagram had at least one mirror.*
 
-[Solution in Lean](Advents/day16.lean)
+[Solution in Lean](day16.lean)
 
 ---
 
 #  [Day 17](https://adventofcode.com/2023/day/17)
 
-Pushing lava through the city.  (Missing)
+Pushing lava through the city.
+
+####  Test
+
+<pre>
+2413432311323
+3215453535623
+3255245654254
+3446585845452
+4546657867536
+1438598798454
+4457876987766
+3637877979653
+4654967986887
+4564679986453
+1224686865563
+2546548887735
+4322674655533
+</pre>
+
+####  Test
+
+<pre>
+199
+199
+111
+</pre>
+
+####  Test 2
+
+<pre>
+111111111111
+999999999991
+999999999991
+999999999991
+999999999991
+</pre>
+
+####  Test
+
+<pre>
+1991111919911
+1911999199991
+1991119999119
+9191919199119
+1999191191991
+1199199199111
+1911199911919
+1991111111191
+1999919991191
+9199911191999
+1919991199111
+9991111911119
+1199911999191
+</pre>
 
 ### Description
 
@@ -711,16 +780,18 @@ The input is a map with single digit entries in each position.
 
 #### Part 1
 
-The goal is to enter from the top-left, moving around the grid
-while minimizing the total sum of the path and not being
-allowed to walk back or move more than 2 consecutive steps
-in the same direction.
+The goal is to enter from the top-left and reach the bottom-right,
+moving around the grid while minimizing the total sum of the path
+and not being allowed to walk back or move more than 3 consecutive
+steps in the same direction.
 
 #### Part 2
 
-Unknown.
+Same as before, except that now the path has to move at least 4
+and at most 10 consecutive steps in the same direction before turning,
+and also before stopping at the bottom-right.
 
-[Solution in Lean](Advents/day17.lean)
+[Solution in Lean](day17.lean)
 
 ---
 

@@ -2,8 +2,9 @@ import Advents.Utils
 
 namespace Day18
 
+open System in
 /-- `input` is the location of the file with the data for the problem. -/
-def input : System.FilePath := "Advents/AoC2023/day18.input"
+def input : FilePath := ("Advents"/"AoC2023"/"day18" : FilePath).withExtension "input"
 
 /-!
 #  Question 1
@@ -26,7 +27,7 @@ L 2 (#015232)
 U 2 (#7a21e3)"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /-- `mv` is a pair of a character and a natural number.
 For instance, `(U, 3)`. -/
@@ -86,7 +87,7 @@ def getMvs (dat : Array String) : List mv :=
   (dat.map getMvsOne).toList where
   /-- `getMvsOne s` parses a string `s` according to the rules for part 1. -/
   getMvsOne (s : String) : mv :=
-    match s.splitOn " " with
+    match (s.split ' ').toStringList with
       | [c, n, _] => (c.back, n.toNat!)
       | _ => dbg_trace "oh no!"; default
 
@@ -131,29 +132,24 @@ a hexadecimal digit and returns the corresponding natural number. -/
 def _root_.Char.toDec (c : Char) : Nat :=
   match c.toString.toNat? with
     | some n => n
-    | none => c.val.val + 10 - 'a'.val.val
+    | none => c.val.toNat + 10 - 'a'.val.toNat
 
 #assert "0123456789abcdef".toList.map Char.toDec == List.range 16
 
-/-- `String.toDec s` takes as input a string `s`, assumes that it represents
+/-- `String.Slice.toDec s` takes as input a string slice `s`, assumes that it represents
 the digits of a hexadecimal number and returns the corresponding natural number. -/
-def _root_.String.toDec (s : String) : Nat :=
-  go s.toList.reverse where
-  /-- `go l` takes as input a list of characters, assumes that the entries represent
-  the digits of a hexadecimal number and converts the list to the corresponding
-  natural number.
-  This is an auxilliary function to `String.toDec`. -/
-  go : List Char → Nat
-    | [] => 0
-    | c::cs => c.toDec + 16 * go cs
+def _root_.String.Slice.toDec (s : String.Slice) : Nat :=
+  s.foldl (16 * · + ·.toDec) 0
 
-#assert "70c71".toDec == 461937
+#assert "70c71".toSlice.toDec == 461937
 
 /-- `getHexMvsOne s` takes as input a string `s` and returns
 the move encoded by the puzzle input. -/
 def getHexMvsOne (s : String) : mv :=
-  match s.splitOn " " with
-    | [_, _, h] => ((h.dropRight 1).back, ((h.dropRight 2).drop 1).toDec)
+  match (s.split ' ').toStringList with
+    | [_, _, h] =>
+      let hex := (h.dropPrefix "(#").dropSuffix ')'
+      (hex.back, (hex.dropEnd 1).toDec)
     | _ => dbg_trace "oh no!"; default
 
 /-- `getHexMvs dat` takes as input an array of strings `dat` and returns

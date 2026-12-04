@@ -3,8 +3,9 @@ open Std
 
 namespace Day22
 
+open System in
 /-- `input` is the location of the file with the data for the problem. -/
-def input : System.FilePath := "Advents/AoC2023/day22.input"
+def input : FilePath := ("Advents"/"AoC2023"/"day22" : FilePath).withExtension "input"
 
 /-!
 #  Question 1
@@ -20,7 +21,7 @@ def test := "1,0,1~1,2,1
 1,1,8~1,1,9"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /-- `vol` is the type of triples of integers: a `vol`ume. -/
 abbrev vol := Int × Int × Int

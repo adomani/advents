@@ -3,8 +3,9 @@ open Std
 
 namespace Day10
 
+open System in
 /-- `input` is the location of the file with the data for the problem. -/
-def input : System.FilePath := "Advents/AoC2024/day10.input"
+def input : FilePath := ("Advents"/"AoC2024"/"day10" : FilePath).withExtension "input"
 
 /-!
 #  Question 1
@@ -17,7 +18,7 @@ def test := "0123
 9876"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /-- `test2` is the test string for the problem. -/
 def test2 := "89010123
@@ -30,7 +31,7 @@ def test2 := "89010123
 10456732"
 
 /-- `atest2` is the test string for the problem, split into rows. -/
-def atest2 := (test2.splitOn "\n").toArray
+def atest2 := test2.lines.toStringArray
 
 /--
 The exploration state of the tails.

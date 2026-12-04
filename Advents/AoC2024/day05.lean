@@ -2,8 +2,9 @@ import Advents.Utils
 
 namespace Day05
 
+open System in
 /-- `input` is the location of the file with the data for the problem. -/
-def input : System.FilePath := "Advents/AoC2024/day05.input"
+def input : FilePath := ("Advents"/"AoC2024"/"day05" : FilePath).withExtension "input"
 
 /-!
 #  Question 1
@@ -40,7 +41,7 @@ def test := "47|53
 97,13,75,29,47"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /-- Converts the input array of strings into the solution to the problem.
 If a line contains a pair of natural numbers, then store the reversed pair in a `HashSet`.

@@ -3,8 +3,9 @@ open Std
 
 namespace Day19
 
+open System in
 /-- `input` is the location of the file with the data for the problem. -/
-def input : System.FilePath := "Advents/AoC2024/day19.input"
+def input : FilePath := ("Advents"/"AoC2024"/"day19" : FilePath).withExtension "input"
 
 /-!
 #  Question 1
@@ -23,7 +24,7 @@ brgr
 bbrgwb"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /-- `Towels` is the structure recording the available `towels` and `designs`.
 * `towels` contains the available towels: these should be combined to form the given `designs`.
@@ -39,10 +40,10 @@ structure Towels where
 
 /-- Converts the input data into `Towels`. -/
 def inputToTowels (dat : String) : Towels :=
-  match dat.splitOn "\n\n" with
+  match (dat.split "\n\n").toStringList with
     | [towels, designs] =>
-      { towels := .ofList <| towels.splitOn ", "
-        designs := .ofList <| designs.splitOn "\n" |>.erase ""}
+      { towels := .ofList <| (towels.split ", ").toStringList
+        designs := .ofList <| designs.lines.toStringList |>.erase ""}
     | _ => panic "Wrong input"
 
 /--
@@ -63,9 +64,9 @@ Given a set `towels` of available towels and a `pattern`, return all the strings
 `pattern` by removing an element of `towels` from the start of `pattern`.
 -/
 def rmOneTowel (towels : HashSet String) (pattern : String) : HashSet String :=
-  towels.fold (init := ∅) fun leftPats d =>
-    if pattern.startsWith d then
-      leftPats.insert (pattern.drop d.length)
+  towels.fold (init := ∅) fun leftPats (d : String) =>
+    if let some rest := pattern.dropPrefix? d then
+      leftPats.insert rest.copy
     else leftPats
 
 /--

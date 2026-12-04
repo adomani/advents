@@ -1,10 +1,12 @@
 import Advents.Utils
+import Std.Data.HashMap.AdditionalOperations
 open Std
 
 namespace Day24
 
+open System in
 /-- `input` is the location of the file with the data for the problem. -/
-def input : System.FilePath := "Advents/AoC2024/day24.input"
+def input : FilePath := ("Advents"/"AoC2024"/"day24" : FilePath).withExtension "input"
 
 /-!
 #  Question 1
@@ -23,7 +25,7 @@ x01 XOR y01 -> z01
 x02 OR y02 -> z02"
 
 /-- `atest1` is the test string for the problem, split into rows. -/
-def atest1 := (test1.splitOn "\n").toArray
+def atest1 := test1.lines.toStringArray
 
 /-- `test2` is the test string for the problem. -/
 def test2 := "x00: 1
@@ -75,7 +77,7 @@ tgd XOR rvg -> z12
 tnw OR pbm -> gnj"
 
 /-- `atest2` is the test string for the problem, split into rows. -/
-def atest2 := (test2.splitOn "\n").toArray
+def atest2 := test2.lines.toStringArray
 
 /-- `test3` is the test string for the problem. -/
 def test3 := "x00: 0
@@ -99,7 +101,7 @@ x04 AND y04 -> z04
 x05 AND y05 -> z00"
 
 /-- `atest3` is the test string for the problem, split into rows. -/
-def atest3 := (test3.splitOn "\n").toArray
+def atest3 := test3.lines.toStringArray
 
 structure state where
   /-- `1 ↦ some true`, `0 ↦ some false`, `. ↦ none`. -/
@@ -109,9 +111,9 @@ structure state where
 
 def inputToState (dat : Array String) : state :=
   dat.foldl (init := {values := {}, gates := {}}) fun s i =>
-    match i.splitOn with
+    match (i.split ' ').toStringList with
     | [v, tf] =>
-      {s with values := s.values.insert (v.dropRight 1) (tf == "1")}
+      {s with values := s.values.insert (v.dropSuffix ':').copy (tf == "1")}
     | [v1, op, v2, _, tgt] => {s with
         values := [v1, v2, tgt].foldl (init := s.values) fun vs n => (vs.alter n (some <| ·.getD none))
         gates := s.gates.insert  <| if v1 < v2 then (v1, op, v2, tgt) else (v2, op, v1, tgt)
@@ -169,7 +171,7 @@ solve 1 58639252480880
 def pad (width n : Nat) : String :=
   let n := s!"{n}"
   let l := width - n.length
-  ⟨List.replicate l '0'⟩ ++ n
+  String.ofList (List.replicate l '0') ++ n
 
 /- unused code, but was helpful to design tests.
 def natToValues (x : Nat) (s : String) (padl : Nat := 2) (lth : Nat := 45) : List (String × Bool) :=

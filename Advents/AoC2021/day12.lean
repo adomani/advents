@@ -3,8 +3,9 @@ open Std
 
 namespace Day12
 
+open System in
 /-- `input` is the location of the file with the data for the problem. -/
-def input : System.FilePath := "Advents/AoC2021/day12.input"
+def input : FilePath := ("Advents"/"AoC2021"/"day12" : FilePath).withExtension "input"
 
 /-!
 #  Question 1
@@ -20,7 +21,7 @@ A-end
 b-end"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /-- `test2` is the test string for the problem. -/
 def test2 := "dc-end
@@ -35,7 +36,7 @@ kj-HN
 kj-dc"
 
 /-- `atest2` is the test string for the problem, split into rows. -/
-def atest2 := (test2.splitOn "\n").toArray
+def atest2 := test2.lines.toStringArray
 
 /-- `test3` is the test string for the problem. -/
 def test3 := "fs-end
@@ -58,7 +59,7 @@ pj-fs
 start-RW"
 
 /-- `atest3` is the test string for the problem, split into rows. -/
-def atest3 := (test3.splitOn "\n").toArray
+def atest3 := test3.lines.toStringArray
 
 /-- The state of the maze, as we are exploring it.
 * `maze` assigns to each cave the adjacent caves.
@@ -105,7 +106,7 @@ def addStep (m : MazeState) : MazeState := Id.run do
 /-- Produces the "adjacency `HashMap`" for the cave from the puzzle input. -/
 def mkMaze (dat : Array String) : HashMap String (Array String) :=
   dat.foldl (init := {}) fun mz d =>
-    if let [s, t] := d.splitOn "-" then
+    if let [s, t] := (d.split '-').toStringList then
       let s1 := mz.getD s #[]
       let t1 := mz.getD t #[]
       mz.insert s (s1.push t) |>.insert t (t1.push s)

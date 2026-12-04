@@ -2,8 +2,9 @@ import Advents.Utils
 
 namespace Day18
 
+open System in
 /-- `input` is the location of the file with the data for the problem. -/
-def input : System.FilePath := "Advents/AoC2021/day18.input"
+def input : FilePath := ("Advents"/"AoC2021"/"day18" : FilePath).withExtension "input"
 
 /-!
 #  Question 1
@@ -22,7 +23,7 @@ def test := "[[[0,[5,8]],[[1,7],[9,6]]],[[4,[1,2]],[[1,4],2]]]
 [[[[5,2],5],[8,[3,7]]],[[5,[7,5]],[4,4]]]"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /-- A `Snail` is a binary tree whole leaves are natural numbers. -/
 inductive Snail where
@@ -239,32 +240,31 @@ Scans the input string `s`, keeping track of how many pairs open/closed brackets
 The first time that the number of open brackets matches the number of closed brackets, it returns
 the string enclosed in a `[`-`]` pair and everything else.
 -/
-def takeUntilClosedBrackets (s : String) : String × String := Id.run do
+def takeUntilClosedBrackets (s : String.Slice) : String.Slice × String.Slice := Id.run do
   let mut con := 0
-  let mut first := ""
-  for c in s.toList do
-    first := first.push c
+  let mut n := 0
+  for c in s.chars do
+    n := n + 1
     if c == '[' then con := con + 1
     if c == ']' then con := con - 1
     if con == 0 then
       break
-  return (first, s.drop first.length)
+  return (s.take n, s.drop n)
 
 #assert takeUntilClosedBrackets "[[0,[5,8]],[[1,7],[9,6]]],[[4,[1,2]],[[1,4],2]]" ==
-  ("[[0,[5,8]],[[1,7],[9,6]]]", ",[[4,[1,2]],[[1,4],2]]")
+  ("[[0,[5,8]],[[1,7],[9,6]]]".toSlice, ",[[4,[1,2]],[[1,4],2]]".toSlice)
 
 /-- Takes as input a string that represents a `Snail` and returns the corresponding `Snail`. -/
 partial
-def parseSnail (s : String) : Snail :=
-  let digs := s.takeWhile (·.isDigit)
+def parseSnail (s : String.Slice) : Snail :=
+  let digs := s.takeWhile Char.isDigit
   if !digs.isEmpty then .i digs.toNat! else
-  let (l, r) := takeUntilClosedBrackets ((s.drop 1).dropRight 1)
-  let r := r.drop 1
-  [parseSnail l, parseSnail r]
+  let (l, r) := takeUntilClosedBrackets ((s.dropPrefix '[').dropSuffix ']')
+  [parseSnail l, parseSnail (r.dropPrefix ',')]
 
 /-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
 def part1 (dat : Array String) : Nat :=
-  let dat := dat.foldl (·.push <| parseSnail ·) #[]
+  let dat := dat.foldl (·.push <| parseSnail ·.toSlice) #[]
   let f := dat[0]!
   let tot := (dat.erase f).foldl (reduce <| · + ·) f
   magnitude tot
@@ -279,7 +279,7 @@ solve 1 4057
 
 /-- `part2 dat` takes as input the input of the problem and returns the solution to part 2. -/
 def part2 (dat : Array String) : Nat := Id.run do
-  let dat := dat.foldl (·.push <| parseSnail ·) #[]
+  let dat := dat.foldl (·.push <| parseSnail ·.toSlice) #[]
   let mut maxMag := 0
   for i in dat do
     for j in dat do

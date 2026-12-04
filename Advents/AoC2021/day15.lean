@@ -3,8 +3,9 @@ open Std
 
 namespace Day15
 
+open System in
 /-- `input` is the location of the file with the data for the problem. -/
-def input : System.FilePath := "Advents/AoC2021/day15.input"
+def input : FilePath := ("Advents"/"AoC2021"/"day15" : FilePath).withExtension "input"
 
 /-!
 #  Question 1
@@ -23,7 +24,7 @@ def test := "1163751742
 2311944581"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /-- A function to draw the answer to the second part of the puzzle. -/
 def drawHash (h : HashMap pos Nat) (Nx Ny : Nat) : Array String := Id.run do

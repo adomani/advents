@@ -2,8 +2,9 @@ import Advents.Utils
 
 namespace Day03
 
+open System in
 /-- `input` is the location of the file with the data for the problem. -/
-def input : System.FilePath := "Advents/AoC2023/day03.input"
+def input : FilePath := ("Advents"/"AoC2023"/"day03" : FilePath).withExtension "input"
 
 /-!
 #  Question 1
@@ -22,7 +23,7 @@ def test := "467..114..
 .664.598.."
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /-- `nbs` is the list of neighbours of `(0, 0)`, horizontally, vertically and diagonally. -/
 def nbs := Id.run do

@@ -3,8 +3,9 @@ import Batteries.Data.List.Basic
 
 namespace Day14
 
+open System in
 /-- `input` is the location of the file with the data for the problem. -/
-def input : System.FilePath := "Advents/AoC2023/day14.input"
+def input : FilePath := ("Advents"/"AoC2023"/"day14" : FilePath).withExtension "input"
 
 /-!
 #  Question 1
@@ -23,7 +24,7 @@ O.#..O.#.#
 #OO..#...."
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /-- `getInfo s` takes as input a string `s` and returns
 the list os pairs `(wt, pos)`, where

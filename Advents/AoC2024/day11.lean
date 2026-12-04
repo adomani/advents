@@ -3,8 +3,9 @@ open Std
 
 namespace Day11
 
+open System in
 /-- `input` is the location of the file with the data for the problem. -/
-def input : System.FilePath := "Advents/AoC2024/day11.input"
+def input : FilePath := ("Advents"/"AoC2024"/"day11" : FilePath).withExtension "input"
 
 /-!
 #  Question 1
@@ -14,13 +15,13 @@ def input : System.FilePath := "Advents/AoC2024/day11.input"
 def test := "0 1 10 99 999"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /-- `test2` is the test string for the problem. -/
 def test2 := "125 17"
 
 /-- `atest2` is the test string for the problem, split into rows. -/
-def atest2 := (test2.splitOn "\n").toArray
+def atest2 := test2.lines.toStringArray
 
 /--
 The effect of blinking ones on the stones, represented as a `HashMap` where
@@ -36,8 +37,8 @@ def blink (h : HashMap Nat Nat) : HashMap Nat Nat :=
     let digs := Nat.toDigits 10 val
     let hlf := digs.length
     if hlf % 2 == 0 then
-      let left := String.toNat! ⟨digs.take (hlf / 2)⟩
-      let right := String.toNat! ⟨digs.drop (hlf / 2)⟩
+      let left := String.toNat! (String.ofList (digs.take (hlf / 2)))
+      let right := String.toNat! (String.ofList (digs.drop (hlf / 2)))
       h |>.alter left  (some <| ·.getD 0 + mult)
         |>.alter right (some <| ·.getD 0 + mult)
     else

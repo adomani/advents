@@ -2,8 +2,9 @@ import Advents.Utils
 
 namespace Day04
 
+open System in
 /-- `input` is the location of the file with the data for the problem. -/
-def input : System.FilePath := "Advents/AoC2021/day04.input"
+def input : FilePath := ("Advents"/"AoC2021"/"day04" : FilePath).withExtension "input"
 
 /-!
 #  Question 1
@@ -32,8 +33,8 @@ def test := "7,4,9,5,11,17,23,2,0,14,21,24,10,16,13,6,15,25,12,22,18,20,8,19,3,2
 
 /-- Convert the input string into the array of numbers called in the game, and the bingo cards. -/
 def inputToDat (i : String) : Array Nat × Array (Array (Array Nat)) :=
-  if let nums :: cards := i.splitOn "\n\n" then
-    let splitCards := cards.toArray.map fun d => (d.splitOn "\n").map (·.getNats.toArray)
+  if let nums :: cards := (i.split "\n\n").toStringList then
+    let splitCards := cards.toArray.map fun d => d.lines.toStringList.map (·.getNats.toArray)
     (nums.getNats.toArray, splitCards.map (·.toArray))
   else
     default

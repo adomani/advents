@@ -3,8 +3,9 @@ open Std
 
 namespace Day13
 
+open System in
 /-- `input` is the location of the file with the data for the problem. -/
-def input : System.FilePath := "Advents/AoC2021/day13.input"
+def input : FilePath := ("Advents"/"AoC2021"/"day13" : FilePath).withExtension "input"
 
 /-!
 #  Question 1
@@ -34,7 +35,7 @@ fold along y=7
 fold along x=5"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /-- Performs the operation that in the instructions is denoted by `fold along x=n`. -/
 def foldX (n : Int) (g : HashSet pos) : HashSet pos :=
