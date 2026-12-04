@@ -1,10 +1,10 @@
-import AoC.MyLems
+import Advents.Utils
 
 set_option profiler true
 
 namespace Day02
 
-def input : System.FilePath := "/home/damiano/Advent_of_Code_2022/AoC/ind02"
+def input : System.FilePath := ("Advents"/"AoC2022"/"day02" : System.FilePath).withExtension "input"
 
 def toNat : String → Nat
   | "A" => 1
