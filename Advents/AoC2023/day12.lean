@@ -56,16 +56,16 @@ partial def count (cache : HashMap red Nat) (cs : List Char) (ns : List Nat) :
     (v, cache)
   else
   let (v, cache) := match cs, ns with
-  | cs, [] => if cs.contains '#' then (0, cache) else (1, cache)
-  | [], _ :: _ => (0, cache)
-  | '.' :: cs, ns => count cache cs ns
-  | '#' :: cs, n :: ns =>
-    if fits n ('#' :: cs) then count cache (('#' :: cs).drop (n + 1)) ns else (0, cache)
-  | '?' :: cs, n :: ns =>
-    let (v1, c1) := count cache cs (n :: ns)
-    let (v2, c2) := count c1 ('#' :: cs) (n :: ns)
-    (v1 + v2, c2)
-  | _ :: _, _ :: _ => panic! "unexpected character"
+    | cs, [] => if cs.contains '#' then (0, cache) else (1, cache)
+    | [], _ :: _ => (0, cache)
+    | '.' :: cs, ns => count cache cs ns
+    | '#' :: cs, n :: ns =>
+      if fits n ('#' :: cs) then count cache (('#' :: cs).drop (n + 1)) ns else (0, cache)
+    | '?' :: cs, n :: ns =>
+      let (v1, c1) := count cache cs (n :: ns)
+      let (v2, c2) := count c1 ('#' :: cs) (n :: ns)
+      (v1 + v2, c2)
+    | _ :: _, _ :: _ => panic! "unexpected character"
   (v, cache.insert (cs, ns) v)
 
 #assert (atest.map String.ep).map (fun (a, b) => (count ∅ a b).1) == #[1, 4, 1, 1, 4, 10]
