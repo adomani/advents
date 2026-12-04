@@ -323,6 +323,60 @@ We should find the number of positions that the last knot visits at least once.
 
 ---
 
+#  [Day 11](https://adventofcode.com/2022/day/11)
+
+The input is a list of descriptions of monkeys: the worry levels of the items that each monkey holds, an operation, a divisibility test and the monkeys to which it throws its items.
+
+####  Test
+
+<pre>
+Monkey 0:
+  Starting items: 79, 98
+  Operation: new = old * 19
+  Test: divisible by 23
+    If true: throw to monkey 2
+    If false: throw to monkey 3
+
+Monkey 1:
+  Starting items: 54, 65, 75, 74
+  Operation: new = old + 6
+  Test: divisible by 19
+    If true: throw to monkey 2
+    If false: throw to monkey 0
+
+Monkey 2:
+  Starting items: 79, 60, 97
+  Operation: new = old * old
+  Test: divisible by 13
+    If true: throw to monkey 1
+    If false: throw to monkey 3
+
+Monkey 3:
+  Starting items: 74
+  Operation: new = old + 3
+  Test: divisible by 17
+    If true: throw to monkey 0
+    If false: throw to monkey 1
+</pre>
+
+### Description
+
+#### Part 1
+
+In each round, the monkeys take turns in order.
+On its turn, a monkey inspects each of its items in order: it applies its operation to the worry level of the item, divides the result by `3`, rounding down, and throws the item to one of two monkeys, depending on whether the new worry level is divisible by its test number.
+The monkey business is the product of the numbers of items inspected by the two most active monkeys.
+We should find the monkey business after 20 rounds.
+
+#### Part 2
+
+The worry levels are no longer divided by `3` after each inspection.
+We should find the monkey business after 10000 rounds.
+
+[Solution in Lean](day11.lean)
+
+---
+
 #  [Day 12](https://adventofcode.com/2022/day/12)
 
 The input is a rectangular grid of lowercase letters, the heights of a heightmap, with a start `S` (height `a`) and an end `E` (height `z`).
