@@ -116,6 +116,6 @@ def part2 (dat : Array String) : Nat := part1 #[String.join dat.toList]
 
 #assert part2 atest1 == 16
 
-set_option trace.profiler true in solve 2 1921
+solve 2 1921
 
 end AoC2026_Day04
