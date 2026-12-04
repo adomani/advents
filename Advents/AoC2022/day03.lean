@@ -1,19 +1,19 @@
-import AoC.MyLems
+import Advents.Utils
 
 set_option profiler true
 
 namespace Day03
 
-def input : System.FilePath := "/home/damiano/Advent_of_Code_2022/AoC/ind03"
+def input : System.FilePath := ("Advents"/"AoC2022"/"day03" : System.FilePath).withExtension "input"
 
 def List.halves [BEq α] (L : List α) : List α × List α :=
 (L.take (L.length / 2), L.drop (L.length / 2))
 
 def reps (L M : List Char) : List Char :=
-(L.map fun a => M.filter (a = ·)).join.eraseDups
+(L.map fun a => M.filter (a = ·)).flatten.eraseDups
 
 def findRep (L : Array String) : List Char :=
-(L.map fun M => let (l, r) := List.halves M.toList; reps l r).toList.join
+(L.map fun M => let (l, r) := List.halves M.toList; reps l r).toList.flatten
 
 --#eval 'a'.toNat - 96
 --#eval 'z'.toNat
