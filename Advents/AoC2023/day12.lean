@@ -47,12 +47,16 @@ def fits (n : Nat) (cs : List Char) : Bool :=
 so that the lengths of the consecutive groups of `#`s are the entries of `ns`, in order.
 It also returns `cache`, updated with the counts computed along the way.
 
-The value of `cache` at `(cs, ns)` is the number of ways for `cs` and `ns`,
+The value of `cache` at `(cs.length, ns.length)` is the number of ways for `cs` and `ns`,
 so that each such pair is computed only once.
+The two lengths identify the pair, since every recursive call is on a suffix of `cs` and
+a suffix of `ns`.
+For this reason, a cache should only be shared by calls that start from the same row.
 -/
-partial def count (cache : HashMap red Nat) (cs : List Char) (ns : List Nat) :
-    Nat × HashMap red Nat :=
-  if let some v := cache[(cs, ns)]? then
+partial def count (cache : HashMap (Nat × Nat) Nat) (cs : List Char) (ns : List Nat) :
+    Nat × HashMap (Nat × Nat) Nat :=
+  let key := (cs.length, ns.length)
+  if let some v := cache[key]? then
     (v, cache)
   else
   let (v, cache) := match cs, ns with
@@ -63,10 +67,12 @@ partial def count (cache : HashMap red Nat) (cs : List Char) (ns : List Nat) :
       if fits n ('#' :: cs) then count cache (('#' :: cs).drop (n + 1)) ns else (0, cache)
     | '?' :: cs, n :: ns =>
       let (v1, c1) := count cache cs (n :: ns)
-      let (v2, c2) := count c1 ('#' :: cs) (n :: ns)
+      -- place the group here directly: recursing on `'#' :: cs` would not be on a suffix
+      let (v2, c2) :=
+        if fits n ('?' :: cs) then count c1 (('?' :: cs).drop (n + 1)) ns else (0, c1)
       (v1 + v2, c2)
     | _ :: _, _ :: _ => panic! "unexpected character"
-  (v, cache.insert (cs, ns) v)
+  (v, cache.insert key v)
 
 #assert (atest.map String.ep).map (fun (a, b) => (count ∅ a b).1) == #[1, 4, 1, 1, 4, 10]
 
