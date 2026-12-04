@@ -2,8 +2,9 @@ import Advents.Utils
 
 namespace Day08
 
+open System in
 /-- `input` is the location of the file with the data for the problem. -/
-def input : System.FilePath := "Advents/AoC2023/day08.input"
+def input : FilePath := ("Advents"/"AoC2023"/"day08" : FilePath).withExtension "input"
 
 /-!
 #  Question 1
@@ -30,13 +31,13 @@ ZZZ = (ZZZ, ZZZ)"
 /-- `getInstrMvs s` takes the input string `s` and returns the list of instructions together with
 the list of pairs `(location, (goLeft, goRight))`. -/
 def getInstrMvs (s : String) : (List Char × (List (String × (String × String)))) :=
-  match s.splitOn "\n\n" with
+  match (s.split "\n\n").toStringList with
     | [i, r] =>
-      let rows := (r.splitOn "\n").map fun x => x.splitOn " = "
+      let rows := r.lines.toStringList.map fun x => (x.split " = ").toStringList
       let part := rows.map fun a => match a with
         | [init, pair] =>
-          let ps := pair.splitOn ", "
-          (init, ps[0]!.drop 1, ps[1]!.dropRight 1)
+          let ps := (pair.split ", ").toStringList
+          (init, (ps[0]!.dropPrefix '(').copy, (ps[1]!.dropSuffix ')').copy)
         | _ => dbg_trace "oh no!"; default
       (i.toList, part)
     | _ => dbg_trace "oh no!"; default

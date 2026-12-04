@@ -2,8 +2,9 @@ import Advents.Utils
 
 namespace Day02_traditional
 
+open System in
 /-- `input` is the location of the file with the data for the problem. -/
-def input : System.FilePath := "Advents/AoC2023/day02.input"
+def input : FilePath := ("Advents"/"AoC2023"/"day02" : FilePath).withExtension "input"
 
 /-!
 #  Question 1
@@ -29,7 +30,7 @@ with the appropriate value and colour.
 def one_color (s : String) : cols :=
   let no_spaces := s.toList.filter (· != ' ')
   let (number, color) := no_spaces.partition Char.isDigit
-  let (number, color) : Nat × String := (String.toNat! ⟨number⟩, ⟨color⟩)
+  let (number, color) : Nat × String := (String.toNat! (String.ofList number), (String.ofList color))
   match color with
     | "red"   => (number, 0, 0)
     | "green" => (0, number, 0)
@@ -48,11 +49,11 @@ It returns the natural number corresponding to the label of `Game` and a list of
 of `cols`, one for each semi-colon (`;`) separated block.
 -/
 def get_color_number (s : String) : Nat × List cols :=
-  let x := s.splitOn ":"
+  let x := (s.split ':').toStringList
   let gameID := x[0]!
-  let runs := ((x[1]!).splitOn ";").map (String.splitOn · ",")
+  let runs := ((x[1]!).split ';').toStringList.map (·.split ',' |>.toStringList)
   let colors_lists := runs.map fun x => x.map one_color
-  (String.toNat! (gameID.dropWhile (! Char.isDigit ·)), colors_lists.map List.sum)
+  ((gameID.dropWhile (! Char.isDigit ·)).toNat!, colors_lists.map List.sum)
 
 #assert
   get_color_number "Game 1: 3 blue, 4 red; 1 red, 2 green, 6 blue; 2 green" ==
@@ -85,7 +86,7 @@ Game 4: 1 green, 3 red, 6 blue; 3 green, 6 red; 3 green, 15 blue, 14 red
 Game 5: 6 red, 1 blue, 3 green; 2 blue, 1 red, 2 green"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /-- `part1 rows` takes an array of strings `rows` as input and produces that natural number
 that sums the Game IDs of all games that are possible assuming the number of cubes is bounded

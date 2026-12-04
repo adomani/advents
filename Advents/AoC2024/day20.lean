@@ -3,8 +3,9 @@ open Std
 
 namespace Day20
 
+open System in
 /-- `input` is the location of the file with the data for the problem. -/
-def input : System.FilePath := "Advents/AoC2024/day20.input"
+def input : FilePath := ("Advents"/"AoC2024"/"day20" : FilePath).withExtension "input"
 
 /-!
 #  Question 1
@@ -28,7 +29,7 @@ def test := "###############
 ###############"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /--
 The main data for the puzzle.
@@ -67,8 +68,8 @@ def path (r : Race) : HashMap pos Nat := Id.run do
 
 /-- Converts the input data into a `Race`. -/
 def inputToRace (dat : Array String) : Race where
-  grid := sparseGrid dat "SE.".contains
-  E    := (sparseGrid dat "E".contains).toArray[0]!
+  grid := sparseGrid dat ("SE.".contains ·)
+  E    := (sparseGrid dat ('E' == ·)).toArray[0]!
 
 /-- A utility function to draw a `Race`. This was useful while figuring out the answer. -/
 def drawRace (r : Race) : IO Unit := do

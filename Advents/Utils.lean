@@ -1,25 +1,17 @@
 import Lean.Elab.Command
-import Batteries.Tactic.Lint
+import Batteries.Linter
 open Std
 
 -- copied from `Batteries/Lean/HashSet.lean`
 instance [BEq α] [Hashable α] : BEq (HashSet α) where
-  beq s t := s.all (t.contains ·) && t.all (s.contains ·)
+  beq s t := s.all (t.contains ·) && s.size == t.size
 
 section sums
 variable {α}
 
-/--  Sum the elements of an `Array`. -/
-def Array.sum [Add α] [OfNat α 0] : Array α → α :=
-  foldl (· + ·) 0
-
 /--  Multiply the elements of a `List`. -/
-def List.prod [Mul α] [OfNat α 1] : List α → α :=
+def List.prod' [Mul α] [OfNat α 1] : List α → α :=
   foldr (· * ·) 1
-
-/--  Multiply the elements of an `Array`. -/
-def Array.prod [Mul α] [OfNat α 1] : Array α → α :=
-  foldl (· * ·) 1
 
 end sums
 
@@ -68,7 +60,7 @@ def List.isolate [Inhabited α] (l : List α) (f : α → Bool) : List (List α)
 
 /-- Similar to `List.isolate`, except that it acts on the characters making up the list input. -/
 def String.isolate (str : String) (f : Char → Bool) : List String :=
-  str.toList.isolate f |>.map (⟨·⟩)
+  str.toList.isolate f |>.map String.ofList
 
 #guard "abA 123,cd\n456\n7 \n0".isolate (·.isDigit) == ["123", "456", "7", "0"]
 
@@ -119,7 +111,7 @@ def Nat.factorial : Nat → Nat
 
 /-- `Nat.binom n k` -- the binomial coefficient `n choose k`. `n` is allowed to be an integer. -/
 def Nat.binom (n : Nat) (k : Nat) : Nat :=
-  ((List.range k).map (n - ·)).prod / k.factorial
+  ((List.range k).map (n - ·)).prod' / k.factorial
 
 end Nats_and_Ints
 
@@ -138,10 +130,18 @@ def Array.transpose [Inhabited α] (rows : Array (Array α)) : Array (Array α) 
 
 #guard #[#[0, 1], #[2, 3]].transpose == #[#[0, 2], #[1, 3]]
 
-/-- Transpose an array of strings. -/
+/--
+Transpose an array of strings.
+
+Note that it assumes that all the lengths of all the involved strings are equal.
+-/
 def Array.transposeString (s : Array String) : Array String :=
   let rows := s.map (List.toArray ∘ String.toList)
-  rows.transpose.map (String.mk ∘ Array.toList)
+  rows.transpose.map (String.ofList ∘ Array.toList)
+
+#guard Array.transposeString #["01", "23"] == #["02", "13"]
+#guard Array.transposeString #["01", "23 "] == #["02", "13"]
+#guard Array.transposeString #["01 ", "23 "] == #["02", "13", "  "]
 
 /-- A `pos`ition is a pair of integers. -/
 abbrev pos := Int × Int
@@ -197,7 +197,7 @@ def sparseMap (dat : Array String) (toEntry : Char → Option α) : HashMap pos 
   for d in [0:dat.size] do
     let row := dat[d]!
     for c in [0:row.length] do
-      match toEntry (row.get ⟨c⟩) with
+      match toEntry (String.Pos.Raw.get row ⟨c⟩) with
         | none => continue
         | some a => h := h.insert (d, c) a
   return h
@@ -212,7 +212,7 @@ def loadGrid {α} (dat : Array String) (toEntry : Char → α) : HashMap pos α 
 /--
 Converts the input strings into a `HashMap`, assuming that the entries are natural numbers.
 -/
-def loadGridNats (dat : Array String) : HashMap pos Nat := loadGrid dat (String.toNat! ⟨[·]⟩)
+def loadGridNats (dat : Array String) : HashMap pos Nat := loadGrid dat (String.toNat! <| String.ofList [·])
 
 /-- Loads the positions of the characters satisfying `toEntry` into a `HashSet` of `pos`. -/
 def sparseGrid (dat : Array String) (toEntry : Char → Bool) : HashSet pos := Id.run do
@@ -220,17 +220,31 @@ def sparseGrid (dat : Array String) (toEntry : Char → Bool) : HashSet pos := I
   for d in [0:dat.size] do
     let row := dat[d]!
     for c in [0:row.length] do
-      if toEntry (row.get ⟨c⟩) then
+      if toEntry (String.Pos.Raw.get row ⟨c⟩) then
         h := h.insert (d, c)
   return h
 
-section meta
+section Meta
 open Lean Elab Command
 
 /-- `#assert x` takes a `Bool`ean `x` and fails if `x` is `false`.
 It runs `run_cmd Elab.Command.liftTermElabM do guard x`-/
 macro (name := cmdAssert) "#assert " cmd:term : command =>
   `(command| run_cmd Elab.Command.liftTermElabM do guard $cmd)
+
+/--
+Parses the input `Expr`ession assuming that it is a `FilePath`, built using `/` and an
+extension.
+-/
+partial
+def getFilePath (e : Expr) : String :=
+  let withEmpties := getFilePathAux e
+  ((System.mkFilePath withEmpties).withExtension withEmpties.getLast!).toString
+where getFilePathAux (e : Expr) : List String :=
+  let new := if let .lit (.strVal s) := e then [s] else []
+  let args := e.getAppArgs
+  args.foldr (init := new) fun tot path =>
+    getFilePathAux tot ++ path
 
 /-- `solve pt answer` runs function `part1` if `pt = 1` and function `part2` if `pt = 2`
 on declaration `input`, expecting that it evaluates to `answer`.
@@ -243,7 +257,7 @@ Finally, the `answer` argument is optional: if it is not provided, `solve` will 
 for the computed value.
 
 Example usage:
-```lean
+```lean +error
 solve 1 15    -- parses the input as an array of strings, errors if answer does not match `15`
 solve 2 629   -- parses the input as an array of strings, errors if answer does not match `629`
 
@@ -260,52 +274,53 @@ elab "solve " part:num ans:(ppSpace term:max)? f:(&" file")?: command => do
     | 2 => `part2
     | _ => default
   let inputName ← liftTermElabM do realizeGlobalConstNoOverloadCore `input
-  let inputFileName := match (← getEnv).find? inputName |>.getD default |>.value? with
-      | some (.app _ (.lit (.strVal s))) => s
-      | _ => ""
-  let (year, day) := match inputFileName.getNats with
+  let expr := ((← getEnv).find? inputName).get!.value!
+  let inputFileName := getFilePath expr
+  let (year, day) := match (inputFileName.getNats.reverse.take 2).reverse with
     | [y, d] => (Syntax.mkNumLit s!"{y}", Syntax.mkNumLit s!"{d}")
     | _ => (Syntax.mkNumLit "YYYY", Syntax.mkNumLit "DD")
   let inp := mkIdent `input
   let readFile := mkIdent <| if f.isSome then `IO.FS.readFile else `IO.FS.lines
   elabCommand (← `(command|
     #eval show TermElabM _ from do
-      let answer := $part1or2 <| ← $readFile $inp
+      let answer := $part1or2 <| ← ($readFile $inp)
       IO.println <| f!"Day {$day}, {$year}, part {$part}: {answer}"
       let ans := ($ans).getD answer
       guard (answer == ans) <|> throwError "Computed {answer}\nExpected {ans}"))
 
-end meta
+end Meta
 
 /-- a utility function to display arrays of strings.
 It assumes that the strings all have the same length,
 it also surrounds the data with dashes/vertical bars.
 -/
 def draws (ar : Array String) : IO Unit := do
-  let sep := String.mk <| List.replicate (ar[0]!.length + 2) '-'
+  let sep := String.ofList <| List.replicate (ar[0]!.length + 2) '-'
   IO.println <| sep
   for i in ar do
     IO.println s!"|{i}|"
   IO.println <| sep
 
-/-- a utility function to display arrays of strings.
+/--
+A utility function to display arrays of strings.
 It assumes that the strings all have the same length,
 it also surrounds the data with vertical bars and
-a primitive row/column count, displaying the last
-digit of each row/column.
+a primitive row/column count, displaying the full row
+count and the last digit of each column.
 -/
 def draw (s : Array String) : IO Unit := do
   let width := s[0]!.length
-  let length := s.size
+  let length := (Nat.toDigits 10 s.size).length
 
-  let ns := String.mk <| (List.range width).map fun n =>
+  let ns := String.ofList <| (List.range width).map fun n =>
     (Nat.toDigits 10 n).getLast!
-  let pns := (if (10 < length) then " " else "") ++ "--" ++ ns ++ "-"
+  let pns := (.ofList <| .replicate (length + 1) '_') ++ ns.push '_'
   IO.println pns
   for i in [:s.size] do
-    let pad := (if (10 < length ∧ i < 10) then " " else "") ++ ⟨Nat.toDigits 10 i⟩
+    let digits := Nat.toDigits 10 i
+    let pad := String.ofList <| digits.leftpad length ' '
     IO.println s!"{pad}|{s[i]!}|"
-  IO.println s!"{pns}\n"
+  IO.println s!"{pns.replace "_" "¯"}\n"
 
 /-- `toPic gr Nx Ny` takes as input
 * an array of positions `gr`;
@@ -340,7 +355,12 @@ def drawHash {α} [ToString α] (h : HashMap pos α) (Nx Ny : Nat) : Array Strin
     fin := fin.push str
   return fin
 
-/-- A function to draw `HashSet`s. -/
+/--
+A function to draw `HashSet`s.
+
+The `Nx` input is the *vertical* span of the `HashSet`,
+the `Ny` input is the *horizontal* span of the `HashSet`.
+-/
 def drawSparseWith (h : HashSet pos) (Nx Ny : Nat)
     (yes : pos → String := fun _ => "#") (no : pos → String := fun _ => ".") :
     Array String := Id.run do
@@ -354,7 +374,12 @@ def drawSparseWith (h : HashSet pos) (Nx Ny : Nat)
     fin := fin.push str
   return fin
 
-/-- A function to draw `HashSet`s. -/
+/--
+A function to draw `HashSet`s.
+
+If `h` is obtained by reading a "grid" `dat : Array String`, then
+the `Nx` input is likely `dat.size` and the `Ny` input is likely `dat[0]!.length`.
+-/
 def drawSparse (h : HashSet pos) (Nx Ny : Nat) (yes : String := "#") (no : String := "·") :
     Array String := Id.run do
   let mut fin := #[]

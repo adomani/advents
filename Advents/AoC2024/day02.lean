@@ -2,8 +2,9 @@ import Advents.Utils
 
 namespace Day02
 
+open System in
 /-- `input` is the location of the file with the data for the problem. -/
-def input : System.FilePath := "Advents/AoC2024/day02.input"
+def input : FilePath := ("Advents"/"AoC2024"/"day02" : FilePath).withExtension "input"
 
 /-!
 #  Question 1
@@ -18,7 +19,7 @@ def test := "7 6 4 2 1
 1 3 6 7 9"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /--
 Check that the entries of the list are either strictly increasing or strictly decreasing and that never

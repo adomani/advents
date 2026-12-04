@@ -2,8 +2,9 @@ import Advents.Utils
 
 namespace Day02
 
+open System in
 /-- `input` is the location of the file with the data for the problem. -/
-def input : System.FilePath := "Advents/AoC2021/day02.input"
+def input : FilePath := ("Advents"/"AoC2021"/"day02" : FilePath).withExtension "input"
 
 /-!
 #  Question 1
@@ -18,7 +19,7 @@ down 8
 forward 2"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /-- What it means to go `down` for part 1. -/
 def dn (s : Int × Int) (d : Int) : Int × Int := (s.1, s.2 + d)

@@ -2,8 +2,9 @@ import Advents.Utils
 
 namespace Day09
 
+open System in
 /-- `input` is the location of the file with the data for the problem. -/
-def input : System.FilePath := "Advents/AoC2024/day09.input"
+def input : FilePath := ("Advents"/"AoC2024"/"day09" : FilePath).withExtension "input"
 
 /-!
 #  Question 1
@@ -13,7 +14,7 @@ def input : System.FilePath := "Advents/AoC2024/day09.input"
 def test := "2333133121414131402"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /-- `F`ree or `F`ile: the main structure for encoding information about the blocks of a file. -/
 structure ff where
@@ -49,7 +50,7 @@ structure DiskMap where
 /-- Converts the input into a valid `DiskMap`, to start (de-)fragmenting. -/
 def mkDiskMap (i : String) : DiskMap where
   posAndIDs :=
-    let (_, _, _, pids) : Nat × Nat × Nat × _ := i.trim.toList.foldl (init := (0, 0, 0, {}))
+    let (_, _, _, pids) : Nat × Nat × Nat × _ := i.trimAscii.foldl (init := (0, 0, 0, {}))
       fun (seq, sz, free?, ps) c =>
         let lth := ("".push c).toNat!
         let sz' := sz + lth
@@ -61,7 +62,7 @@ def mkDiskMap (i : String) : DiskMap where
         (seq + 1, sz', free? + 1, ps.insertIfNew seq blocks)
     pids
   s := 1
-  t := i.trim.length - 1
+  t := i.trimAscii.positions.length - 1
   tot := #[]
 
 /-- Useful for printing, while working with the solution. -/

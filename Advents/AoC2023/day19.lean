@@ -3,8 +3,9 @@ import Batteries.Data.List.Basic
 
 namespace Day19
 
+open System in
 /-- `input` is the location of the file with the data for the problem. -/
-def input : System.FilePath := "Advents/AoC2023/day19.input"
+def input : FilePath := ("Advents"/"AoC2023"/"day19" : FilePath).withExtension "input"
 
 /-!
 #  Question 1
@@ -30,7 +31,7 @@ hdj{m>838:A,pv}
 {x=2127,m=1623,a=2188,s=1013}"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /-- A `part` is a container for `xmas`. -/
 structure part where
@@ -55,12 +56,13 @@ def parseData (pts : Array String) : Array part :=
     /-- `parseDataOne s` is an auxilliary function to `parseData`:
     it is the parsing of each individual data line. -/
     parseDataOne (s : String) : part :=
-      match (((s.drop 1).dropRight 1).splitOn ",").map String.toList with
+      let fields := (s.dropPrefix '{').dropSuffix '}' |>.split ',' |>.toList
+      match fields.map (·.chars.toList) with
         | ['x'::'='::xs, 'm'::'='::ms, 'a'::'='::as, 's'::'='::ss] =>
-          { x := String.toNat! ⟨xs⟩
-            m := String.toNat! ⟨ms⟩
-            a := String.toNat! ⟨as⟩
-            s := String.toNat! ⟨ss⟩ }
+          { x := String.toNat! (String.ofList xs)
+            m := String.toNat! (String.ofList ms)
+            a := String.toNat! (String.ofList as)
+            s := String.toNat! (String.ofList ss) }
         | y => dbg_trace s!"parseDataOne error {y}"; default
 
 #assert parseData.parseDataOne "{x=2127,m=1623,a=2188,s=1013}" ==
@@ -76,9 +78,9 @@ The output is
   (including `R` and `A` as workflows) and
 * `none` if `s` rejects `p`.
 -/
-def parseWFOne (s : String) (p : part) : Option String :=
-  if ! s.contains ':' then some s else
-  match s.toList with
+def parseWFOne (s : String.Slice) (p : part) : Option String :=
+  if ! s.contains ':' then some s.copy else
+  match s.chars.toList with
     | ['A'] => some "A"
     | ['R'] => some "R"
     | c::lt::xs =>
@@ -89,17 +91,17 @@ def parseWFOne (s : String) (p : part) : Option String :=
         | 's' => p.s
         | _ => dbg_trace s!"WF error {s}"; default
       let (val, tgt) := match xs.splitOnP (· == ':') with
-        | [v, t] => ((String.mk v).toNat!, String.mk t)
+        | [v, t] => ((String.ofList v).toNat!, String.ofList t)
         | y => dbg_trace s!"parseWF error {y}"; default
       let rel : Bool := (if lt == '<' then (pt < val) else (pt > val))
       if rel then some tgt else none
-    | y => dbg_trace s!"parseWF0 error {y}"; some s
+    | y => dbg_trace s!"parseWF0 error {y}"; some s.copy
 
 /-- `parseWF s p` parses the single workflow line `s` and
 evaluates it on the part `p`. -/
 def parseWF (s : String) (p : part) : List (Option String) :=
-  let dat := (((s.dropWhile (! · == '{')).drop 1).dropRight 1).splitOn ","
-  dat.map (parseWFOne · p)
+  let rules := (s.dropWhile (· != '{')).dropPrefix '{' |>.dropSuffix '}' |>.split ',' |>.toList
+  rules.map (parseWFOne · p)
 
 /-- `valPart dat pt` takes as input an array `dat` of strings and a part `pt`.
 It returns the value of the part, according to the workflow rules in `dat`.
@@ -227,7 +229,7 @@ def parseAlone (s : String) : Char × (icc × icc) × String :=
   match s.toList with
     | c::lt::xs =>
       let (val, tgt) := match xs.splitOnP (· == ':') with
-        | [v, t] => ((String.mk v).toNat!, String.mk t)
+        | [v, t] => ((String.ofList v).toNat!, String.ofList t)
         | y => dbg_trace s!"parseWF error {y}"; default
       let int : icc × icc := match lt with
         | '<' => (⟨0, val - 1⟩, ⟨val, 4000⟩)
@@ -239,7 +241,7 @@ def parseAlone (s : String) : Char × (icc × icc) × String :=
 /-- `getInstOne s` takes as input a string `s` representing a workflow line.
 It returns the list of strings containing the instructions for the workflow. -/
 def getInstOne (s : String) : List String :=
-  (((s.dropWhile (! · == '{')).drop 1).dropRight 1).splitOn ","
+  (s.dropWhile (· != '{')).dropPrefix '{' |>.dropSuffix '}' |>.split ',' |>.toList |>.map (·.copy)
 
 /-- `workflowOneLine s xm` takes a list `s` of parsed instructions representing
 a line in the workflow and an `xmas` wegiht `xm`.

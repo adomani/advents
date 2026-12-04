@@ -12,8 +12,15 @@ getDay () {
   if [ -z "${1}" ]; then
     yr="${2:-$currYear}"
     AoCyear="${rootDir}${yr}"
-    ind="$( ls "${AoCyear}"/day*.input | tail -1 | sed 's=.*y[0]*\([0-9]*\).*=\1=' )"
-    ind=$((ind+1))
+    if ! [ -d "${AoCyear}" ]
+    then
+      >&2 printf $'Creating %s dir\n' "${AoCyear}"
+      mkdir "${AoCyear}"
+      ind=1
+    else
+      ind="$( ls "${AoCyear}"/day*.input | tail -1 | sed 's=.*y[0]*\([0-9]*\).*=\1=' )"
+      ind=$((ind+1))
+    fi
   else ind="${1}"
   fi
   printf '%s' "${ind}"
@@ -37,7 +44,7 @@ newday () {
     touch "${fname}.input"
     sed "s=_newDay_=${ind0}=; s=YYYY=${yr}=g" .src/template.lean >> "${fname}.lean"
     printf 'import %s\n' "${fname//\//.}" >> Advents.lean
-    brown 'Used day '; printf '%s' "${ind}"; brown ' year '; printf '%s\n' "${yr}"
+    >&2 printf $'%s %s %s %s\n' "$(brown 'Used day')" "${ind}" "$(brown ' year')" "${yr}"
     printf 'git checkout -b %s_day%s\n' "${yr}" "${ind}"
 #    wget "https://adventofcode.com/${yr}/day/${ind}/input" -O "${AoCyear}/day"$( printf '%02d' "${ind}")".input"
   )

@@ -2,8 +2,9 @@ import Advents.Utils
 
 namespace Day07
 
+open System in
 /-- `input` is the location of the file with the data for the problem. -/
-def input : System.FilePath := "Advents/AoC2024/day07.input"
+def input : FilePath := ("Advents"/"AoC2024"/"day07" : FilePath).withExtension "input"
 
 /-!
 #  Question 1
@@ -21,7 +22,7 @@ def test := "190: 10 19
 292: 11 6 16 20"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /--
 Replaces the entries of the `HashSet` `h` by the result of applying each operation in `ops`

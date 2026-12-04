@@ -3,8 +3,9 @@ open Std
 
 namespace Day18
 
+open System in
 /-- `input` is the location of the file with the data for the problem. -/
-def input : System.FilePath := "Advents/AoC2024/day18.input"
+def input : FilePath := ("Advents"/"AoC2024"/"day18" : FilePath).withExtension "input"
 
 /-!
 #  Question 1
@@ -38,7 +39,7 @@ def test := "5,4
 2,0"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /-- The exit position for the main puzzle. -/
 def exit := (70, 70)

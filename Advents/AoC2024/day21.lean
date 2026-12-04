@@ -3,8 +3,9 @@ open Std
 
 namespace Day21
 
+open System in
 /-- `input` is the location of the file with the data for the problem. -/
-def input : System.FilePath := "Advents/AoC2024/day21.input"
+def input : FilePath := ("Advents"/"AoC2024"/"day21" : FilePath).withExtension "input"
 
 /-!
 #  Question 1
@@ -18,7 +19,7 @@ def test := "029A
 379A"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /--
 Converts a *direction* (an integer vector with distance 1 to `(0, 0)`) to the corresponding
@@ -63,7 +64,7 @@ and a position.  For instance, the character `A` corresponds to `(3, 2)`.
 -/
 def numKeys : HashMap Char pos := .union {('A', (3, 2)), ('0', (3, 1))} <|
     (Array.range 9).foldl (init := (∅ : HashMap Char pos)) fun h n =>
-        h.insert (s!"{n + 1}".get 0) (2 - n.cast / 3, 2 - (8 - n.cast) % 3)
+        h.insert (String.Pos.Raw.get s!"{n + 1}" 0) (2 - n.cast / 3, 2 - (8 - n.cast) % 3)
 
 /--
 The directional keyboard: a conversion between a character in the table
@@ -117,7 +118,7 @@ def findPaths (p q : pos) : HashSet String :=
   let mv := p - q
   let right := List.replicate mv.2.natAbs (dirToChar (0, mv.2.sign))
   let left :=  List.replicate mv.1.natAbs (dirToChar (mv.1.sign, 0))
-  seqs left right |>.fold (init := ∅) (·.insert <| (⟨·⟩ : String).push 'A')
+  seqs left right |>.fold (init := ∅) (·.insert <| String.ofList · |>.push 'A')
 
 /--
 Makes sure that the given string is a sequence of instructions that make the robot move within
@@ -147,7 +148,7 @@ def strToPaths (k : keyboard) (s : String) : HashSet String :=
 Splits a string at the positions of the `A`s, thus isolating all paths starting and ending at `A`.
 -/
 def splitAtAs (s : String) : Array String :=
-  (s.dropRight 1).splitOn "A" |>.foldl (init := #[]) (·.push <| ·.push 'A')
+  s.splitInclusive 'A' |>.map (·.copy) |>.toArray
 
 /--
 A recursive function to compute the shortest sequence of key pushes that returns the input `keys`.
@@ -159,7 +160,7 @@ The function `shortestSeq` prepares the input, converting it
 from a numeric `keyboard` to a directional one.
 
 This solution is taken from
-https://www.reddit.com/r/adventofcode/comments/1hjx0x4/2024_day_21_quick_tutorial_to_solve_part_2_in/
+`https://www.reddit.com/r/adventofcode/comments/1hjx0x4/2024_day_21_quick_tutorial_to_solve_part_2_in/`
 -/
 def shortestSeqDir (keys : String) (d : Nat) (cache : HashMap (String × Nat) Nat) :
     Nat × HashMap (String × Nat) Nat :=

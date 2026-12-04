@@ -2,8 +2,9 @@ import Advents.Utils
 
 namespace Day01
 
+open System in
 /-- `input` is the location of the file with the data for the problem. -/
-def input : System.FilePath := "Advents/AoC2023/day01.input"
+def input : FilePath := ("Advents"/"AoC2023"/"day01" : FilePath).withExtension "input"
 
 /-!
 #  Question 1
@@ -31,7 +32,7 @@ pqr3stu8vwx
 a1b2c3d4e5f
 treb7uchet"
 
-#assert ((test1.splitOn "\n").map calibration).sum == 142
+#assert (test1.lines.toStringList.map calibration).sum == 142
 
 /-- `part1 rows` takes as input a list of strings `rows`.
 It extracts the first and last digit appear in each row, forms the corresponding two-digit number
@@ -41,7 +42,7 @@ This is the function that answers the first question of Day 1. -/
 def part1 (rows : Array String) : Nat :=
   (rows.map calibration).sum
 
-#assert part1 (test1.splitOn "\n").toArray = 142
+#assert part1 test1.lines.toStringArray = 142
 
 solve 1 54644
 
@@ -57,7 +58,7 @@ def nums : List String := ["one", "two", "three", "four", "five", "six", "seven"
 
 /-- `smun` is the list `nums`, but where each entry is spelled backwards,
 i.e. it consists of `"eno"`, `"owt"`, ..., `"enin"`. -/
-def smun : List String := nums.map fun x => ⟨x.toList.reverse⟩
+def smun : List String := nums.map fun x => String.ofList x.toList.reverse
 
 --#eval smun
 
@@ -109,7 +110,7 @@ def first_digit_in? (names : List String) : List Char → Option Nat
   | [] => none
   | l@(a::as) =>
     if a.isDigit then first_digit? l else
-    let init := word_position_in ⟨l⟩ names
+    let init := word_position_in (String.ofList l) names
     match init with
       | none => first_digit_in? names as
       | n    => n
@@ -122,7 +123,7 @@ def part2 (rows : Array String) : Nat :=
   let vals := (firsts.map (10 * ·)).zipWith (· + ·) secs
   vals.sum
 
-#assert part2 (test2.splitOn "\n").toArray == 281
+#assert part2 test2.lines.toStringArray == 281
 
 solve 2 53348
 

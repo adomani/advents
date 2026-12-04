@@ -2,8 +2,9 @@ import Advents.Utils
 
 namespace Day10
 
+open System in
 /-- `input` is the location of the file with the data for the problem. -/
-def input : System.FilePath := "Advents/AoC2023/day10.input"
+def input : FilePath := ("Advents"/"AoC2023"/"day10" : FilePath).withExtension "input"
 
 /-!
 #  Question 1
@@ -51,7 +52,7 @@ def mv (x : pos) (vis : Array pos) : pos :=
 the starting position `S`. -/
 def findS (dat : Array String) : pos :=
   let lin := (dat.findIdx? (String.contains · 'S')).getD 0
-  let loc := (dat[lin]!.find (· == 'S')).byteIdx
+  let loc := (dat[lin]!.find (· == 'S')).offset.byteIdx
   (lin, loc)
 
 /-- given a region of characters and a position `X`,
@@ -66,7 +67,7 @@ def findToX (dat : Array (Array Char)) (X : pos) : Array pos :=
 /-
 #eval do
   let maze := ← IO.FS.lines input
-  let maze := (test1.splitOn "\n").toArray
+  let maze := test1.lines.toStringArray
   let dat := maze.map (List.toArray ∘ String.toList)
   let S := findS maze
   IO.println <| S
@@ -96,7 +97,7 @@ def getPath (maze : Array String) : Array pos :=
 def part1 (maze : Array String) : Nat :=
   (getPath maze).size / 2
 
-#assert part1 (test1.splitOn "\n").toArray == 8
+#assert part1 test1.lines.toStringArray == 8
 
 solve 1 7066
 
@@ -147,7 +148,7 @@ def inside? (p : pos) : Bool :=
         prev := curr
         curr := curr + (0,1)
       if bd ≤ curr.2 then false else
-      return ! (curr, .L) ∈ orp
+      return ! orp.contains (curr, .L)
 
 /-- `test2` is the second test string for the problem. -/
 def test2 := "...........
@@ -181,8 +182,8 @@ def part2 (dat : Array String) : Nat :=
         outside := outside.push pp
   return con
 
-#assert part2 (test1.splitOn "\n").toArray == 1
-#assert part2 (test2.splitOn "\n").toArray == 4
+#assert part2 test1.lines.toStringArray == 1
+#assert part2 test2.lines.toStringArray == 4
 
 solve 2 401
 

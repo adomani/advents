@@ -3,8 +3,9 @@ open Std
 
 namespace Day08
 
+open System in
 /-- `input` is the location of the file with the data for the problem. -/
-def input : System.FilePath := "Advents/AoC2024/day08.input"
+def input : FilePath := ("Advents"/"AoC2024"/"day08" : FilePath).withExtension "input"
 
 /-!
 #  Question 1
@@ -25,7 +26,7 @@ def test := "............
 ............"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /-- `test2` is another test string for the problem. -/
 def test2 := "..........
@@ -40,7 +41,7 @@ def test2 := "..........
 .........."
 
 /-- `atest2` is another test string for the problem, split into rows. -/
-def atest2 := (test2.splitOn "\n").toArray
+def atest2 := test2.lines.toStringArray
 
 /-- `test3` is another test string for the problem. -/
 def test3 := "T.........
@@ -55,7 +56,7 @@ def test3 := "T.........
 .........."
 
 /-- `atest3` is another test string for the problem, split into rows. -/
-def atest3 := (test3.splitOn "\n").toArray
+def atest3 := test3.lines.toStringArray
 
 /-- Returns the locations of the antinodes with the given grid, for the input pair of positions. -/
 def antinodeLocations (gr : HashSet pos) (p q : pos) : Array pos :=

@@ -2,8 +2,9 @@ import Advents.Utils
 
 namespace Day14
 
+open System in
 /-- `input` is the location of the file with the data for the problem. -/
-def input : System.FilePath := "Advents/AoC2024/day14.input"
+def input : FilePath := ("Advents"/"AoC2024"/"day14" : FilePath).withExtension "input"
 
 /-!
 #  Question 1
@@ -24,7 +25,7 @@ p=2,4 v=2,-3
 p=9,5 v=-3,-3"
 
 /-- `atest` is the test string for the problem, split into rows. -/
-def atest := (test.splitOn "\n").toArray
+def atest := test.lines.toStringArray
 
 /-- The size of the input area. -/
 def size : Nat × Nat := (101, 103)
