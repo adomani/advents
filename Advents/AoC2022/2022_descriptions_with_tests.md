@@ -474,6 +474,46 @@ We should find the height of the tower after 1000000000000 rocks have come to re
 
 ---
 
+#  [Day 21](https://adventofcode.com/2022/day/21)
+
+The input is a list of monkeys and their jobs: each monkey either yells a number, or yells the result of an arithmetic operation on the numbers yelled by two other monkeys.
+
+####  Test
+
+<pre>
+root: pppw + sjmn
+dbpl: 5
+cczh: sllz + lgvd
+zczc: 2
+ptdq: humn - dvpt
+dvpt: 3
+lfqf: 4
+humn: 5
+ljgn: 2
+sjmn: drzm * dbpl
+sllz: 4
+pppw: cczh / lfqf
+lgvd: ljgn * ptdq
+drzm: hmdt - zczc
+hmdt: 32
+</pre>
+
+### Description
+
+#### Part 1
+
+The operations are addition, subtraction, multiplication and division, and a monkey with an operation waits for the two monkeys that it listens to before yelling.
+We should find the number that the monkey named `root` yells.
+
+#### Part 2
+
+It turns out that `root` checks whether the two numbers that it receives are equal, and that the monkey named `humn` is actually us.
+We should find the number that we should yell so that the two numbers received by `root` are equal.
+
+[Solution in Lean](day21.lean)
+
+---
+
 #  [Day 22](https://adventofcode.com/2022/day/22)
 
 The input is a map of open tiles `.` and walls `#`, followed by a path of numbers of steps and turns `L`/`R`.

@@ -196,6 +196,20 @@ We should find the height of the tower of rocks after 2022 rocks have come to re
 #### Part 2
 
 We should find the height of the tower after 1000000000000 rocks have come to rest.
+-- Day 21
+The input is a list of monkeys and their jobs: each monkey either yells a number, or yells the result of an arithmetic operation on the numbers yelled by two other monkeys.
+
+### Description
+
+#### Part 1
+
+The operations are addition, subtraction, multiplication and division, and a monkey with an operation waits for the two monkeys that it listens to before yelling.
+We should find the number that the monkey named `root` yells.
+
+#### Part 2
+
+It turns out that `root` checks whether the two numbers that it receives are equal, and that the monkey named `humn` is actually us.
+We should find the number that we should yell so that the two numbers received by `root` are equal.
 -- Day 22
 The input is a map of open tiles `.` and walls `#`, followed by a path of numbers of steps and turns `L`/`R`.
 
