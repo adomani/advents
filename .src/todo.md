@@ -8,15 +8,26 @@
 
 ### 2022
 
+* Day 9, part 1 takes about 4s: it removes the duplicate visited positions with `eraseDups` on a
+  list, which is quadratic (moving the knots of a rope -- use a `HashSet`)
 * Day 12 is not a search: it follows stopping points found by hand for the input, and does not
   prove that the path is the shortest (shortest climb up a heightmap -- implement a breadth-first
   search, so that it also works on the example)
 * Day 15 is not ported yet: part 1 takes about 16s (scanning a row for the positions that no
   beacon can occupy, point by point)
+* Day 16, part 2 starts its search from a hard-coded bound, one less than the answer
+  (releasing pressure by opening valves with an elephant -- about 2 minutes without it: find a
+  sharper estimate or better pruning)
 * Day 19 is not ported yet: it takes minutes (choosing which robots to build from blueprints --
   part 1 approx 5m40s, part 2 well over 15 minutes)
 * Day 20 is not ported yet: part 2 takes about 51s (mixing a circular list of numbers)
+* Day 22, part 1 takes about 11s: every step recomputes the edges of its row or column, building
+  whole columns out of a `List String` (walking on a map that wraps around -- compute the edges
+  once, or store the map as arrays)
 * Day 23 is not ported yet: part 2 takes about 38s (spreading elves until none of them moves)
+* Day 24 searches with hand-picked limits (250 and 300 minutes), and retries the start of a trip
+  when the search dies out (crossing a valley full of blizzards -- let the expedition wait at the
+  entrance, so that no limit and no retry are needed)
 
 ### 2023
 
