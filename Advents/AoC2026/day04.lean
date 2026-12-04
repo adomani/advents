@@ -1,5 +1,4 @@
 import Advents.Utils
-open Std
 
 namespace AoC2026_Day04
 
@@ -38,7 +37,7 @@ b?g??
 ?????
 ?r??v?r"
 
-/-- `test1` is the test string for the second part of the problem, split into rows. -/
+/-- `atest1` is the test string for the second part of the problem, split into rows. -/
 def atest1 := test1.lines.toStringArray
 
 def overlay {α} [BEq α] (j : α) : List α → List α → Option (List α)
@@ -53,18 +52,18 @@ def overlay {α} [BEq α] (j : α) : List α → List α → Option (List α)
       | some l => c::l
 
 def hasPeriod (s : String) (n : Nat) : Option String := Id.run do
-  if s.length ≤ n then pure s else
+  if s.length ≤ n then return s else
   let schars := s.chars.toList
   let mut curr := schars.drop n
-  let mut window := some (schars.take n)
-  for _ in [:s.length / n + 1] do
+  let mut window := schars.take n
+  for _ in [:s.length / n] do
     let newWindow := curr.take n
     curr := curr.drop n
-    if let some w := overlay '?' window.get! newWindow then
+    if let some w := overlay '?' window newWindow then
       window := w
     else
       return none
-  pure <| window.map (.ofList ·)
+  pure <| some (.ofList window)
 
 /-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
 def part1 (dat : Array String) : Nat := Id.run do
@@ -72,8 +71,8 @@ def part1 (dat : Array String) : Nat := Id.run do
   for s in dat do
     for i' in [: String.length s] do
       let i := i' + 1
-      if let some w := hasPeriod s i then
-        tot := tot + w.length
+      if (hasPeriod s i).isSome then
+        tot := tot + i
         break
   return tot
 
