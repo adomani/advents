@@ -247,44 +247,32 @@ set_option trace.profiler true in solve 1 441
 #  Question 2
 -/
 
-def findFalls (bksH : HashSet vol) (bks : Array brick) (one : brick) : Nat :=
-  Id.run do
-  let mut falling := #[one]
-  let mut falls := 0
-  let mut bksH' := bksH
-  let mut bks' := bks
-  let mut curr := falling[0]!
-  while falling != #[] do
-    curr := falling[0]!
-    for i in curr.toArray do bksH' := bksH'.erase i
-    bks' := bks'.erase curr
-    falls := falls + 1
-    falling := falling.erase curr
-    for i in bks' do
-      if canFall bksH' i ∧ ! falling.contains i then
-        falling := falling.push i
-  falls - 1
+/--
+`chain s i` is the number of other bricks of `s` that fall when the brick with index `i` is
+removed: a brick falls when all the bricks on which it rests have fallen or been removed.
+
+The bricks on which a brick rests come before it in `s.fallen`, since they fell before it.
+So going through the bricks in that order decides each brick after all the bricks below it.
+Only the bricks after `i` can fall.
+This assumes that the bricks of `s` have already fallen, so that `below` is complete.
+-/
+def chain (s : state) (i : Nat) : Nat := Id.run do
+  let mut falling := (Array.replicate s.fallen.size false).set! i true
+  let mut tot := 0
+  for j in [i + 1:s.fallen.size] do
+    let bj := s.below[j]!
+    if !bj.isEmpty && bj.all fun k => falling[k]! then
+      falling := falling.set! j true
+      tot := tot + 1
+  return tot
 
 /-- `part2 dat` takes as input the input of the problem and returns the solution to part 2. -/
 def part2 (dat : Array String) : Nat :=
-  Id.run do
-  let mut bksH := getPos dat
-  let mut bks := (bricks dat).qsort fun b c => (b.src.2.2 < c.src.2.2)
-  let mut bksFall := bks.find? <| canFall bksH
-  let mut con := 0
-  while bksFall.isSome do
-    con := con + 1
-    let curr := bksFall.get!
-    let (newH, newB) := fallOne bksH curr
-    bksH := newH
-    bks := (bks.modify (bks.findIdx? (· == curr)).get! (fun _ => newB))
-    bksFall := bks.find? <| canFall bksH
-  let tots := bks.map <| findFalls bksH bks
-  return tots.sum
+  let s := collapse (inputToState dat)
+  (Array.range s.fallen.size).foldl (· + chain s ·) 0
 
 #assert part2 atest == 7
 
-#eval "Day 22, part 2: 80778 (prerecorded, the actual computation takes: ~24 minutes!"
---solve 2 80778
+set_option trace.profiler true in solve 2 80778
 
 end Day22
