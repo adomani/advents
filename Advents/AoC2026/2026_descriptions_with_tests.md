@@ -70,3 +70,126 @@ largest number of steps that we can take.
 [Solution in Lean](day02.lean)
 
 ---
+
+#  [Day 3](https://adventofcode.com/2026/day/3)
+
+The input is a grid of `#` and `.` and we should count the squares whose corners are all `#`.
+
+####  Test
+
+<pre>
+#...#
+.....
+.....
+.....
+#...#
+</pre>
+
+####  Test 1
+
+<pre>
+#####
+#####
+#####
+#####
+#####
+</pre>
+
+####  Test 2
+
+<pre>
+.#...
+....#
+.....
+#....
+...#.
+</pre>
+
+####  Test 3
+
+<pre>
+#######
+#######
+#######
+#######
+#######
+#######
+#######
+</pre>
+
+####  Test 4
+
+<pre>
+#.###
+.##.#
+##.##
+.#.#.
+.##.#
+</pre>
+
+### Description
+
+#### Part 1
+
+Count the squares with sides parallel to the grid, whose four corners are `#`.
+
+#### Part 2
+
+Count all the squares whose four corners are `#`, including the tilted ones.
+
+[Solution in Lean](day03.lean)
+
+---
+
+#  [Day 4](https://adventofcode.com/2026/day/4)
+
+The input is a list of sequences of colours, some of them unknown, and we should find their periods.
+
+####  Test
+
+<pre>
+rgbrgbrgbr
+?rv
+o??v???y
+??bg?v??
+??b?????
+???
+</pre>
+
+####  Test 1
+
+<pre>
+rro??
+?g
+?g???
+??r?????
+??g?
+??
+yy?v?o
+???v
+b?g??
+?y??v?or
+????r?o
+??
+?????
+?r??v?r
+</pre>
+
+The colours are `roygbv` and an unknown colour is shown as `?`: it can be replaced by any colour.
+
+### Description
+
+#### Part 1
+
+For each sequence, find the shortest period that it can have, once its unknown colours are filled
+in.
+Report the sum of these shortest periods.
+
+#### Part 2
+
+Join all the sequences, in order, into a single one and report the shortest period that it can
+have.
+
+[Solution in Lean](day04.lean)
+
+---
