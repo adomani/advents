@@ -1,4 +1,5 @@
 import Advents.Utils
+open Std
 
 namespace AoC2022_Day14
 
@@ -101,41 +102,41 @@ def mv : dir → pos
 def yMax := (inp.toList.map Prod.snd).max?.get!.natAbs
 
 /--
-`occupied grains p` checks whether the position `p` is occupied, either by a rock in `inp`
+`occupied inp grains p` checks whether the position `p` is occupied, either by a rock in `inp`
 or by a grain of sand in `grains`.
 -/
-def occupied (grains : List pos) (p : pos) : Bool :=
-  p ∈ grains || p ∈ inp.toList
+def occupied (inp : HashSet pos) (grains : List pos) (p : pos) : Bool :=
+  p ∈ grains || inp.contains p
 
 /--
-`fallStep grains p` returns the position reached by a grain of sand at `p` after one step,
-for the grains of sand at rest `grains`.
+`fallStep inp grains p` returns the position reached by a grain of sand at `p` after one step,
+for the rocks `inp` and the grains of sand at rest `grains`.
 If the grain cannot move, then it returns `p`.
 -/
-def fallStep (grains : List pos) (p : pos) : pos :=
-  if ! occupied grains (p + mv .D)
+def fallStep (inp : HashSet pos) (grains : List pos) (p : pos) : pos :=
+  if ! occupied inp grains (p + mv .D)
   then
     p + mv .D
-  else if ! occupied grains (p + mv .D + mv .L) then
+  else if ! occupied inp grains (p + mv .D + mv .L) then
     p + mv .D + mv .L
-  else if ! occupied grains (p + mv .D + mv .R) then
+  else if ! occupied inp grains (p + mv .D + mv .R) then
     p + mv .D + mv .R
   else
     p
 
 /--
-`toBot grains` lets a new grain of sand fall from `(500, 0)`, for the grains of sand at rest
-`grains`.
+`toBot inp grains` lets a new grain of sand fall from `(500, 0)`, for the rocks `inp` and the
+grains of sand at rest `grains`.
 It returns the position where the grain comes to rest, together with `true` if the grain falls
 below `yMax`, that is, it falls forever, and `false` otherwise.
 -/
-def toBot (grains : List pos) : pos × Bool :=
+def toBot (inp : HashSet pos) (grains : List pos) : pos × Bool :=
   Id.run do
   let mut prev  := (500, 0)
   let mut new   := prev
   let mut exit  := false
   for _ in [0:yMax + 2] do
-    new := fallStep grains prev
+    new := fallStep inp grains prev
     if new.2 > yMax then
       exit := true
       break
@@ -148,9 +149,10 @@ def toBot (grains : List pos) : pos × Bool :=
 It ignores its argument: the rocks are the ones in `inp`.
 -/
 def part1 (_dat : Array String) : Nat := Id.run do
+  let inp : HashSet pos := .ofArray inp
   let mut grains := []
   for _ in [0:820] do
-    let (next, overflow?) := toBot grains
+    let (next, overflow?) := toBot inp grains
     if overflow? then
       break
     else
@@ -163,36 +165,36 @@ solve 1 805
 #  Question 2
 -/
 
-/-- `isRock p` checks whether the position `p` is occupied by a rock in `inp`. -/
-def isRock (p : pos) : Bool :=
-  p ∈ inp.toList
+/-- `isRock inp p` checks whether the position `p` is occupied by a rock in `inp`. -/
+def isRock (inp : HashSet pos) (p : pos) : Bool :=
+  inp.contains p
 
 /--
-`canReachFrom p` returns the positions below `p` that a grain of sand at `p` can reach in
+`canReachFrom inp p` returns the positions below `p` that a grain of sand at `p` can reach in
 one step, ignoring the other grains of sand.
 -/
-def canReachFrom (p : pos) : List pos :=
+def canReachFrom (inp : HashSet pos) (p : pos) : List pos :=
   [] ++
-    (if ! isRock (p + mv .D) then [p + mv .D] else []) ++
-    (if ! isRock (p + mv .D + mv .L) then [p + mv .D + mv .L] else []) ++
-    (if ! isRock (p + mv .D + mv .R) then [p + mv .D + mv .R] else [])
+    (if ! isRock inp (p + mv .D) then [p + mv .D] else []) ++
+    (if ! isRock inp (p + mv .D + mv .L) then [p + mv .D + mv .L] else []) ++
+    (if ! isRock inp (p + mv .D + mv .R) then [p + mv .D + mv .R] else [])
 
 /--
-`reachLine L` returns the positions that can be reached in one step from the positions
+`reachLine inp L` returns the positions that can be reached in one step from the positions
 in `L`, without repetitions.
 -/
-def reachLine (L : List pos) : List pos :=
-  (L.map canReachFrom).flatten.eraseDups
+def reachLine (inp : HashSet pos) (L : List pos) : List pos :=
+  (L.map (canReachFrom inp)).flatten.eraseDups
 
 /--
-`reachLineRep l n` iterates `n` times `reachLine` starting from `l`.
+`reachLineRep inp l n` iterates `n` times `reachLine inp` starting from `l`.
 It returns the final list, together with the total number of positions in all the lists
 that it produced, including `l`.
 -/
-def reachLineRep : List pos → Nat → (List pos × Nat)
+def reachLineRep (inp : HashSet pos) : List pos → Nat → (List pos × Nat)
   | l, 0     => (l, l.length)
-  | l, n + 1 => let (lin, card) := reachLineRep l n
-    let rl := reachLine lin
+  | l, n + 1 => let (lin, card) := reachLineRep inp l n
+    let rl := reachLine inp lin
     (rl, card + rl.length)
 
 /--
@@ -200,7 +202,7 @@ def reachLineRep : List pos → Nat → (List pos × Nat)
 It ignores its argument: the rocks are the ones in `inp`.
 The floor is at depth `yMax + 2 = 163`, so the grains of sand reach depth at most `162`.
 -/
-def part2 (_dat : Array String) : Nat := (reachLineRep [(500, 0)] 162).2
+def part2 (_dat : Array String) : Nat := (reachLineRep (.ofArray inp) [(500, 0)] 162).2
 
 solve 2 25161
 
