@@ -54,16 +54,16 @@ def overlay {α} [BEq α] (j : α) : List α → List α → Option (List α)
 
 def hasPeriod (s : String) (n : Nat) : Option String := Id.run do
   if s.length ≤ n then pure s else
-  let r := s.length % n
-  let s := s ++ String.ofList (List.replicate ((n - r) % n) '?')
   let schars := s.chars.toList
   let mut curr := schars.drop n
   let mut window := some (schars.take n)
-  while !curr.isEmpty do
-    if window.isNone then dbg_trace "not of period {n}"; return none
+  for _ in [:s.length / n + 1] do
     let newWindow := curr.take n
     curr := curr.drop n
-    if let some w := overlay '?' window.get! newWindow then window := w else return none
+    if let some w := overlay '?' window.get! newWindow then
+      window := w
+    else
+      return none
   pure <| window.map (.ofList ·)
 
 /-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
