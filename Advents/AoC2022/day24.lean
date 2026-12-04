@@ -32,11 +32,6 @@ def nonNegMod (z : Int) (n : Nat) : Nat :=
 #assert [(1, 2, 1), (-1, 2, 1), (-1, 20, 19)].all fun (z, n, res) => nonNegMod z n == res
 
 /--
-`mo` is a move of the expedition: one step `U`p, `L`eft, `R`ight or `D`own, or `S`tay in place.
--/
-inductive mo | U | L | R | D | S deriving BEq, Inhabited
-
-/--
 `List.transposeHalf L` transposes each entry in the second half of `L`,
 leaving the entries in the first half unchanged.
 -/
@@ -109,12 +104,12 @@ def _root_.List.blizAt? (time : Int) (pos : Nat × Nat) (L : List (List (List Ch
   ((L.blizAt time pos).find? (! · == '.')).isSome
 
 /--
-Adding a move `mo` to a pair of natural numbers moves it by one step in that direction.
+Adding a `dir`ection to a pair of natural numbers moves it by one step in that direction.
 Since the coordinates are natural numbers, moving up from row `0` or left from column `0`
 leaves the position unchanged.
 -/
-instance : HAdd (Nat × Nat) mo (Nat × Nat) where hAdd
-  | pos, .S => pos
+instance : HAdd (Nat × Nat) dir (Nat × Nat) where hAdd
+  | pos, .X => pos
   | pos, .U => (pos.1 - 1, pos.2)
   | pos, .D => (pos.1 + 1, pos.2)
   | pos, .L => (pos.1,     pos.2 - 1)
@@ -142,8 +137,8 @@ def fromTo (mz : List String) (ini fin : Nat × Nat) (min0 : Nat) (bd : Nat := 2
         q := q.filter (fun _ => false)
         final := qi.1 + 1
         break
-      let cands := [mo.S, .U, .D, .L, .R].filter (fun d : mo => ! pa.blizAt? mi (pos + d))
-      let nPos := (cands.map (pos + · : mo → Nat × Nat)).eraseDups
+      let cands := [dir.X, .U, .D, .L, .R].filter (fun d : dir => ! pa.blizAt? mi (pos + d))
+      let nPos := (cands.map (pos + · : dir → Nat × Nat)).eraseDups
       for np in nPos do
         q := q.insert (mi, np)
       q := q.erase qi
