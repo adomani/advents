@@ -1,17 +1,17 @@
-import Init.Data.Array.QSort
+import Advents.Utils
 --import AoC.MyLems
 
 set_option profiler true
 
 namespace Day13
 
-def input : System.FilePath := "/home/damiano/Advent_of_Code_2022/AoC/ind13"
+def input : System.FilePath := ("Advents"/"AoC2022"/"day13" : System.FilePath).withExtension "input"
 
 def draw (L : List (Nat × Char)) : IO Unit :=
 do
   let (ns, cs) := L.unzip
-  IO.println f!"string: {(⟨cs⟩ : String)}"
-  IO.println f!"# pars: {(⟨ns.map (fun n => (Nat.toDigits 10 n)[0]!)⟩ : String)}"
+  IO.println f!"string: {String.ofList cs}"
+  IO.println f!"# pars: {String.ofList (ns.map (fun n => (Nat.toDigits 10 n)[0]!))}"
 
 inductive HList
   | fromNat : Nat → HList
@@ -43,7 +43,7 @@ def HList.length : HList → Nat
 def introIparAux : List Char → String
   | []      => ""
   | '['::cs => "fromList [" ++ introIparAux cs
-  | c::cs   => ⟨[c]⟩ ++ introIparAux cs
+  | c::cs   => String.ofList [c] ++ introIparAux cs
 
 def introIpar (str : String) : String :=
 introIparAux str.toList
@@ -51,7 +51,7 @@ introIparAux str.toList
 def pro : String := "[[[4],[[9,9,4,10,8],[2,2,4,8,5],10,[4,4,10,7,2]],5,7,7]]"
 
 def getNat : List Char → Nat × List Char
-  | ms => (String.toNat! ⟨ms.takeWhile Char.isDigit⟩, ms.dropWhile Char.isDigit)
+  | ms => ((String.ofList (ms.takeWhile Char.isDigit)).toNat?.getD 0, ms.dropWhile Char.isDigit)
 
 #eval getNat "123,45".toList
 #eval getNat ",45".toList
@@ -67,7 +67,7 @@ if ! L[0]! == '[' then ([], L) else
 let cL := countParens 0 L
 ((cL.takeWhile (fun x => 1 ≤ x.1)).map Prod.snd, (cL.dropWhile (fun x => 1 ≤ x.1)).map Prod.snd)
 
-#eval let (c1, c2) := getParens "[1,[2],[],3,],".toList; [c1,c2].map (⟨·⟩ : List Char → String)
+#eval let (c1, c2) := getParens "[1,[2],[],3,],".toList; [c1,c2].map (String.ofList · : List Char → String)
 
 #eval [fromNat 3, fromNat 5]
 
@@ -83,7 +83,7 @@ partial def read : List Char → HList
   | [] => fromList []
 --  | ['[', ']'] => fromList []
   | L@('['::_) => let (par, rest) := getParens L
-    let parsedPar := (String.splitOn ⟨(par.drop 1).dropLast⟩ ",").map (read ∘ String.toList)
+    let parsedPar := (String.splitOn (String.ofList (par.drop 1).dropLast) ",").map (read ∘ String.toList)
     dbg_trace parsedPar
     let joinedPar := match parsedPar with
       | [] => fromList []
@@ -131,7 +131,9 @@ def getPar : List Char → List Char × List Char
 
 
 
-/-
+-- The pasted data uses `ipar`, an older name of `fromList`.
+def ipar : List HList → HList := fromList
+
 set_option maxRecDepth 10000
 
 def pinp := #[
@@ -435,7 +437,6 @@ def pinp := #[
   ipar [ipar [2,ipar [1],7],ipar [5]]),
 (ipar [ipar [5,7,ipar [9,ipar [],ipar [8],10,1]]],
   ipar [ipar [ipar [5],ipar [0,10,ipar [2,10,6,0,8]]],ipar [0,6,10,9]]) ]
--/
 
 partial def digNat : HList → HList → (List Nat) × List Nat
   | fromList (l::ls), fromList (m::ms) =>
