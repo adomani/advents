@@ -2,7 +2,7 @@ set_option profiler true
 
 namespace Day09
 
-def input : System.FilePath := "/home/damiano/Advent_of_Code_2022/AoC/ind09"
+def input : System.FilePath := ("Advents"/"AoC2022"/"day09" : System.FilePath).withExtension "input"
 
 instance [Add α] : Add (List α) where
   add := List.zipWith (· + ·)
@@ -37,7 +37,7 @@ def bound := 6000
 def part (n : Int) : IO Int := do
   let inp := (← IO.FS.lines input).toList
   let moves :=(inp.map
-  ( fun m => let pair := String.splitOn m " "; List.replicate pair[1]!.toNat! pair[0]!)).join
+  ( fun m => let pair := String.splitOn m " "; List.replicate pair[1]!.toNat! pair[0]!)).flatten
 
   let moves1 := moves.take bound
   let moves2 := moves.drop bound
