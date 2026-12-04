@@ -1,7 +1,17 @@
-import Std.Data.List.Basic
-import AoC.MyLems
-import AoC.dirs
-import Std.Data.RBMap.Basic
+import Advents.Utils
+import Std.Data.TreeSet
+
+/-- Copied from `AoC/MyLems.lean`. -/
+def nonNegMod (z : Int) (n : Nat) : Nat :=
+((n + (z % n)) % n).natAbs
+
+/-- Copied from `AoC/dirs.lean`. -/
+inductive mo | U | L | R | D | S deriving BEq, Inhabited
+
+/-- `List.transpose` is in a Batteries module that this repository does not build:
+this stand-in goes through `Array.transpose` of `Advents.Utils`. -/
+def List.transpose [Inhabited α] (l : List (List α)) : List (List α) :=
+(l.map List.toArray).toArray.transpose.toList.map Array.toList
 
 def List.posOf [BEq α] : Nat → List α → List α → List Nat
   | _, _,        [] => []
@@ -28,8 +38,8 @@ L.map <| (String.posChar · c)
 #check List.transpose
 #eval (([] : List Nat)[0]!)
 def List.transpose1 [Inhabited α] (L : List (List α)) : List (List α) :=
-let Lth := (L.map List.length).maximum?.get!
-(List.iota Lth).map <| fun j =>
+let Lth := (L.map List.length).max?.get!
+(List.range' 1 Lth).reverse.map <| fun j =>
 Id.run do
   let mut col := []
   for i in [0:L.length] do
@@ -41,12 +51,12 @@ Id.run do
   IO.println [[1,2,3,4], [5,6,7,8]].transpose
 
 def List.transposeString (L : List String) : List String :=
-let Lth := (L.map String.length).maximum?.get!
-(List.iota Lth).map <| fun j =>
+let Lth := (L.map String.length).max?.get!
+(List.range' 1 Lth).reverse.map <| fun j =>
 Id.run do
   let mut col := ""
   for i in [0:L.length] do
-    col := col.push (L[i]!.get ⟨Lth - j⟩)
+    col := col.push (String.Pos.Raw.get L[i]! ⟨Lth - j⟩)
   return col
 
 def List.transposeHalf [Inhabited α] (L : List (List (List α))) : List (List (List α)) :=
@@ -69,16 +79,16 @@ set_option profiler true
 namespace Day24
 
 def draw (L : List String) (padc : Char := ' ') : IO Unit := do
-  let lth := (L.map (String.length)).maximum?.get!
+  let lth := (L.map (String.length)).max?.get!
   let decs : String :=
-    ⟨((List.iota lth).map fun i => if ((lth - i) % 10) == 0 then (Nat.toDigits 10 (lth - i)).take 1 else [' ']).join⟩
+    .ofList ((List.range' 1 lth).reverse.map fun i => if ((lth - i) % 10) == 0 then (Nat.toDigits 10 (lth - i)).take 1 else [' ']).flatten
   let seq : String :=
-    ⟨(List.iota lth).map (fun i => (Nat.toDigits 10 (lth - i)).getLast!)⟩
+    .ofList ((List.range' 1 lth).reverse.map (fun i => (Nat.toDigits 10 (lth - i)).getLast!))
   let sep : String := "|" ++ decs ++ "|\n" ++ "|" ++ seq ++ "|"
   IO.println sep
   for li in [0:L.length] do
     let l := L[li]!
-    let pad : String := ⟨List.replicate (lth - l.length) padc⟩
+    let pad : String := .ofList (List.replicate (lth - l.length) padc)
     let ls := (Nat.toDigits 10 li).foldl String.push ""
     let toPrint := ("|" ++ l ++ pad ++ "|")
        ++ ls
@@ -104,19 +114,19 @@ for i in [0:n] do
 return str
 
 def arrow (L : List (List (mo × (Int × Int)))) : List String :=
-let lrows := (L.map List.length).maximum?.get!
+let lrows := (L.map List.length).max?.get!
 L.map (rowToString (lrows + 1))
 
-def input : System.FilePath := "/home/damiano/Advent_of_Code_2022/AoC/ind24"
+def input : System.FilePath := ("Advents"/"AoC2022"/"day24" : System.FilePath).withExtension "input"
 def maze : IO (List String) := return (← IO.FS.lines input).toList
-#eval return draw (← maze)
+#eval do draw (← maze)
 #eval return ((← maze).map String.length).eraseDups
 
 def innerMaze : IO (List String) := do
   let mz := ← maze
-  return (mz.dropLast.drop 1).map fun l => ((l.dropRight 1).drop 1)
+  return (mz.dropLast.drop 1).map fun l => ((l.dropEnd 1).drop 1).copy
 
-#eval return draw (← innerMaze)
+#eval do draw (← innerMaze)
 
 def mtest := [ "#.#####", "#.....#", "#>....#", "#.....#", "#...v.#", "#.....#", "#####.#" ]
 
@@ -134,16 +144,16 @@ def readInput (L : List String) : List (List (List Nat)) :=
 (['<', '>'].map L.posChar ++ (['^', 'v'].map L.transposeString.posChar))
 
 #eval (readInput ["vab<cd>     vv^ ", "a<cv><<<^<><"])
-#eval (readInput ["vab<cd>     vv^ ", "a<cv><<<^<><"]).join.join.length == 16
+#eval (readInput ["vab<cd>     vv^ ", "a<cv><<<^<><"]).flatten.flatten.length == 16
 
 #eval ["vab<cd>     vv^ ", "a<cv><<<^<><"].map <| fun L =>
-  (['<', '>'].map L.posChar).join
+  (['<', '>'].map L.posChar).flatten
 
 def maskOne (L : List String) (c : Char) (d : Char := '.') : List (List Char) :=
 L.map fun l => l.toList.map fun x => if x == c then c else d
 
 #eval do
-  let S := ['<', '>', '^', 'v'].map (fun x => ((maskOne mtest x).map String.mk))
+  let S := ['<', '>', '^', 'v'].map (fun x => ((maskOne mtest x).map String.ofList))
   for s in S do draw s; println! ""
 
 def maskInput (L : List String) : List (List (List Char)) :=
@@ -151,29 +161,29 @@ def maskInput (L : List String) : List (List (List Char)) :=
 
 #eval do
   for s in maskInput mtest do
-    draw (s.map String.mk); println! ""
+    draw (s.map String.ofList); println! ""
 
 #eval do
   for s in maskInput (← maze) do
-    draw (s.map String.mk); println! ""
+    draw (s.map String.ofList); println! ""
 
 #eval do
   for s in maskInput (← innerMaze) do
-    draw (s.map String.mk); println! ""
+    draw (s.map String.ofList); println! ""
 
 def maskInner (L : List String) : List (List (List Char)) :=
-maskInput ((L.dropLast.drop 1).map fun l => ((l.dropRight 1).drop 1))
+maskInput ((L.dropLast.drop 1).map fun l => ((l.dropEnd 1).drop 1).copy)
 
 #eval do
   for s in maskInner mtest do
-    draw (s.map String.mk); println! ""
+    draw (s.map String.ofList); println! ""
 
 def maskInner' (L : List String) : List (List (List Char)) :=
 (maskInner L).transposeHalf
 
 #eval do
   for s in maskInner' ["pad", "#<>^v#", "pad"] do
-    draw (s.map String.mk); println! ""
+    draw (s.map String.ofList); println! ""
 
 def _root_.List.shGet [Inhabited α] (L : List α) (sh : Int) (pos : Nat) : α :=
 L[nonNegMod (sh + pos) L.length]!
@@ -188,18 +198,18 @@ def _root_.List.blizAt (time : Int) (pos : Nat × Nat) : List (List (List Char))
 
 #eval do
   for s in (maskInner' mtest) do
-    draw (s.map String.mk)
+    draw (s.map String.ofList)
   return (maskInner' mtest).blizAt (-2) (1,3)
 
 #eval do  let col := 0; let sh := 3
-          dbg_trace String.mk ((maskInner' (← maze)).blizAt sh (0,col))
+          dbg_trace String.ofList ((maskInner' (← maze)).blizAt sh (0,col))
           draw (← maze)
 
 def _root_.List.blizAt? (time : Int) (pos : Nat × Nat) (L : List (List (List Char))) : Bool :=
 ((L.blizAt time pos).find? (! · == '.')).isSome
 
 #eval do  let col := 0; let sh := 2
-          dbg_trace String.mk ((maskInner' (← maze)).blizAt sh (0,col))
+          dbg_trace String.ofList ((maskInner' (← maze)).blizAt sh (0,col))
           dbg_trace ((maskInner' (← maze)).blizAt? sh (0,col))
           draw (← maze)
 
@@ -218,36 +228,38 @@ instance : HAdd (Nat × Nat) mo (Nat × Nat) where hAdd
           let pa := maskInner' mz
           for min in [0:100] do
             if ! pa.blizAt? min inPos then dbg_trace min
-#eval return draw (← maze)
+#eval do draw (← maze)
 
 #eval 0
 
 #eval do  let bd := 17; let test? := true
           let inPos := (0,0)
-          let (mz, fin, min0) := if test? then (test, (3,5), 1) else (← maze, (34,99), 2)
+          let mzr ← maze
+          let (mz, fin, min0) := if test? then (test, (3,5), 1) else (mzr, (34,99), 2)
           let pa := maskInner' mz
 --          draw mz
           let _ := @lexOrd
-          let mut q := Std.RBSet.single (cmp := compare) (min0, inPos)
+          let mut q := (Std.TreeSet.empty.insert (min0, inPos) : Std.TreeSet _ compare)
           let mut mi := min0
           while ! q.isEmpty && mi ≤ bd do
             dbg_trace f!"min: {mi}, possible positions: {q.toList.length}"
             mi := mi + 1
             for qi@(_, pos) in q do
               if pos == fin then dbg_trace f!"fine! {qi} → {(qi.1 + 1, "end")}"; q := q.filter (fun _ => false); break
-              let cands := [S, U, D, L, R].filter (fun d => ! pa.blizAt? mi (pos + d))
-              let nPos := (cands.map (pos + ·)).eraseDups
+              let cands := [S, U, D, L, R].filter (fun d : mo => ! pa.blizAt? mi (pos + d))
+              let nPos := (cands.map (pos + · : mo → Nat × Nat)).eraseDups
               for np in nPos do
                 q := q.insert (mi, np)
-              q := q.erase (compare qi)
+              q := q.erase qi
 
 #eval do  let bd := 17; let test? := true
           let ini := (0,0); let fin := if test? then (3,5) else (34,99)
-          let (mz, min0) := if test? then (test, 1) else (← maze, 2)
+          let mzr ← maze
+          let (mz, min0) := if test? then (test, 1) else (mzr, 2)
           let pa := maskInner' mz
 --          draw mz
           let _ := @lexOrd
-          let mut q := Std.RBSet.single (cmp := compare) (min0, ini)
+          let mut q := (Std.TreeSet.empty.insert (min0, ini) : Std.TreeSet _ compare)
           let mut mi := min0
           while ! q.isEmpty && mi ≤ bd do
             dbg_trace f!"min: {mi}, possible positions: {q.toList.length}"
@@ -257,17 +269,17 @@ instance : HAdd (Nat × Nat) mo (Nat × Nat) where hAdd
                 dbg_trace f!"fine! {qi} → {(qi.1 + 1, "end")}"
                 q := q.filter (fun _ => false)
                 break
-              let cands := [S, U, D, L, R].filter (fun d => ! pa.blizAt? mi (pos + d))
-              let nPos := (cands.map (pos + ·)).eraseDups
+              let cands := [S, U, D, L, R].filter (fun d : mo => ! pa.blizAt? mi (pos + d))
+              let nPos := (cands.map (pos + · : mo → Nat × Nat)).eraseDups
               for np in nPos do
                 q := q.insert (mi, np)
-              q := q.erase (compare qi)
+              q := q.erase qi
 #eval 0
 def fromTo (mz : List String) (ini fin : Nat × Nat) (min0 : Nat) (bd : Nat := 250) : Nat :=
 let pa := maskInner' mz
 let _ := @lexOrd
 Id.run do
-let mut q := Std.RBSet.single (cmp := compare) (min0, ini)
+let mut q := (Std.TreeSet.empty.insert (min0, ini) : Std.TreeSet _ compare)
 let mut mi := min0
 let mut final := 0
 while ! q.isEmpty && mi ≤ min0 + bd do
@@ -279,11 +291,11 @@ while ! q.isEmpty && mi ≤ min0 + bd do
       q := q.filter (fun _ => false)
       final := qi.1 + 1
       break
-    let cands := [S, U, D, L, R].filter (fun d => ! pa.blizAt? mi (pos + d))
-    let nPos := (cands.map (pos + ·)).eraseDups
+    let cands := [S, U, D, L, R].filter (fun d : mo => ! pa.blizAt? mi (pos + d))
+    let nPos := (cands.map (pos + · : mo → Nat × Nat)).eraseDups
     for np in nPos do
       q := q.insert (mi, np)
-    q := q.erase (compare qi)
+    q := q.erase qi
 return final
 
 --#eval do  let bd := 1; let test? := false
@@ -305,7 +317,8 @@ return min
 
 #eval do  let test? := true;
           let ini := (0,0); let fin := if test? then (3,5) else (34,99)
-          let (mz, min0) := if test? then (test, 1) else (← maze, 2)
+          let mzr ← maze
+          let (mz, min0) := if test? then (test, 1) else (mzr, 2)
           let mfin := 477 --fromTo mz ini fin min0 240
           let mut first := nextFree mz ini mfin
           let mut newt := 0
