@@ -236,17 +236,67 @@ def drawing (dat : Array String) : Array String := Id.run do
   "#######       #######       #######    "]
 
 /--
-`part2 dat` takes as input the input of the problem and returns the solution to part 2:
-the picture drawn by the CRT.
+`font` assigns to the picture of some capital letters, as drawn by the CRT, the corresponding
+character.
+These are the letters appearing in the drawing for the input.
 -/
-def part2 (dat : Array String) : Array String := drawing dat
+def font : List (List String × Char) := [
+  (["####",
+    "#   ",
+    "### ",
+    "#   ",
+    "#   ",
+    "####"], 'E'),
+  ([" ## ",
+    "#  #",
+    "#   ",
+    "# ##",
+    "#  #",
+    " ###"], 'G'),
+  (["#   ",
+    "#   ",
+    "#   ",
+    "#   ",
+    "#   ",
+    "####"], 'L'),
+  (["#  #",
+    "#  #",
+    "####",
+    "#  #",
+    "#  #",
+    "#  #"], 'H'),
+  (["### ",
+    "#  #",
+    "### ",
+    "#  #",
+    "#  #",
+    "### "], 'B'),
+  (["####",
+    "#   ",
+    "### ",
+    "#   ",
+    "#   ",
+    "#   "], 'F'),
+  (["  ##",
+    "   #",
+    "   #",
+    "   #",
+    "#  #",
+    " ## "], 'J')]
 
-solve 2 #[
-  "####  ##  #    #  # ###  #    ####   ##",
-  "#    #  # #    #  # #  # #    #       #",
-  "###  #    #    #### ###  #    ###     #",
-  "#    # ## #    #  # #  # #    #       #",
-  "#    #  # #    #  # #  # #    #    #  #",
-  "####  ### #### #  # ###  #### #     ## "]
+/--
+`toLetters rows` reads the letters in the picture `rows`.
+Each letter is 4 pixels wide and consecutive letters are separated by a column of unlit pixels.
+A letter that is not in `font` becomes `?`.
+-/
+def toLetters (rows : Array String) : String :=
+  .ofList <| (List.range ((rows[0]!.length + 1) / 5)).map fun k =>
+    let glyph := rows.toList.map fun r => String.ofList ((r.toList.drop (5 * k)).take 4)
+    (font.lookup glyph).getD '?'
+
+/-- `part2 dat` takes as input the input of the problem and returns the solution to part 2. -/
+def part2 (dat : Array String) : String := toLetters (drawing dat)
+
+solve 2 "EGLHBLFJ"
 
 end AoC2022_Day10
