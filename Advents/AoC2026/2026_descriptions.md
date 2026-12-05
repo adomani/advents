@@ -4,3 +4,4 @@
 | [2](2026_descriptions_with_tests.md#day-2) | The input is a sequence of colours and we should count the steps needed to cycle through them.       |
 | [3](2026_descriptions_with_tests.md#day-3) | The input is a grid of `#` and `.` and we should count the squares whose corners are all `#`.        |
 | [4](2026_descriptions_with_tests.md#day-4) | The input is a list of sequences of colours, some of them unknown, and we should find their periods. |
+| [5](2026_descriptions_with_tests.md#day-5) | The input is a list of microwave buttons and we should add up the numbers that they can display.     |
