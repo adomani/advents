@@ -179,6 +179,23 @@ We should find the fewest steps needed to move from `S` to `E`.
 
 We may now start from any square of height `a`.
 We should find the fewest steps needed to reach `E` from a square of height `a`.
+-- Day 13
+The input is a list of pairs of packets, separated by empty lines: each packet is a list whose entries are natural numbers or, again, lists.
+
+### Description
+
+#### Part 1
+
+Packets are compared entry by entry, from the left, until two entries differ:
+two numbers are compared as numbers, two lists are compared in the same way, and a number compared with a list is first replaced by the list containing only that number.
+If a list runs out of entries before the other, then it is the smaller one.
+A pair is in the right order if its first packet is smaller than its second packet.
+We should find the sum of the indices of the pairs in the right order, counting from `1`.
+
+#### Part 2
+
+We add the two divider packets `[[2]]` and `[[6]]` to all the packets of the input and sort them.
+We should find the product of the positions of the two divider packets, counting from `1`.
 -- Day 16
 The input is a network of valves: each valve has a flow rate and tunnels leading to other valves.
 

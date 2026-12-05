@@ -11,6 +11,7 @@ import Advents.AoC2022.day09
 import Advents.AoC2022.day10
 import Advents.AoC2022.day11
 import Advents.AoC2022.day12
+import Advents.AoC2022.day13
 import Advents.AoC2022.day16
 import Advents.AoC2022.day17
 import Advents.AoC2022.day21

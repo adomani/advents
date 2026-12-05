@@ -581,6 +581,57 @@ We should find the fewest steps needed to reach `E` from a square of height `a`.
 
 ---
 
+#  [Day 13](https://adventofcode.com/2022/day/13)
+
+The input is a list of pairs of packets, separated by empty lines: each packet is a list whose entries are natural numbers or, again, lists.
+
+####  Test
+
+<pre>
+[1,1,3,1,1]
+[1,1,5,1,1]
+
+[[1],[2,3,4]]
+[[1],4]
+
+[9]
+[[8,7,6]]
+
+[[4,4],4,4]
+[[4,4],4,4,4]
+
+[7,7,7,7]
+[7,7,7]
+
+[]
+[3]
+
+[[[]]]
+[[]]
+
+[1,[2,[3,[4,[5,6,7]]]],8,9]
+[1,[2,[3,[4,[5,6,0]]]],8,9]
+</pre>
+
+### Description
+
+#### Part 1
+
+Packets are compared entry by entry, from the left, until two entries differ:
+two numbers are compared as numbers, two lists are compared in the same way, and a number compared with a list is first replaced by the list containing only that number.
+If a list runs out of entries before the other, then it is the smaller one.
+A pair is in the right order if its first packet is smaller than its second packet.
+We should find the sum of the indices of the pairs in the right order, counting from `1`.
+
+#### Part 2
+
+We add the two divider packets `[[2]]` and `[[6]]` to all the packets of the input and sort them.
+We should find the product of the positions of the two divider packets, counting from `1`.
+
+[Solution in Lean](day13.lean)
+
+---
+
 #  [Day 16](https://adventofcode.com/2022/day/16)
 
 The input is a network of valves: each valve has a flow rate and tunnels leading to other valves.
