@@ -12,7 +12,7 @@ def input : FilePath := ("Advents"/"AoC2026"/"day05" : FilePath).withExtension "
 -/
 
 /-- `test` is the test string for the problem. -/
-def test := ""
+def test := "[9] [*9] [/2] [1->9] [oct] [bksp]"
 
 /-- `atest` is the test string for the problem, split into rows. -/
 def atest := test.lines.toStringArray
