@@ -102,8 +102,11 @@ def toBot (inp : HashSet pos) (yM : Nat) (grains : HashSet pos) : pos × Bool :=
       if new == prev then break else prev := new
   return (prev, exit)
 
-/-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
-def part1 (dat : Array String) : Nat := Id.run do
+/--
+`sandAtRest dat` returns the positions of the grains of sand that come to rest on the rocks
+described by `dat`, before the sand starts falling forever.
+-/
+def sandAtRest (dat : Array String) : HashSet pos := Id.run do
   let inp := getRocks dat
   let yM := yMax inp
   let inp : HashSet pos := .ofArray inp
@@ -115,7 +118,10 @@ def part1 (dat : Array String) : Nat := Id.run do
       break
     else
       grains := grains.insert next
-  return grains.size
+  return grains
+
+/-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
+def part1 (dat : Array String) : Nat := (sandAtRest dat).size
 
 #assert part1 atest == 24
 
