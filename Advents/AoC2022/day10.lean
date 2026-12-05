@@ -268,9 +268,32 @@ A letter that is not in `font` becomes `?`.
 def toLetters (rows : Array String) : String :=
   .ofList <| (glyphs rows).map fun g => (font.lookup g).getD '?'
 
-/-- `part2 dat` takes as input the input of the problem and returns the solution to part 2. -/
-def part2 (dat : Array String) : String := toLetters (drawing dat)
+/--
+A `Screen` is the solution to part 2: the `letters` drawn by the CRT, together with the `picture`
+from which they are read.
+-/
+structure Screen where
+  /-- The letters read off `picture`. -/
+  letters : String
+  /-- The rows of the picture drawn by the CRT. -/
+  picture : Array String
+  deriving BEq
 
-solve 2 "EGLHBLFJ"
+/-- A `Screen` is displayed as its letters, followed by its picture, one row per line. -/
+instance : ToString Screen where
+  toString s := "\n".intercalate (s.letters :: s.picture.toList)
+
+/-- `part2 dat` takes as input the input of the problem and returns the solution to part 2. -/
+def part2 (dat : Array String) : Screen :=
+  let picture := drawing dat
+  ⟨toLetters picture, picture⟩
+
+solve 2 ⟨"EGLHBLFJ", #[
+  "####  ##  #    #  # ###  #    ####   ##",
+  "#    #  # #    #  # #  # #    #       #",
+  "###  #    #    #### ###  #    ###     #",
+  "#    # ## #    #  # #  # #    #       #",
+  "#    #  # #    #  # #  # #    #    #  #",
+  "####  ### #### #  # ###  #### #     ## "]⟩
 
 end AoC2022_Day10
