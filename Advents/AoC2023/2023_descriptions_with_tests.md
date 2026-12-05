@@ -497,7 +497,7 @@ spacing in the *expansion* step.
 
 #  [Day 12](https://adventofcode.com/2023/day/12)
 
-Counting ways of filling in `#`s and `.`s. (Missing part 2)
+Counting ways of filling in `#`s and `.`s.
 
 ####  Test
 
@@ -512,7 +512,22 @@ Counting ways of filling in `#`s and `.`s. (Missing part 2)
 
 ### Description
 
-I solved part 1, but part 2 is still in progress!
+Each row is a pattern of `#`, `.` and `?`, followed by the lengths of the consecutive groups
+of `#`s.
+
+#### Part 1
+
+For each row, count the ways of replacing each `?` by `#` or `.` that produce the given groups,
+and add up the counts.
+The count is recursive: a `.` is skipped, a `#` must start the next group, and a `?` is tried
+both ways.
+
+#### Part 2
+
+Each row is *unfolded*: its pattern is repeated 5 times, separated by `?`, and its list of
+groups is repeated 5 times.
+The recursion is the same as in part 1, but there are now far too many arrangements to go
+through them one by one, so the count for each intermediate state is cached.
 
 [Solution in Lean](day12.lean)
 
@@ -981,18 +996,24 @@ Falling bricks.
 
 The input describes the position in 3-dimensional space of several
 </pre>linear" bricks.
-We first should figure out where the would settle, were they to fall vertically,
+We first should figure out where they would settle, were they to fall vertically,
 without ever rotating in any direction.
+The bricks fall lowest first, and each one lands on the top of the columns below it.
+While they fall, we record which bricks rest on which.
 
 #### Part 1
 
 Once the bricks settle, part 1 asks to find how many bricks can be removed separately,
 so that all the remaining bricks are still propped up in their respective positions.
+These are the bricks such that every brick resting on them also rests on some other brick.
 
 #### Part 2
 
 Asks to determine how many bricks would fall with any single removal and add up their
 numbers.
+A brick falls when all the bricks on which it rests fall.
+Since these bricks fell before it, going through the bricks in the order in which they fell
+decides each brick after all the ones below it.
 
 [Solution in Lean](day22.lean)
 
