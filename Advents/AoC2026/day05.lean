@@ -17,35 +17,29 @@ def test := "[9] [*9] [/2] [1->9] [oct] [bksp]"
 /-- `atest` is the test string for the problem, split into rows. -/
 def atest := test.lines.toStringArray
 
-def parse (s : String) : Array (Nat → Nat) := Id.run do
-  let buttons := s.trimAscii.split ' '
-  let mut ops : Array (Nat → Nat):= #[]
-  for b in buttons do
+def parse (s : String) : Array (Nat → Nat) :=
+  let buttons := (s.trimAscii.split ' ').toStringArray
+  buttons.foldl (init := #[]) fun ops b =>
     match b.chars.toArray with
     | #['[', A, ']'] =>
-      ops := ops.push fun n =>
-        n * 10 + ("".push A).toNat!
+      ops.push (· * 10 + ("".push A).toNat!)
     | #['[', '*', A, ']'] =>
-      ops := ops.push fun n =>
-        n * ("".push A).toNat!
+      ops.push (· * ("".push A).toNat!)
     | #['[', '/', A, ']'] =>
-      ops := ops.push fun n =>
-        n / ("".push A).toNat!
+      ops.push (· / ("".push A).toNat!)
     | #['[', A, '-', '>', B, ']'] =>
-      ops := ops.push fun n =>
+      ops.push fun n =>
         Nat.ofDigitChars 10 ((Nat.toDigits 10 n).map (fun x =>
           if x == A then B else x
         )) 0
     | #['[', 'o', 'c', 't', ']'] =>
-      ops := ops.push fun n =>
+      ops.push fun n =>
         Nat.ofDigitChars 10 (Nat.toDigits 8 n) 0
     | #['[', 'b', 'k', 's', 'p', ']'] =>
-      ops := ops.push fun n =>
-        n / 10
-    | x =>
-      dbg_trace "We are here `{x}`"
+      ops.push (· / 10)
+    | _ =>
+      -- this panic did not fire with I did not `trimAscii` and had used an `Id.run`!
       panic! "Not a valid button!"
-  return ops
 
 /-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
 def part1 (dat : String) : Nat := Id.run do
@@ -55,11 +49,10 @@ def part1 (dat : String) : Nat := Id.run do
   while con ≤ 2 do
     let mut newLayer : HashSet Nat := ∅
     con := con + 1
-    for (op : Nat → Nat) in buts do
+    for op in buts do
       newLayer := tot.fold (init := newLayer) (·.insert <| op ·)
     tot := tot ∪ newLayer
   return tot.fold (· + ·) 0
-
 
 #assert part1 test == 4268
 
@@ -76,7 +69,7 @@ def part2 (dat : String) : Nat := Id.run do
   let mut curr := tot.size
   while true do
     let mut newLayer : HashSet Nat := ∅
-    for (op : Nat → Nat) in buts do
+    for op in buts do
       newLayer := tot.fold (init := newLayer) fun acc n =>
         let opn := op n
         if opn < 10^4 then
