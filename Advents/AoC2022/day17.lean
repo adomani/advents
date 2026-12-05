@@ -182,16 +182,23 @@ def oneRock (Mvs : Nat → dir) (m : List String) (shPos : Nat) : List String ×
   let newm := padTo (List.replicate (3 + news.length) ".") 7 ++ (resetMaze m)
   game Mvs 0 newm news
 
-/-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
-def part1 (dat : String) : Nat := Id.run do
+/--
+`chamber dat n` returns the chamber after `n` rocks have come to rest, using the jet pattern
+`dat`.
+The first row is the top of the tower, the last row `#######` is the floor.
+-/
+def chamber (dat : String) (n : Nat) : List String := Id.run do
   let mvs := genMoves dat
   let mut maze := ["#######"]
   let mut newcs := 0
-  for sPos in [0:2022] do
+  for sPos in [0:n] do
     let (newmaze, newcount) := oneRock (fun x => getMove mvs (x + newcs)) maze sPos
     maze := newmaze
     newcs := newcs + newcount
-  return (resetMaze maze).length - 1
+  return resetMaze maze
+
+/-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
+def part1 (dat : String) : Nat := (chamber dat 2022).length - 1
 
 #assert part1 test == 3068
 

@@ -173,26 +173,25 @@ def mvs (m : List String) (p : pos) (d : dir) : Nat → List pos
 /--
 `run mz Mvs` follows the instructions `Mvs` on the map `mz`, starting from the leftmost open
 position of the top row, facing right.
-It returns the list of the visited positions and the final direction.
+It returns the list of the visited positions, with the corresponding directions.
 -/
-def run (mz : List String) (Mvs : Int × List (String × Int)) : List pos × dir :=
+def run (mz : List String) (Mvs : Int × List (String × Int)) : List (pos × dir) :=
   let init : pos := (0, mz[0]!.toList.idxOf '.')
   Id.run do
-    let mut path := mvs mz init R Mvs.1.natAbs
-    let mut d := R
-    for move in Mvs.2 do
-      let (rot, n) := move
-      d := rot + d
-      path := path ++ (mvs mz path.getLast! d n.natAbs)
-    return (path, d)
+    let mut path := (mvs mz init R Mvs.1.natAbs).map (·, R)
+    for (rot, n) in Mvs.2 do
+      let (lastPos, lastDir) := path.getLast!
+      let d := rot + lastDir
+      path := path ++ (mvs mz lastPos d n.natAbs).map (·, d)
+    return path
 
 /-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
 def part1 (dat : Array String) : Int :=
   let Mvs := getMvs dat
   let mz := maze dat
-  let path := run mz Mvs
-  let last := path.1.getLast! + R + D -- `R` and `D` to account for counting from `0` or `1`
-  let dirVal := match path.2 with | R => 0 | D => 1 | L => 2 | U | X => 3
+  let (last', lastDir) := (run mz Mvs).getLast!
+  let last := last' + R + D -- `R` and `D` to account for counting from `0` or `1`
+  let dirVal := match lastDir with | R => 0 | D => 1 | L => 2 | U | X => 3
   1000 * last.1 + 4 * last.2 + dirVal
 
 #assert part1 atest == 6032
