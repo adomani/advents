@@ -91,12 +91,19 @@ solve 1 18997 file
   let buts := parse s
   let mut tot : HashSet Nat := {0}
   let mut con := 0
-  while con ≤ 2 do
+  while con ≤ 20 do
     let mut newLayer : HashSet Nat := ∅
     con := con + 1
     for (op : Nat → Nat) in buts do
-      newLayer := tot.fold (init := newLayer) (·.insert <| op ·)
+      newLayer := tot.fold (init := newLayer) fun acc n =>
+        let opn := op n
+        if opn < 10^4 then
+          acc.insert opn
+        else
+          acc
+    let curr := tot.size
     tot := tot ∪ newLayer
+    dbg_trace "from {curr} to {tot.size}"
   dbg_trace tot.toArray.qsort
   dbg_trace tot.fold (· + ·) 0
 
