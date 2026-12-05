@@ -632,6 +632,36 @@ We should find the product of the positions of the two divider packets, counting
 
 ---
 
+#  [Day 14](https://adventofcode.com/2022/day/14)
+
+The input is a list of paths of rock: each path is a sequence of points `x,y`, separated by ` -> `, and consecutive points are joined by a horizontal or vertical line of rock.
+
+####  Test
+
+<pre>
+498,4 -> 498,6 -> 496,6
+503,4 -> 502,4 -> 502,9 -> 494,9
+</pre>
+
+### Description
+
+#### Part 1
+
+The coordinate `x` grows to the right and `y` grows downwards.
+Sand enters from the point `500,0`, one unit at a time.
+Each unit falls one step down if it can, otherwise one step diagonally down and to the left, otherwise one step diagonally down and to the right; when none of these is possible, it comes to rest and the next unit enters.
+Eventually, the sand starts falling below all the rock, into the abyss.
+We should find the number of units of sand that come to rest before this happens.
+
+#### Part 2
+
+There is now an infinite horizontal floor two units below the lowest rock.
+We should find the number of units of sand that come to rest before the source `500,0` is blocked.
+
+[Solution in Lean](day14.lean)
+
+---
+
 #  [Day 16](https://adventofcode.com/2022/day/16)
 
 The input is a network of valves: each valve has a flow rate and tunnels leading to other valves.
