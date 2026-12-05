@@ -729,6 +729,44 @@ We should find the height of the tower after 1000000000000 rocks have come to re
 
 ---
 
+#  [Day 18](https://adventofcode.com/2022/day/18)
+
+The input is a list of points `x,y,z` with integer coordinates: the unit cubes that make up a droplet of lava.
+
+####  Test
+
+<pre>
+2,2,2
+1,2,2
+3,2,2
+2,1,2
+2,3,2
+2,2,1
+2,2,3
+2,2,4
+2,2,6
+1,2,5
+3,2,5
+2,1,5
+2,3,5
+</pre>
+
+### Description
+
+#### Part 1
+
+The surface area of the droplet is the number of faces of its cubes that are not shared with another cube of the droplet.
+We should find the surface area of the droplet.
+
+#### Part 2
+
+Some cubes of air are trapped inside the droplet: they cannot be reached from outside by moving up, down, left, right, forwards or backwards through cubes of air.
+We should find the exterior surface area of the droplet: the number of faces of its cubes that can be reached from outside.
+
+[Solution in Lean](day18.lean)
+
+---
+
 #  [Day 21](https://adventofcode.com/2022/day/21)
 
 The input is a list of monkeys and their jobs: each monkey either yells a number, or yells the result of an arithmetic operation on the numbers yelled by two other monkeys.
