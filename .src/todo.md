@@ -18,6 +18,10 @@
 * Day 16, part 2 starts its search from a hard-coded bound, one less than the answer
   (releasing pressure by opening valves with an elephant -- about 2 minutes without it: find a
   sharper estimate or better pruning)
+* Day 17, part 2 fails on the example (index out of bounds): it looks for a period only among the
+  numbers of rocks after which the jet pattern starts again exactly when a rock appears, and on the
+  example this never happens (stacking rocks pushed by jets of gas -- detect the period from the
+  state: the next rock, the position in the jet pattern and the top rows of the tower)
 * Day 19 is not ported yet: it takes minutes (choosing which robots to build from blueprints --
   part 1 approx 5m40s, part 2 well over 15 minutes)
 * Day 20 is not ported yet: part 2 takes about 51s (mixing a circular list of numbers)
