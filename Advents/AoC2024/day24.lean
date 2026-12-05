@@ -267,6 +267,6 @@ def part2 (dat : Array String) : String :=
   let sortedPairs := pairs.qsort (· < ·)
   ",".intercalate sortedPairs.toList
 
-solve 2 "bkr,mqh,rnq,tfb,vvr,z08,z28,z39"  -- takes about 4s
+solve 2 "bkr,mqh,rnq,tfb,vvr,z08,z28,z39"  -- takes less than a second
 
 end Day24

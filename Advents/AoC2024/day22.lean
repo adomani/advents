@@ -89,7 +89,7 @@ def part1 (dat : String) : Nat :=
 
 #assert part1 test == 37327623
 
-solve 1 14869099597 file  -- takes approx 5s
+solve 1 14869099597 file  -- takes approx 2s
 
 /-!
 #  Question 2
@@ -133,6 +133,6 @@ def part2 (dat : String) : Nat :=
 
 #assert part2 test2 == 23
 
---set_option trace.profiler true in solve 2 1717 file  -- takes approximately 3 minutes
+--set_option trace.profiler true in solve 2 1717 file  -- takes approximately 34s
 
 end Day22

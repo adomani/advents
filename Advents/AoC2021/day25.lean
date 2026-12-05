@@ -101,6 +101,6 @@ def part1 (dat : Array String) : Nat := Id.run do
 
 #assert part1 atest == 58
 
---set_option trace.profiler true in solve 1 384  -- takes approx 160s
+--set_option trace.profiler true in solve 1 384  -- takes approx 45s
 
 end Day25

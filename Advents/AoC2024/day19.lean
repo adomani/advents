@@ -107,7 +107,7 @@ def part1 (dat : String) : Nat :=
 
 #assert part1 test == 6
 
-solve 1 236 file  -- takes approximately 10s
+solve 1 236 file  -- takes approximately 1.5s
 
 /-!
 #  Question 2
@@ -121,6 +121,6 @@ def part2 (dat : String) : Nat :=
 
 #assert part2 test == 16
 
-solve 2 643685981770598 file  -- takes approximately 10s
+solve 2 643685981770598 file  -- takes approximately 1.5s
 
 end Day19

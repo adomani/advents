@@ -108,6 +108,6 @@ def part2 (dat : Array String) (saving : Nat := 100) : Nat := parts dat 20 savin
 -- The puzzle did not contain an example with savings of over 100ps, so I made up this test.
 #assert part2 atest 50 == 285
 
---set_option trace.profiler true in solve 2 1008040  -- takes about 1 minute
+--set_option trace.profiler true in solve 2 1008040  -- takes about 10s
 
 end Day20
