@@ -85,20 +85,18 @@ The loop stops when a round of presses adds no new number.
 def part2 (dat : String) : Nat := Id.run do
   let buts := parse dat
   let mut tot : HashSet Nat := {0}
-  let mut curr := tot.size
-  while true do
+  let mut news := tot
+  while !news.isEmpty do
     let mut newLayer : HashSet Nat := ∅
     for op in buts do
-      newLayer := tot.fold (init := newLayer) fun acc n =>
+      newLayer := news.fold (init := newLayer) fun acc n =>
         let opn := op n
-        if opn < 10^4 then
+        if opn < 10^4 && ! tot.contains opn then
           acc.insert opn
         else
           acc
-    tot := tot ∪ newLayer
-    if tot.size == curr then
-      return tot.fold (· + ·) 0
-    curr := tot.size
+    news := newLayer
+    tot := tot ∪ news
   return tot.fold (· + ·) 0
 
 #assert part2 test == 35332647
