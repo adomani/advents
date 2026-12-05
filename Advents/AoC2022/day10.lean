@@ -236,63 +236,37 @@ def drawing (dat : Array String) : Array String := Id.run do
   "#######       #######       #######    "]
 
 /--
-`font` assigns to the picture of some capital letters, as drawn by the CRT, the corresponding
-character.
-These are the letters appearing in the drawing for the input.
+`glyphs rows` cuts the picture `rows` into the pictures of its letters.
+Each letter is 4 pixels wide and consecutive letters are separated by a column of unlit pixels.
 -/
-def font : List (List String × Char) := [
-  (["####",
-    "#   ",
-    "### ",
-    "#   ",
-    "#   ",
-    "####"], 'E'),
-  ([" ## ",
-    "#  #",
-    "#   ",
-    "# ##",
-    "#  #",
-    " ###"], 'G'),
-  (["#   ",
-    "#   ",
-    "#   ",
-    "#   ",
-    "#   ",
-    "####"], 'L'),
-  (["#  #",
-    "#  #",
-    "####",
-    "#  #",
-    "#  #",
-    "#  #"], 'H'),
-  (["### ",
-    "#  #",
-    "### ",
-    "#  #",
-    "#  #",
-    "### "], 'B'),
-  (["####",
-    "#   ",
-    "### ",
-    "#   ",
-    "#   ",
-    "#   "], 'F'),
-  (["  ##",
-    "   #",
-    "   #",
-    "   #",
-    "#  #",
-    " ## "], 'J')]
+def glyphs (rows : Array String) : List (List String) :=
+  (List.range ((rows[0]!.length + 1) / 5)).map fun k =>
+    rows.toList.map fun r => String.ofList ((r.toList.drop (5 * k)).take 4)
+
+/--
+`font` assigns to the picture of each capital letter that Advent of Code draws on a screen the
+corresponding character.
+These are the 18 letters `ABCEFGHIJKLOPRSUYZ`, below drawn side by side as on the CRT;
+the shapes are the ones collected by the Python package `advent-of-code-ocr`.
+-/
+def font : List (List String × Char) :=
+  (glyphs #[
+    " ##  ###   ##  #### ####  ##  #  #  ###   ## #  # #     ##  ###  ###   ### #  # #    ####",
+    "#  # #  # #  # #    #    #  # #  #   #     # # #  #    #  # #  # #  # #    #  # #       #",
+    "#  # ###  #    ###  ###  #    ####   #     # ##   #    #  # #  # #  # #    #  #  # #   # ",
+    "#### #  # #    #    #    # ## #  #   #     # # #  #    #  # ###  ###   ##  #  #   #   #  ",
+    "#  # #  # #  # #    #    #  # #  #   #  #  # # #  #    #  # #    # #     # #  #   #  #   ",
+    "#  # ###   ##  #### #     ### #  #  ###  ##  #  # ####  ##  #    #  # ###   ##    #  ####"]
+  ).zip "ABCEFGHIJKLOPRSUYZ".toList
+
+#assert font.length == 18
 
 /--
 `toLetters rows` reads the letters in the picture `rows`.
-Each letter is 4 pixels wide and consecutive letters are separated by a column of unlit pixels.
 A letter that is not in `font` becomes `?`.
 -/
 def toLetters (rows : Array String) : String :=
-  .ofList <| (List.range ((rows[0]!.length + 1) / 5)).map fun k =>
-    let glyph := rows.toList.map fun r => String.ofList ((r.toList.drop (5 * k)).take 4)
-    (font.lookup glyph).getD '?'
+  .ofList <| (glyphs rows).map fun g => (font.lookup g).getD '?'
 
 /-- `part2 dat` takes as input the input of the problem and returns the solution to part 2. -/
 def part2 (dat : Array String) : String := toLetters (drawing dat)
