@@ -68,29 +68,13 @@ solve 1 18997 file
 /-!
 #  Question 2
 -/
-#eval do
-  let s := "[9] [*9] [/2] [1->9] [oct] [bksp]"
-  let buts := parse s
-  for h : idx in Array.range buts.size do
-    have : idx < buts.size := by grind
-    let op := buts[idx]
-    dbg_trace "\nOperation {(s.split ' ').toArray[idx]!}"
-    for i in [:11] do
-      dbg_trace "{i} {(s.split ' ').toArray[idx]!} = {op i}"
 
-#eval do
-  let s := "[3->5]"
-  let s := "[oct]"
-  let s := "[bksp]"
-  let but := (parse s)[0]!
-  dbg_trace but (but (but (but 173)))
-
-#eval do
-  let s := test
-  let s ← IO.FS.readFile input
-  let buts := parse s
+/-- `part2 dat` takes as input the input of the problem and returns the solution to part 2. -/
+def part2 (dat : String) : Nat := Id.run do
+  let buts := parse dat
   let mut tot : HashSet Nat := {0}
   let mut con := 0
+  let mut curr := tot.size
   while con ≤ 20 do
     let mut newLayer : HashSet Nat := ∅
     con := con + 1
@@ -101,27 +85,13 @@ solve 1 18997 file
           acc.insert opn
         else
           acc
-    let curr := tot.size
     tot := tot ∪ newLayer
-    dbg_trace "from {curr} to {tot.size}"
-  dbg_trace tot.toArray.qsort
-  dbg_trace tot.fold (· + ·) 0
+    if tot.size == curr then break
+    curr := tot.size
+  return tot.fold (· + ·) 0
 
+#assert part2 test == 35332647
 
-
-
-
-
-
-
-
-
-/-- `part2 dat` takes as input the input of the problem and returns the solution to part 2. -/
-def part2 (dat : Array String) : Nat := sorry
---def part2 (dat : String) : Nat :=
-
---#assert part2 atest == ???
-
---set_option trace.profiler true in solve 2
+solve 2 41593922 file
 
 end AoC2026_Day05
