@@ -17,6 +17,18 @@ def test := "[9] [*9] [/2] [1->9] [oct] [bksp]"
 /-- `atest` is the test string for the problem, split into rows. -/
 def atest := test.lines.toStringArray
 
+/--
+`parse s` converts the space-separated buttons in `s` into the operations they perform
+on the displayed number `n`.
+* `[d]` appends the digit `d`: `n * 10 + d`.
+* `[*d]` multiplies by `d`.
+* `[/d]` divides by `d`, rounding down.
+* `[a->b]` replaces every digit `a` of `n` by `b`.
+* `[oct]` writes `n` in base `8` and reads the digits back in base `10`.
+* `[bksp]` removes the last digit: `n / 10`.
+
+It panics on any other button.
+-/
 def parse (s : String) : Array (Nat → Nat) :=
   let buttons := (s.trimAscii.split ' ').toStringArray
   buttons.foldl (init := #[]) fun ops b =>
@@ -38,10 +50,13 @@ def parse (s : String) : Array (Nat → Nat) :=
     | #['[', 'b', 'k', 's', 'p', ']'] =>
       ops.push (· / 10)
     | _ =>
-      -- this panic did not fire when I did not `trimAscii` and had used an `Id.run`!
       panic! "Not a valid button!"
 
-/-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
+/--
+`part1 dat` takes as input the input of the problem and returns the solution to part 1.
+
+Starting from `0`, it is the sum of the distinct numbers reachable with at most `3` presses.
+-/
 def part1 (dat : String) : Nat := Id.run do
   let buts := parse dat
   let mut tot : HashSet Nat := {0}
@@ -60,7 +75,13 @@ solve 1 18997 file
 #  Question 2
 -/
 
-/-- `part2 dat` takes as input the input of the problem and returns the solution to part 2. -/
+/--
+`part2 dat` takes as input the input of the problem and returns the solution to part 2.
+
+Starting from `0`, it is the sum of the distinct numbers reachable with any number of presses.
+Numbers with at least 5 digits are discarded, so no sequence of presses passes through them.
+The loop stops when a round of presses adds no new number.
+-/
 def part2 (dat : String) : Nat := Id.run do
   let buts := parse dat
   let mut tot : HashSet Nat := {0}
