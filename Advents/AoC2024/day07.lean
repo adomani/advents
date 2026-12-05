@@ -88,6 +88,6 @@ def part2 (dat : Array String) : Nat :=
 
 #assert part2 atest == 11387
 
---set_option trace.profiler true in solve 2 472290821152397 -- takes approximately 1m30s
+--set_option trace.profiler true in solve 2 472290821152397 -- takes approximately 5s
 
 end Day07

@@ -130,6 +130,6 @@ def part2 (dat : Array String) : Nat := Id.run do
 
 #assert part2 atest == 315
 
---set_option trace.profiler true in solve 2 2993  -- takes approx 85s
+--set_option trace.profiler true in solve 2 2993  -- takes approx 28s
 
 end Day15

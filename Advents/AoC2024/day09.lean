@@ -165,6 +165,6 @@ def part2 (dat : String) : Nat :=
 
 #assert part2 test == 2858
 
---set_option trace.profiler true in solve 2 6469636832766 file  -- takes approximately 1 minute
+--set_option trace.profiler true in solve 2 6469636832766 file  -- takes approximately 8.5s
 
 end Day09
