@@ -323,6 +323,180 @@ We should find the number of positions that the last knot visits at least once.
 
 ---
 
+#  [Day 10](https://adventofcode.com/2022/day/10)
+
+The input is a list of CPU instructions: `noop` and `addx V`, for an integer `V`.
+
+####  Test
+
+<pre>
+addx 15
+addx -11
+addx 6
+addx -3
+addx 5
+addx -1
+addx -8
+addx 13
+addx 4
+noop
+addx -1
+addx 5
+addx -1
+addx 5
+addx -1
+addx 5
+addx -1
+addx 5
+addx -1
+addx -35
+addx 1
+addx 24
+addx -19
+addx 1
+addx 16
+addx -11
+noop
+noop
+addx 21
+addx -15
+noop
+noop
+addx -3
+addx 9
+addx 1
+addx -3
+addx 8
+addx 1
+addx 5
+noop
+noop
+noop
+noop
+noop
+addx -36
+noop
+addx 1
+addx 7
+noop
+noop
+noop
+addx 2
+addx 6
+noop
+noop
+noop
+noop
+noop
+addx 1
+noop
+noop
+addx 7
+addx 1
+noop
+addx -13
+addx 13
+addx 7
+noop
+addx 1
+addx -33
+noop
+noop
+noop
+addx 2
+noop
+noop
+noop
+addx 8
+noop
+addx -1
+addx 2
+addx 1
+noop
+addx 17
+addx -9
+addx 1
+addx 1
+addx -3
+addx 11
+noop
+noop
+addx 1
+noop
+addx 1
+noop
+noop
+addx -13
+addx -19
+addx 1
+addx 3
+addx 26
+addx -30
+addx 12
+addx -1
+addx 3
+addx 1
+noop
+noop
+noop
+addx -9
+addx 18
+addx 1
+addx 2
+noop
+noop
+addx 9
+noop
+noop
+noop
+addx -1
+addx 2
+addx -37
+addx 1
+addx 3
+noop
+addx 15
+addx -21
+addx 22
+addx -6
+addx 1
+noop
+addx 2
+addx 1
+noop
+addx -10
+noop
+noop
+addx 20
+addx 1
+addx 2
+addx 2
+addx -6
+addx -11
+noop
+noop
+noop
+</pre>
+
+### Description
+
+#### Part 1
+
+The CPU has a single register `X`, starting at `1`.
+`noop` takes one cycle and does nothing; `addx V` takes two cycles, after which `X` increases by `V`.
+The signal strength during a cycle is the number of the cycle times the value of `X`.
+We should find the sum of the signal strengths during the 20th, 60th, 100th, 140th, 180th and 220th cycles.
+
+#### Part 2
+
+`X` is the horizontal position of the middle of a sprite, 3 pixels wide.
+A screen, 40 pixels wide and 6 high, draws one pixel per cycle, left to right and row by row, lighting the pixel if the sprite covers it.
+We should find the eight capital letters that appear on the screen.
+
+[Solution in Lean](day10.lean)
+
+---
+
 #  [Day 11](https://adventofcode.com/2022/day/11)
 
 The input is a list of descriptions of monkeys: the worry levels of the items that each monkey holds, an operation, a divisibility test and the monkeys to which it throws its items.

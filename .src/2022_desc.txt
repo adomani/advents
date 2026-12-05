@@ -132,6 +132,23 @@ We should find the number of positions that the tail visits at least once.
 
 The rope now has ten knots: each knot follows the knot in front of it, as the tail followed the head in part 1.
 We should find the number of positions that the last knot visits at least once.
+-- Day 10
+The input is a list of CPU instructions: `noop` and `addx V`, for an integer `V`.
+
+### Description
+
+#### Part 1
+
+The CPU has a single register `X`, starting at `1`.
+`noop` takes one cycle and does nothing; `addx V` takes two cycles, after which `X` increases by `V`.
+The signal strength during a cycle is the number of the cycle times the value of `X`.
+We should find the sum of the signal strengths during the 20th, 60th, 100th, 140th, 180th and 220th cycles.
+
+#### Part 2
+
+`X` is the horizontal position of the middle of a sprite, 3 pixels wide.
+A screen, 40 pixels wide and 6 high, draws one pixel per cycle, left to right and row by row, lighting the pixel if the sprite covers it.
+We should find the eight capital letters that appear on the screen.
 -- Day 11
 The input is a list of descriptions of monkeys: the worry levels of the items that each monkey holds, an operation, a divisibility test and the monkeys to which it throws its items.
 
