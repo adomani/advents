@@ -73,11 +73,9 @@ solve 1 18997 file
 def part2 (dat : String) : Nat := Id.run do
   let buts := parse dat
   let mut tot : HashSet Nat := {0}
-  let mut con := 0
   let mut curr := tot.size
-  while con ≤ 20 do
+  while true do
     let mut newLayer : HashSet Nat := ∅
-    con := con + 1
     for (op : Nat → Nat) in buts do
       newLayer := tot.fold (init := newLayer) fun acc n =>
         let opn := op n
@@ -86,7 +84,8 @@ def part2 (dat : String) : Nat := Id.run do
         else
           acc
     tot := tot ∪ newLayer
-    if tot.size == curr then break
+    if tot.size == curr then
+      return tot.fold (· + ·) 0
     curr := tot.size
   return tot.fold (· + ·) 0
 
