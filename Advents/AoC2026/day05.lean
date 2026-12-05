@@ -38,17 +38,15 @@ def parse (s : String) : Array (Nat → Nat) :=
     | #['[', 'b', 'k', 's', 'p', ']'] =>
       ops.push (· / 10)
     | _ =>
-      -- this panic did not fire with I did not `trimAscii` and had used an `Id.run`!
+      -- this panic did not fire when I did not `trimAscii` and had used an `Id.run`!
       panic! "Not a valid button!"
 
 /-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
 def part1 (dat : String) : Nat := Id.run do
   let buts := parse dat
   let mut tot : HashSet Nat := {0}
-  let mut con := 0
-  while con ≤ 2 do
+  for _ in [:3] do
     let mut newLayer : HashSet Nat := ∅
-    con := con + 1
     for op in buts do
       newLayer := tot.fold (init := newLayer) (·.insert <| op ·)
     tot := tot ∪ newLayer
