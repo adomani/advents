@@ -323,6 +323,234 @@ We should find the number of positions that the last knot visits at least once.
 
 ---
 
+#  [Day 10](https://adventofcode.com/2022/day/10)
+
+The input is a list of CPU instructions: `noop` and `addx V`, for an integer `V`.
+
+####  Test
+
+<pre>
+addx 15
+addx -11
+addx 6
+addx -3
+addx 5
+addx -1
+addx -8
+addx 13
+addx 4
+noop
+addx -1
+addx 5
+addx -1
+addx 5
+addx -1
+addx 5
+addx -1
+addx 5
+addx -1
+addx -35
+addx 1
+addx 24
+addx -19
+addx 1
+addx 16
+addx -11
+noop
+noop
+addx 21
+addx -15
+noop
+noop
+addx -3
+addx 9
+addx 1
+addx -3
+addx 8
+addx 1
+addx 5
+noop
+noop
+noop
+noop
+noop
+addx -36
+noop
+addx 1
+addx 7
+noop
+noop
+noop
+addx 2
+addx 6
+noop
+noop
+noop
+noop
+noop
+addx 1
+noop
+noop
+addx 7
+addx 1
+noop
+addx -13
+addx 13
+addx 7
+noop
+addx 1
+addx -33
+noop
+noop
+noop
+addx 2
+noop
+noop
+noop
+addx 8
+noop
+addx -1
+addx 2
+addx 1
+noop
+addx 17
+addx -9
+addx 1
+addx 1
+addx -3
+addx 11
+noop
+noop
+addx 1
+noop
+addx 1
+noop
+noop
+addx -13
+addx -19
+addx 1
+addx 3
+addx 26
+addx -30
+addx 12
+addx -1
+addx 3
+addx 1
+noop
+noop
+noop
+addx -9
+addx 18
+addx 1
+addx 2
+noop
+noop
+addx 9
+noop
+noop
+noop
+addx -1
+addx 2
+addx -37
+addx 1
+addx 3
+noop
+addx 15
+addx -21
+addx 22
+addx -6
+addx 1
+noop
+addx 2
+addx 1
+noop
+addx -10
+noop
+noop
+addx 20
+addx 1
+addx 2
+addx 2
+addx -6
+addx -11
+noop
+noop
+noop
+</pre>
+
+### Description
+
+#### Part 1
+
+The CPU has a single register `X`, starting at `1`.
+`noop` takes one cycle and does nothing; `addx V` takes two cycles, after which `X` increases by `V`.
+The signal strength during a cycle is the number of the cycle times the value of `X`.
+We should find the sum of the signal strengths during the 20th, 60th, 100th, 140th, 180th and 220th cycles.
+
+#### Part 2
+
+`X` is the horizontal position of the middle of a sprite, 3 pixels wide.
+A screen, 40 pixels wide and 6 high, draws one pixel per cycle, left to right and row by row, lighting the pixel if the sprite covers it.
+We should find the eight capital letters that appear on the screen.
+
+[Solution in Lean](day10.lean)
+
+---
+
+#  [Day 11](https://adventofcode.com/2022/day/11)
+
+The input is a list of descriptions of monkeys: the worry levels of the items that each monkey holds, an operation, a divisibility test and the monkeys to which it throws its items.
+
+####  Test
+
+<pre>
+Monkey 0:
+  Starting items: 79, 98
+  Operation: new = old * 19
+  Test: divisible by 23
+    If true: throw to monkey 2
+    If false: throw to monkey 3
+
+Monkey 1:
+  Starting items: 54, 65, 75, 74
+  Operation: new = old + 6
+  Test: divisible by 19
+    If true: throw to monkey 2
+    If false: throw to monkey 0
+
+Monkey 2:
+  Starting items: 79, 60, 97
+  Operation: new = old * old
+  Test: divisible by 13
+    If true: throw to monkey 1
+    If false: throw to monkey 3
+
+Monkey 3:
+  Starting items: 74
+  Operation: new = old + 3
+  Test: divisible by 17
+    If true: throw to monkey 0
+    If false: throw to monkey 1
+</pre>
+
+### Description
+
+#### Part 1
+
+In each round, the monkeys take turns in order.
+On its turn, a monkey inspects each of its items in order: it applies its operation to the worry level of the item, divides the result by `3`, rounding down, and throws the item to one of two monkeys, depending on whether the new worry level is divisible by its test number.
+The monkey business is the product of the numbers of items inspected by the two most active monkeys.
+We should find the monkey business after 20 rounds.
+
+#### Part 2
+
+The worry levels are no longer divided by `3` after each inspection.
+We should find the monkey business after 10000 rounds.
+
+[Solution in Lean](day11.lean)
+
+---
+
 #  [Day 12](https://adventofcode.com/2022/day/12)
 
 The input is a rectangular grid of lowercase letters, the heights of a heightmap, with a start `S` (height `a`) and an end `E` (height `z`).
@@ -350,6 +578,87 @@ We may now start from any square of height `a`.
 We should find the fewest steps needed to reach `E` from a square of height `a`.
 
 [Solution in Lean](day12.lean)
+
+---
+
+#  [Day 13](https://adventofcode.com/2022/day/13)
+
+The input is a list of pairs of packets, separated by empty lines: each packet is a list whose entries are natural numbers or, again, lists.
+
+####  Test
+
+<pre>
+[1,1,3,1,1]
+[1,1,5,1,1]
+
+[[1],[2,3,4]]
+[[1],4]
+
+[9]
+[[8,7,6]]
+
+[[4,4],4,4]
+[[4,4],4,4,4]
+
+[7,7,7,7]
+[7,7,7]
+
+[]
+[3]
+
+[[[]]]
+[[]]
+
+[1,[2,[3,[4,[5,6,7]]]],8,9]
+[1,[2,[3,[4,[5,6,0]]]],8,9]
+</pre>
+
+### Description
+
+#### Part 1
+
+Packets are compared entry by entry, from the left, until two entries differ:
+two numbers are compared as numbers, two lists are compared in the same way, and a number compared with a list is first replaced by the list containing only that number.
+If a list runs out of entries before the other, then it is the smaller one.
+A pair is in the right order if its first packet is smaller than its second packet.
+We should find the sum of the indices of the pairs in the right order, counting from `1`.
+
+#### Part 2
+
+We add the two divider packets `[[2]]` and `[[6]]` to all the packets of the input and sort them.
+We should find the product of the positions of the two divider packets, counting from `1`.
+
+[Solution in Lean](day13.lean)
+
+---
+
+#  [Day 14](https://adventofcode.com/2022/day/14)
+
+The input is a list of paths of rock: each path is a sequence of points `x,y`, separated by ` -> `, and consecutive points are joined by a horizontal or vertical line of rock.
+
+####  Test
+
+<pre>
+498,4 -> 498,6 -> 496,6
+503,4 -> 502,4 -> 502,9 -> 494,9
+</pre>
+
+### Description
+
+#### Part 1
+
+The coordinate `x` grows to the right and `y` grows downwards.
+Sand enters from the point `500,0`, one unit at a time.
+Each unit falls one step down if it can, otherwise one step diagonally down and to the left, otherwise one step diagonally down and to the right; when none of these is possible, it comes to rest and the next unit enters.
+Eventually, the sand starts falling below all the rock, into the abyss.
+We should find the number of units of sand that come to rest before this happens.
+
+#### Part 2
+
+There is now an infinite horizontal floor two units below the lowest rock.
+We should find the number of units of sand that come to rest before the source `500,0` is blocked.
+
+[Solution in Lean](day14.lean)
 
 ---
 
@@ -417,6 +726,84 @@ We should find the height of the tower of rocks after 2022 rocks have come to re
 We should find the height of the tower after 1000000000000 rocks have come to rest.
 
 [Solution in Lean](day17.lean)
+
+---
+
+#  [Day 18](https://adventofcode.com/2022/day/18)
+
+The input is a list of points `x,y,z` with integer coordinates: the unit cubes that make up a droplet of lava.
+
+####  Test
+
+<pre>
+2,2,2
+1,2,2
+3,2,2
+2,1,2
+2,3,2
+2,2,1
+2,2,3
+2,2,4
+2,2,6
+1,2,5
+3,2,5
+2,1,5
+2,3,5
+</pre>
+
+### Description
+
+#### Part 1
+
+The surface area of the droplet is the number of faces of its cubes that are not shared with another cube of the droplet.
+We should find the surface area of the droplet.
+
+#### Part 2
+
+Some cubes of air are trapped inside the droplet: they cannot be reached from outside by moving up, down, left, right, forwards or backwards through cubes of air.
+We should find the exterior surface area of the droplet: the number of faces of its cubes that can be reached from outside.
+
+[Solution in Lean](day18.lean)
+
+---
+
+#  [Day 21](https://adventofcode.com/2022/day/21)
+
+The input is a list of monkeys and their jobs: each monkey either yells a number, or yells the result of an arithmetic operation on the numbers yelled by two other monkeys.
+
+####  Test
+
+<pre>
+root: pppw + sjmn
+dbpl: 5
+cczh: sllz + lgvd
+zczc: 2
+ptdq: humn - dvpt
+dvpt: 3
+lfqf: 4
+humn: 5
+ljgn: 2
+sjmn: drzm * dbpl
+sllz: 4
+pppw: cczh / lfqf
+lgvd: ljgn * ptdq
+drzm: hmdt - zczc
+hmdt: 32
+</pre>
+
+### Description
+
+#### Part 1
+
+The operations are addition, subtraction, multiplication and division, and a monkey with an operation waits for the two monkeys that it listens to before yelling.
+We should find the number that the monkey named `root` yells.
+
+#### Part 2
+
+It turns out that `root` checks whether the two numbers that it receives are equal, and that the monkey named `humn` is actually us.
+We should find the number that we should yell so that the two numbers received by `root` are equal.
+
+[Solution in Lean](day21.lean)
 
 ---
 
