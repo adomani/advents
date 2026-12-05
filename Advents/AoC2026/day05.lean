@@ -17,10 +17,6 @@ def test := "[9] [*9] [/2] [1->9] [oct] [bksp]"
 /-- `atest` is the test string for the problem, split into rows. -/
 def atest := test.lines.toStringArray
 
-#eval do
-  let c := '1'
-  dbg_trace ("".push c).toNat?
-
 def parse (s : String) : Array (Nat → Nat) := Id.run do
   let buttons := s.trimAscii.split ' '
   let mut ops : Array (Nat → Nat):= #[]
@@ -51,6 +47,27 @@ def parse (s : String) : Array (Nat → Nat) := Id.run do
       panic! "Not a valid button!"
   return ops
 
+/-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
+def part1 (dat : String) : Nat := Id.run do
+  let buts := parse dat
+  let mut tot : HashSet Nat := {0}
+  let mut con := 0
+  while con ≤ 2 do
+    let mut newLayer : HashSet Nat := ∅
+    con := con + 1
+    for (op : Nat → Nat) in buts do
+      newLayer := tot.fold (init := newLayer) (·.insert <| op ·)
+    tot := tot ∪ newLayer
+  return tot.fold (· + ·) 0
+
+
+#assert part1 test == 4268
+
+solve 1 18997 file
+
+/-!
+#  Question 2
+-/
 #eval do
   let s := "[9] [*9] [/2] [1->9] [oct] [bksp]"
   let buts := parse s
@@ -91,17 +108,6 @@ def parse (s : String) : Array (Nat → Nat) := Id.run do
 
 
 
-/-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
-def part1 (dat : Array String) : Nat := sorry
---def part1 (dat : String) : Nat := sorry
-
---#assert part1 atest == ???
-
---set_option trace.profiler true in solve 1
-
-/-!
-#  Question 2
--/
 
 /-- `part2 dat` takes as input the input of the problem and returns the solution to part 2. -/
 def part2 (dat : Array String) : Nat := sorry
