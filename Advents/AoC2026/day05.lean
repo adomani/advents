@@ -17,6 +17,80 @@ def test := "[9] [*9] [/2] [1->9] [oct] [bksp]"
 /-- `atest` is the test string for the problem, split into rows. -/
 def atest := test.lines.toStringArray
 
+#eval do
+  let c := '1'
+  dbg_trace ("".push c).toNat?
+
+def parse (s : String) : Array (Nat → Nat) := Id.run do
+  let buttons := s.trimAscii.split ' '
+  let mut ops : Array (Nat → Nat):= #[]
+  for b in buttons do
+    match b.chars.toArray with
+    | #['[', A, ']'] =>
+      ops := ops.push fun n =>
+        n * 10 + ("".push A).toNat!
+    | #['[', '*', A, ']'] =>
+      ops := ops.push fun n =>
+        n * ("".push A).toNat!
+    | #['[', '/', A, ']'] =>
+      ops := ops.push fun n =>
+        n / ("".push A).toNat!
+    | #['[', A, '-', '>', B, ']'] =>
+      ops := ops.push fun n =>
+        Nat.ofDigitChars 10 ((Nat.toDigits 10 n).map (fun x =>
+          if x == A then B else x
+        )) 0
+    | #['[', 'o', 'c', 't', ']'] =>
+      ops := ops.push fun n =>
+        Nat.ofDigitChars 10 (Nat.toDigits 8 n) 0
+    | #['[', 'b', 'k', 's', 'p', ']'] =>
+      ops := ops.push fun n =>
+        n / 10
+    | x =>
+      dbg_trace "We are here `{x}`"
+      panic! "Not a valid button!"
+  return ops
+
+#eval do
+  let s := "[9] [*9] [/2] [1->9] [oct] [bksp]"
+  let buts := parse s
+  for h : idx in Array.range buts.size do
+    have : idx < buts.size := by grind
+    let op := buts[idx]
+    dbg_trace "\nOperation {(s.split ' ').toArray[idx]!}"
+    for i in [:11] do
+      dbg_trace "{i} {(s.split ' ').toArray[idx]!} = {op i}"
+
+#eval do
+  let s := "[3->5]"
+  let s := "[oct]"
+  let s := "[bksp]"
+  let but := (parse s)[0]!
+  dbg_trace but (but (but (but 173)))
+
+#eval do
+  let s := test
+  let s ← IO.FS.readFile input
+  let buts := parse s
+  let mut tot : HashSet Nat := {0}
+  let mut con := 0
+  while con ≤ 2 do
+    let mut newLayer : HashSet Nat := ∅
+    con := con + 1
+    for (op : Nat → Nat) in buts do
+      newLayer := tot.fold (init := newLayer) (·.insert <| op ·)
+    tot := tot ∪ newLayer
+  dbg_trace tot.toArray.qsort
+  dbg_trace tot.fold (· + ·) 0
+
+
+
+
+
+
+
+
+
 /-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
 def part1 (dat : Array String) : Nat := sorry
 --def part1 (dat : String) : Nat := sorry
