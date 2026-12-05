@@ -193,3 +193,30 @@ have.
 [Solution in Lean](day04.lean)
 
 ---
+
+#  [Day 5](https://adventofcode.com/2026/day/5)
+
+The input is a list of microwave buttons and we should add up the numbers that they can display.
+
+####  Test
+
+<pre>
+[9] [*9] [/2] [1->9] [oct] [bksp]
+</pre>
+
+The screen starts at `0` and each button changes the displayed number `n`.
+
+### Description
+
+#### Part 1
+
+Report the sum of the distinct numbers that the screen can show after at most three button presses.
+
+#### Part 2
+
+The screen shows at most four digits: a button that would make the number longer does nothing.
+Report the sum of the distinct numbers that the screen can show after any number of button presses.
+
+[Solution in Lean](day05.lean)
+
+---
