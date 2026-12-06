@@ -101,6 +101,21 @@ def rot (d : pos) : pos := (d.2, -d.1)
 def corners (h : HashMap Nat (Array Nat)) : Array Nat :=
   h.fold (init := #[]) fun tot n ns => if ns.size ≤ 2 then tot.push n else tot
 
+def opps (p q : pos) : Array pos := Id.run do
+  let vp := #[(1, 0), (-1, 0), (0, 1), (0, -1)].map (· + p)
+  let vq := #[(1, 0), (-1, 0), (0, 1), (0, -1)].map (· + q)
+  vp.filter (· ∈ vq)
+  --
+--
+  --if 0 < (p.1 - q.1) then
+  --  ((1, -1), (-1, 1))
+  --else
+  --
+  --if 0 ≤ (p.1 - q.1) * (p.2 - q.2) then
+  --  ((1, -1), (-1, 1))
+  --else
+  --  ((1, 1), (-1, -1))
+
 def mkSquare (old : HashMap Nat pos) (h : HashMap Nat (Array Nat)) :
       HashMap Nat pos × HashMap Nat (Array Nat) := Id.run do
   let mut new := old
@@ -112,14 +127,15 @@ def mkSquare (old : HashMap Nat pos) (h : HashMap Nat (Array Nat)) :
   dbg_trace "neighbours of the corner: {ns} with\na = {a} and o = {o}"
   let mut curr := a
   let mut past := c
-  let mv : pos := (0, 1)
+  let mv : pos := (1, 2)
   let mut cdir : pos := (0, 1)
   new := new.insert c (0, 0)
   new := new.insert a mv
   hnew := hnew.erase c
   let mut con := 0
   while hnew[curr]?.isSome do
-    dbg_trace "Round {con}"
+    if con % 5 == 0 then
+      dbg_trace "Round {con}"
     con := con + 1
     let some ns := hnew[curr]? | dbg_trace "exit here"; continue
     let ns := ns.filter fun v => v != past && (hnew[v]?.getD #[]).size ≤ 3
@@ -127,14 +143,29 @@ def mkSquare (old : HashMap Nat pos) (h : HashMap Nat (Array Nat)) :
     let some mvs := new[curr]? | continue
     hnew := hnew.erase curr
     curr := ns[0]!
-    dbg_trace "ns: {ns}"
-    dbg_trace "hope that {ns} has at least 1 entry\nmeanwhile {hnew[curr]?}"
+    --dbg_trace "ns: {ns}"
+    --dbg_trace "hope that {ns} has at least 1 entry\nmeanwhile {hnew[curr]?}"
+    new := new.insert curr (mvs + cdir)
     if let some neighs := h[curr]? then
       if neighs.size == 2 then cdir := rot cdir
-    new := new.insert curr (mvs + cdir)
     --continue
+  dbg_trace "Last Round: {con}"
   dbg_trace hnew[a]?
   let keys : HashSet Nat := hnew.fold (init := ∅) fun tot n _ => tot.insert n
+  for _ in [:39] do
+    let occupied : HashSet pos := new.fold (init := ∅) fun s _ p => s.insert p
+    let twoIn : HashMap Nat pos := hnew.fold (init := ∅) fun tot n ns => Id.run do
+      if n ∈ new then return tot
+      let neighs := ns.filter (· ∈ new)
+      if 2 ≤ neighs.size then
+        let neighsPos := neighs.filterMap (new[·]?)
+        -- cells adjacent to *every* placed neighbour (`opps q q` = the 4 neighbours of `q`)
+        let cands := neighsPos.foldl (init := opps neighsPos[0]! neighsPos[1]!)
+          fun c q => c.filter (opps q q).contains
+        tot.insert n (cands.filter (· ∉ occupied))[0]!
+      else tot
+    if twoIn.isEmpty then break
+    new := new ∪ twoIn
   return (new, hnew.fold (init := ∅) fun tot n ns => tot.insert n (ns.filter (· ∈ keys)))
 
 #eval do
@@ -142,9 +173,20 @@ def mkSquare (old : HashMap Nat pos) (h : HashMap Nat (Array Nat)) :
   let dat ← IO.FS.lines input
   let h := toNeighs dat
   let (x, y) := mkSquare ∅ h
-  dbg_trace x.toArray.qsort (·.2 < ·.2)
+  --dbg_trace x.toArray.qsort (·.2 < ·.2)
   dbg_trace ""
-  dbg_trace y.toArray
+  --dbg_trace y.toArray
+  let posToUnit : HashMap pos Nat := x.fold (init := ∅) fun tot n ns => tot.insert (ns) (n % 10)
+  let x : HashMap Nat pos := x.fold (init := ∅) fun tot n p => tot.insert n (rot p)
+  let x : HashMap Nat pos := x.fold (init := ∅) fun tot n p => tot.insert n (rot p)
+  let x : HashMap Nat pos := x.fold (init := ∅) fun tot n p => tot.insert n (rot p)
+  let x : HashMap Nat pos := x.fold (init := ∅) fun tot n p => tot.insert n (p + ((47,30) : pos) - x[1]!)
+  dbg_trace "\
+{x[1]?} should be {(47,30)}
+{x[2]?} should be {(29,59)}
+{x[3]?} should be {(56,35)}"
+  dbg_trace x[2026]?
+  draw <| drawHash posToUnit 43 44
 
 
 #eval do
