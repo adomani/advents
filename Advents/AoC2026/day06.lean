@@ -60,6 +60,16 @@ set_option trace.profiler true in solve 1 1591
 #  Question 2
 -/
 
+/-- `test2` is the second test string for the problem. -/
+def test2 := "\
+to instead place the light with ID 1 at 11,20,
+place the light with ID 2 at 10,22,
+and place the light with ID 3 at 12,20"
+
+/-- `atest2` is the second test string for the problem, split into rows. -/
+def atest2 := test2.lines.toStringArray
+
+/-- `input2` is the second input string for the problem. -/
 def input2 := "\
 The light with ID 1 goes at coordinates 47,30.
 The light with ID 2 goes at coordinates 29,59.
@@ -85,6 +95,63 @@ def toAdjAndNeighs (dat : Array String) : HashMap Nat Nat × HashMap Nat (Array 
   return (mat, neighs)
 
 #eval 41 * 41
+
+def rot (d : pos) : pos := (d.2, -d.1)
+
+def corners (h : HashMap Nat (Array Nat)) : Array Nat :=
+  h.fold (init := #[]) fun tot n ns => if ns.size ≤ 2 then tot.push n else tot
+
+def mkSquare (old : HashMap Nat pos) (h : HashMap Nat (Array Nat)) :
+      HashMap Nat pos × HashMap Nat (Array Nat) := Id.run do
+  let mut new := old
+  let mut hnew := h
+  let c := (corners h)[0]!
+  dbg_trace "corners: {corners h}, start with {c}"
+  let some ns := h[c]? | return default
+  let #[a, o] := ns.erase c | return default
+  dbg_trace "neighbours of the corner: {ns} with\na = {a} and o = {o}"
+  let mut curr := a
+  let mut past := c
+  let mv : pos := (0, 1)
+  let mut cdir : pos := (0, 1)
+  new := new.insert c (0, 0)
+  new := new.insert a mv
+  hnew := hnew.erase c
+  let mut con := 0
+  while hnew[curr]?.isSome do
+    dbg_trace "Round {con}"
+    con := con + 1
+    let some ns := hnew[curr]? | dbg_trace "exit here"; continue
+    let ns := ns.filter fun v => v != past && (hnew[v]?.getD #[]).size ≤ 3
+    past := curr
+    let some mvs := new[curr]? | continue
+    hnew := hnew.erase curr
+    curr := ns[0]!
+    dbg_trace "ns: {ns}"
+    dbg_trace "hope that {ns} has at least 1 entry\nmeanwhile {hnew[curr]?}"
+    if let some neighs := h[curr]? then
+      if neighs.size == 2 then cdir := rot cdir
+    new := new.insert curr (mvs + cdir)
+    --continue
+  dbg_trace hnew[a]?
+  let keys : HashSet Nat := hnew.fold (init := ∅) fun tot n _ => tot.insert n
+  return (new, hnew.fold (init := ∅) fun tot n ns => tot.insert n (ns.filter (· ∈ keys)))
+
+#eval do
+  let dat := atest
+  let dat ← IO.FS.lines input
+  let h := toNeighs dat
+  let (x, y) := mkSquare ∅ h
+  dbg_trace x.toArray.qsort (·.2 < ·.2)
+  dbg_trace ""
+  dbg_trace y.toArray
+
+
+#eval do
+  let dat := atest
+  let dat ← IO.FS.lines input
+  let h := toNeighs dat
+  dbg_trace corners h
 
 def getSquares (h : HashMap Nat (Array Nat)) (v : Nat) : Array Nat := Id.run do
   let some d1 := h[v]? | return #[]
