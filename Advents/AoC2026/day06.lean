@@ -23,6 +23,43 @@ def test := "7-8
 /-- `atest` is the test string for the problem, split into rows. -/
 def atest := test.lines.toStringArray
 
+def toNeighs (dat : Array String) : HashMap Nat (Array Nat) := Id.run do
+  let mut neighs := ∅
+  for d in dat do
+    let v::vs := d.getNats | continue
+    for w in vs do
+      neighs := neighs.alter v (·.getD #[] |>.push <| w)
+      neighs := neighs.alter w (·.getD #[] |>.push <| v)
+  return neighs
+
+def consumeBoundary (h : HashMap Nat (Array Nat)) : HashMap Nat (Array Nat) :=
+  let removed : HashSet Nat := h.fold (init := ∅) fun removed v _ => Id.run do
+    let some vadj := h[v]? | removed
+    if Array.size vadj ≤ 3 then
+      removed.insert v
+    else removed
+  h.fold (init := ∅) fun tot n ns =>
+    if n ∈ removed then
+      tot.erase n
+    else
+      tot.insert n (Array.filter (· ∉ removed) ns)
+
+/-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
+def part1 (dat : Array String) : Nat := Id.run do
+  let neighs := toNeighs dat
+  let mut inner := neighs
+  while 2 ≤ inner.size do
+    inner := consumeBoundary inner
+  inner.toArray[0]!.1
+
+#assert part1 atest == 6
+
+set_option trace.profiler true in solve 1 1591
+
+/-!
+#  Question 2
+-/
+
 def toAdjAndNeighs (dat : Array String) : HashMap Nat Nat × HashMap Nat (Array Nat) := Id.run do
   let mut (mat, neighs) := (∅, ∅)
   for d in dat do
@@ -143,42 +180,12 @@ def getDiags (h : HashMap Nat (Array Nat)) (v : Nat) : Array (HashSet Nat) := Id
   let dat := atest
   let dat ← IO.FS.lines input
   let (adj, neighs) := toAdjAndNeighs dat
-  --dbg_trace "Adj:"
-  --dbg_trace adj.toArray
-  --dbg_trace "\nNeighs:"
-  --dbg_trace neighs.size --toArray
-  --dbg_trace neighs.toArray
-  dbg_trace "6 {(getDiags neighs 6).map (HashSet.toArray)}"
-  dbg_trace "4 {(getDiags neighs 4).map (HashSet.toArray)}"
   let mut inner := neighs
   dbg_trace "inner size: {inner.size}"
-  let mut con := 0
-  while con ≤ 205 && 2 ≤ inner.size do
-    con := con + 1
-    let removed : HashSet Nat := inner.fold (init := ∅) fun removed v _ => Id.run do
-      let some vadj := inner[v]? | removed
-      if Array.size vadj ≤ 3 then
-        removed.insert v
-      else removed
-    inner := inner.fold (init := ∅) fun tot n ns =>
-      if n ∈ removed then
-        tot.erase n
-      else
-        tot.insert n (Array.filter (· ∉ removed) ns)
+  while 2 ≤ inner.size do
+    inner := consumeBoundary inner
     dbg_trace "inner size: {inner.size}"
   dbg_trace "inner: {inner.toArray}"
-
-/-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
-def part1 (dat : Array String) : Nat := sorry
---def part1 (dat : String) : Nat := sorry
-
---#assert part1 atest == ???
-
---set_option trace.profiler true in solve 1
-
-/-!
-#  Question 2
--/
 
 /-- `part2 dat` takes as input the input of the problem and returns the solution to part 2. -/
 def part2 (dat : Array String) : Nat := sorry
