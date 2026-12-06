@@ -177,16 +177,28 @@ def mkSquare (old : HashMap Nat pos) (h : HashMap Nat (Array Nat)) :
   dbg_trace ""
   --dbg_trace y.toArray
   let posToUnit : HashMap pos Nat := x.fold (init := ∅) fun tot n ns => tot.insert (ns) (n % 10)
-  let x : HashMap Nat pos := x.fold (init := ∅) fun tot n p => tot.insert n (rot p)
-  let x : HashMap Nat pos := x.fold (init := ∅) fun tot n p => tot.insert n (rot p)
-  let x : HashMap Nat pos := x.fold (init := ∅) fun tot n p => tot.insert n (rot p)
-  let x : HashMap Nat pos := x.fold (init := ∅) fun tot n p => tot.insert n (p + ((47,30) : pos) - x[1]!)
-  dbg_trace "\
-{x[1]?} should be {(47,30)}
-{x[2]?} should be {(29,59)}
-{x[3]?} should be {(56,35)}"
-  dbg_trace x[2026]?
-  draw <| drawHash posToUnit 43 44
+  let mut attempt := x
+  let Refl (ξ : HashMap Nat pos) : HashMap Nat pos :=
+    ξ.fold (init := ∅) fun tot n (p, q) => tot.insert n (q, p)
+  let Rot (ξ : HashMap Nat pos) : HashMap Nat pos :=
+    ξ.fold (init := ∅) fun tot n p => tot.insert n (rot p)
+  for j in [:2] do
+    dbg_trace "{j}"
+    attempt := Refl attempt
+    for i in [:4] do
+      dbg_trace "  {i}"
+      let x : HashMap Nat pos :=
+        attempt.fold (init := ∅) fun tot n p => tot.insert n (p + ((47,30) : pos) - attempt[1]!)
+      if x[2]? == some (29,59) && x[3]? == some (56,35) then
+        dbg_trace "Here we are: {x[2026]?}"
+        break
+      attempt := Rot attempt
+--  dbg_trace "\
+--{x[1]?} should be {(47,30)}
+--{x[2]?} should be {(29,59)}
+--{x[3]?} should be {(56,35)}"
+--  dbg_trace x[2026]?
+--  draw <| drawHash posToUnit 43 44
 
 
 #eval do
