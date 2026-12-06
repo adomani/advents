@@ -60,6 +60,20 @@ set_option trace.profiler true in solve 1 1591
 #  Question 2
 -/
 
+def input2 := "\
+The light with ID 1 goes at coordinates 47,30.
+The light with ID 2 goes at coordinates 29,59.
+The light with ID 3 goes at coordinates 56,35."
+
+/-- `ainput2` is the second input string for the problem, split into rows. -/
+def ainput2 := input2.lines.toStringArray
+
+def parse2 (dat : Array String) : HashMap Nat pos :=
+  dat.foldl (init := ∅) fun tot d =>
+    if let [id, x, y] := d.getInts then
+      tot.insert id.toNat (x, y)
+    else tot
+
 def toAdjAndNeighs (dat : Array String) : HashMap Nat Nat × HashMap Nat (Array Nat) := Id.run do
   let mut (mat, neighs) := (∅, ∅)
   for d in dat do
