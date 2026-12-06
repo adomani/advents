@@ -23,6 +23,151 @@ def test := "7-8
 /-- `atest` is the test string for the problem, split into rows. -/
 def atest := test.lines.toStringArray
 
+def toAdjAndNeighs (dat : Array String) : HashMap Nat Nat × HashMap Nat (Array Nat) := Id.run do
+  let mut (mat, neighs) := (∅, ∅)
+  for d in dat do
+    let v::vs := d.getNats | continue
+    for w in vs do
+      mat := (mat.insert v w).insert w v
+      neighs := neighs.alter v (·.getD #[] |>.push <| w)
+      neighs := neighs.alter w (·.getD #[] |>.push <| v)
+  return (mat, neighs)
+
+#eval 41 * 41
+
+def getSquares (h : HashMap Nat (Array Nat)) (v : Nat) : Array Nat := Id.run do
+  let some d1 := h[v]? | return #[]
+  let mut d2 : Array Nat := #[]
+  let mut threes : Array (Array Nat) := #[]
+  for w in d1 do
+    -- the neighbours of a neighbours of `v`
+    let some w1 := h[w]? | continue
+    -- we exclude `v` itself
+    let w1 := w1.erase v
+    threes := threes.push w1
+  let mut twos : Array Nat := #[]
+  let flat := threes.flatten.qsort
+  for t in [:flat.size - 1] do
+    let some a := flat[t]? | continue -- they both exist
+    let some b := flat[t+1]? | continue -- they both exist
+    if a == b then
+      twos := twos.push a
+    --continue
+  let edges : Array (Array Nat) :=
+    threes.foldl (init := #[]) fun ts n => ts.push (n.filter (· ∈ twos))
+  dbg_trace "\nTwos: {twos}"
+  dbg_trace "\nEdges: {edges}"
+  let some e1 := edges[0]? | return #[]
+  let #[a, b] := e1 | dbg_trace "exiting here"; return #[] -- maybe return `e1` instead?
+  let mut (left, right) : HashSet Nat × HashSet Nat := ({a}, {b})
+  for e in edges do
+    if a ∈ e then
+      right := right ∪ .ofArray (e.erase a)
+    if b ∈ e then
+      left := left ∪ .ofArray (e.erase b)
+  --let withA := edges.filterMap fun x => if a ∈ x then none else some x
+  --dbg_trace "withA: {withA}"
+  --let withB := edges.filterMap fun x => if b ∈ x then none else some x
+  --for x in withA do
+  --  if let #[g] := x then
+  --    right := right.insert g
+  --for x in withB do
+  --  if let #[g] := x then
+  --    left := left.insert g
+  --for t in edges do
+  --  let t0 := t[0]!
+  --  if t.size == 1 then
+  --    left := left.insert t0
+  --  else
+  --    let t1 := t[1]!
+  --    if t0 ∈ left then
+  --      right := right.insert t1
+  --    else if t0 ∈ right then
+  --      left := left.insert t1
+  --    else if t1 ∈ left then
+  --      right := right.insert t0
+  --    else if t1 ∈ right then
+  --      left := left.insert t0
+  --    else
+  --      left := left.insert t0
+  --      right := right.insert t1
+  dbg_trace "left: {left.toArray}"
+  dbg_trace "right: {right.toArray}"
+
+  --let diags : Array (HashSet Nat):= edges.foldl (init := ∅) fun tot n => match n with
+  --  | #[a, b] =>
+  --    let withA := tot.filter (a ∈ ·)
+  --    let withB := tot.filter (b ∈ ·)
+  --    tot
+  --  | _ => tot
+  return #[]
+
+
+
+def getDiags (h : HashMap Nat (Array Nat)) (v : Nat) : Array (HashSet Nat) := Id.run do
+  let some d1 := h[v]? | return #[]
+  let mut d2 : Array Nat := #[]
+  let mut threes : Array (Array Nat) := #[]
+  for w in d1 do
+    -- the neighbours of a neighbours of `v`
+    let some w1 := h[w]? | continue
+    -- we exclude `v` itself
+    let w1 := w1.erase v
+    threes := threes.push w1
+  let mut twos : Array Nat := #[]
+  let flat := threes.flatten.qsort
+  for t in [:flat.size - 1] do
+    let some a := flat[t]? | continue -- they both exist
+    let some b := flat[t+1]? | continue -- they both exist
+    if a == b then
+      twos := twos.push a
+    --continue
+  let edges : Array (Array Nat) :=
+    threes.foldl (init := #[]) fun ts n => ts.push (n.filter (· ∈ twos))
+  dbg_trace "\nTwos: {twos}"
+  dbg_trace "\nEdges: {edges}"
+  let some e1 := edges[0]? | return #[]
+  let #[a, b] := e1 | dbg_trace "exiting here"; return #[.ofArray e1] -- maybe return `e1` instead?
+  let mut (left, right) : HashSet Nat × HashSet Nat := ({a}, {b})
+  for e in edges do
+    if a ∈ e then
+      right := right ∪ .ofArray (e.erase a)
+    if b ∈ e then
+      left := left ∪ .ofArray (e.erase b)
+  dbg_trace "left: {left.toArray}"
+  dbg_trace "right: {right.toArray}"
+  #[left, right]
+
+
+#eval do
+  let dat := atest
+  let dat ← IO.FS.lines input
+  let (adj, neighs) := toAdjAndNeighs dat
+  --dbg_trace "Adj:"
+  --dbg_trace adj.toArray
+  --dbg_trace "\nNeighs:"
+  --dbg_trace neighs.size --toArray
+  --dbg_trace neighs.toArray
+  dbg_trace "6 {(getDiags neighs 6).map (HashSet.toArray)}"
+  dbg_trace "4 {(getDiags neighs 4).map (HashSet.toArray)}"
+  let mut inner := neighs
+  dbg_trace "inner size: {inner.size}"
+  let mut con := 0
+  while con ≤ 205 && 2 ≤ inner.size do
+    con := con + 1
+    let removed : HashSet Nat := inner.fold (init := ∅) fun removed v _ => Id.run do
+      let some vadj := inner[v]? | removed
+      if Array.size vadj ≤ 3 then
+        removed.insert v
+      else removed
+    inner := inner.fold (init := ∅) fun tot n ns =>
+      if n ∈ removed then
+        tot.erase n
+      else
+        tot.insert n (Array.filter (· ∉ removed) ns)
+    dbg_trace "inner size: {inner.size}"
+  dbg_trace "inner: {inner.toArray}"
+
 /-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
 def part1 (dat : Array String) : Nat := sorry
 --def part1 (dat : String) : Nat := sorry
