@@ -220,3 +220,39 @@ Report the sum of the distinct numbers that the screen can show after any number
 [Solution in Lean](day05.lean)
 
 ---
+
+#  [Day 7](https://adventofcode.com/2026/day/7)
+
+The input describes the positions of named points and we should locate some of them.
+
+####  Test
+
+<pre>
+A is at 10606,13707
+B is +17,-161 from A
+C is -91,+60 from D
+E is at 10379,13888
+G is +0,-0 from H
+SHOVEL is between F and C
+F is at 9960,13817
+D is between E and B
+</pre>
+
+Each line places a name at given coordinates, at a given offset from another name, or halfway
+between two other names.
+
+### Description
+
+#### Part 1
+
+Find the position of `SHOVEL`.
+
+#### Part 2
+
+Find the position of `X`.
+Some names are described by more than one line and others have no line of their own, so the
+positions have to be worked out from all the lines together.
+
+[Solution in Lean](day07.lean)
+
+---
