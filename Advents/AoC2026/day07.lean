@@ -190,7 +190,13 @@ def rowReduceIdx (mat : Array (Array Rat)) (ignoreAbove i : Nat) :
     return none
   -- the normalised row
   let row := mat[firstNonzero]!.map (· / val)
-  mat := (mat.eraseIdx! firstNonzero).map fun r => if r[i]! == 0 then r else r - r[i]! * row
+  -- We only `modify` the entries that really change, namely the ones where `row` is non-zero
+  let nz := (Array.range row.size).filterMap fun (x : Nat) =>
+    if row[x]! != 0 then some (x, row[x]!) else none
+  mat := (mat.eraseIdx! firstNonzero).map fun r =>
+    let c := r[i]!
+    if c == 0 then r else
+    nz.foldl (init := r) fun entry (idx, v) => entry.modify idx (· - c * v)
   mat := mat.insertIdx! firstNonzero row
   return some mat
 
@@ -222,8 +228,6 @@ def part2 (dat : Array String) : pos := Id.run do
     some (r.drop (r.size - 2)) else none
   let res : pos := (ans[0]![0]!.num, ans[0]![1]!.num)
   return res
-
---#assert part2 atest == ???
 
 set_option trace.profiler true in solve 2 (17818, 10125)
 
