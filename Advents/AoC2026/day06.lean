@@ -97,21 +97,14 @@ def corners (h : HashMap Nat (Array Nat)) : Array Nat :=
   h.fold (init := #[]) fun tot n ns => if ns.size ≤ 2 then tot.push n else tot
 
 /--
-`opps p q` is the array of the cells that are adjacent to both `p` and `q`.
-In particular, `opps p p` is the array of the four cells adjacent to `p`.
--/
-def opps (p q : pos) : Array pos :=
-  let vp := #[(1, 0), (-1, 0), (0, 1), (0, -1)].map (· + p)
-  let vq := #[(1, 0), (-1, 0), (0, 1), (0, -1)].map (· + q)
-  vp.filter (· ∈ vq)
-
-/--
 `mkSquare h` assigns integer coordinates to the lights of `h`, assuming that `h` is a square grid,
 so that neighbouring lights end up in adjacent cells.
 
-It first walks along the boundary, starting from a corner and turning at each corner.
-Then it repeatedly places each light with at least two placed neighbours in the free cell that is
-adjacent to all of them.
+It first walks along the boundary, starting from a corner and turning at each corner by `rot`,
+so that the inside of the square is in direction `rot cdir` from each light, where `cdir` is the
+direction of the walk.
+Then it fills in the square one ring at a time: once a ring is placed, the only unplaced neighbour
+of each of its non-corner lights is the one just inside it, in the same inward direction.
 -/
 def mkSquare (h : HashMap Nat (Array Nat)) : HashMap Nat pos := Id.run do
   let c := (corners h)[0]!
@@ -121,10 +114,13 @@ def mkSquare (h : HashMap Nat (Array Nat)) : HashMap Nat pos := Id.run do
   let mut hnew := h.erase c
   let mut past := c
   let mut curr := a
+  -- the lights of the current ring, each with the direction pointing inwards
+  let mut ring : Array (Nat × pos) := #[]
   -- walk along the boundary, until we get back to `c`
   while hnew.contains curr do
     let some ns := hnew[curr]? | break
     let some p := new[curr]? | break
+    ring := ring.push (curr, rot cdir)
     hnew := hnew.erase curr
     let next := (ns.filter fun v => v != past && (hnew[v]?.getD #[]).size ≤ 3)[0]!
     past := curr
@@ -132,19 +128,16 @@ def mkSquare (h : HashMap Nat (Array Nat)) : HashMap Nat pos := Id.run do
     new := new.insert curr (p + cdir)
     if let some neighs := h[curr]? then
       if neighs.size == 2 then cdir := rot cdir
-  -- place the remaining lights
-  repeat
-    let occupied : HashSet pos := new.fold (init := ∅) fun s _ p => s.insert p
-    let newlyPlaced : HashMap Nat pos := hnew.fold (init := ∅) fun tot n ns => Id.run do
-      if n ∈ new then return tot
-      let neighsPos := ns.filterMap (new[·]?)
-      if neighsPos.size < 2 then return tot
-      -- the cells adjacent to *every* placed neighbour
-      let cands := neighsPos.foldl (init := opps neighsPos[0]! neighsPos[1]!)
-        fun c q => c.filter (opps q q).contains
-      tot.insert n (cands.filter (· ∉ occupied))[0]!
-    if newlyPlaced.isEmpty then break
-    new := new ∪ newlyPlaced
+  -- each light of the current ring places its unplaced neighbours one step inwards
+  while !ring.isEmpty do
+    let mut nextRing := #[]
+    for (v, d) in ring do
+      let some p := new[v]? | continue
+      for w in h[v]?.getD #[] do
+        if !new.contains w then
+          new := new.insert w (p + d)
+          nextRing := nextRing.push (w, d)
+    ring := nextRing
   return new
 
 /-- `mapPos f ξ` applies `f` to every position in `ξ`. -/
