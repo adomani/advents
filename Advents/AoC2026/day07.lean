@@ -131,11 +131,6 @@ def reduceAts (ats : HashMap String pos) (froms : Array (String × pos × String
     ats := newAts
     froms := newFroms
     betweens := newBetweens
-    --dbg_trace "(ats, froms, betweens) = ({ats.size}, {froms.size}, {betweens.size})"
-    --if ats.contains "SHOVEL" then
-    --  dbg_trace "SHOVEL: {ats["SHOVEL"]!}"
-    --if ats.contains "NBG" then
-    --  dbg_trace "NBG: {ats["NBG"]!}"
   return (froms, betweens)
 
 def getNames (ats : HashMap String pos) (froms : Array (String × pos × String))
@@ -150,22 +145,21 @@ def getNames (ats : HashMap String pos) (froms : Array (String × pos × String)
   names
 
 def mkMatrix (names : HashMap String Nat) (ats : HashMap String pos)
-    (froms : Array (String × pos × String)) (betweens : Array (String × String × String)) (c : Bool) :
+    (froms : Array (String × pos × String)) (betweens : Array (String × String × String)) :
     Array (Array Rat) := Id.run do
-  let coordinate (p : pos) := if c then p.1 else p.2
   let ns := names.size
-  let mut mat := Array.replicate (ats.size + froms.size + betweens.size) (Array.replicate (ns + 1) (0 : Rat))
+  let mut mat := Array.replicate (ats.size + froms.size + betweens.size) (Array.replicate (ns + 2) (0 : Rat))
   let mut con := 0
   for (s, p) in ats do
     mat := mat.modify con fun row => Id.run do
       let some pos := names[s]? | panic! s!"Non-existing name {s} in row {con}"
-      (row.modify pos (· + 1)).modify ns (· + coordinate p)
+      ((row.modify pos (· + 1)).modify ns (· + p.1)).modify (ns + 1) (· + p.2)
     con := con + 1
   for (s1, p, s2) in froms do
     mat := mat.modify con fun row => Id.run do
       let some pos1 := names[s1]? | panic! s!"Non-existing name {s1} in row {con}"
       let some pos2 := names[s2]? | panic! s!"Non-existing name {s2} in row {con}"
-      ((row.modify pos1 (· + 1)).modify pos2 (· - 1)).modify ns (· + coordinate p)
+      (((row.modify pos1 (· + 1)).modify pos2 (· - 1)).modify ns (· + p.1)).modify (ns + 1) (· + p.2)
     con := con + 1
   for (s1, s2, s3) in betweens do
     mat := mat.modify con fun row => Id.run do
@@ -194,7 +188,6 @@ def rowReduceIdx (mat : Array (Array Rat)) (ignoreAbove i : Nat) :
       break
   if val == 0 then
     return none
-  --dbg_trace "j = {firstNonzero} with ignoreAbove = {ignoreAbove}"
   -- the normalised row
   let row := mat[firstNonzero]!.map (· / val)
   mat := (mat.eraseIdx! firstNonzero).map fun r => if r[i]! == 0 then r else r - r[i]! * row
@@ -219,17 +212,15 @@ def rowReduce (mat : Array (Array Rat)) : Array (Array Rat) := Id.run do
 /-- `part2 dat` takes as input the input of the problem and returns the solution to part 2. -/
 def part2 (dat : Array String) : pos := Id.run do
   let tgt := "X"
-  let mut ans : Array Rat := #[]
   let (ats, froms, betweens) := mkAtFromBetween dat
   let names := getNames ats froms betweens
   let names : HashMap String Nat := names.fold (init := ∅) fun tot n => tot.insert n tot.size
   let tgtIdx := names[tgt]!
-  for first? in [true, false] do
-    let mat := mkMatrix names ats froms betweens first?
-    let mat := rowReduce mat
-    let rightRows := mat.filterMap fun r => if r[tgtIdx]? != some 0 then Array.back? r else none
-    ans := ans ++ rightRows
-  let res : pos := (ans[0]!.num, ans[1]!.num)
+  let mat := mkMatrix names ats froms betweens
+  let mat := rowReduce mat
+  let ans := mat.filterMap fun r => if r[tgtIdx]? != some 0 then
+    some (r.drop (r.size - 2)) else none
+  let res : pos := (ans[0]![0]!.num, ans[0]![1]!.num)
   return res
 
 --#assert part2 atest == ???
