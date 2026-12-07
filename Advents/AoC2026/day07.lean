@@ -29,14 +29,6 @@ def toStarts (dat : Array String) : HashMap String String :=
     let sa := (x.split " is ").toStringArray
     tot.insert sa[0]! sa[1]!
 
-def getDirectReplacements (dat : Array String) : HashMap String String :=
-  dat.foldl (init := ∅) fun tot x =>
-    let sa := (x.split " is ").toStringArray
-    if sa[1]!.startsWith "at " then
-      tot.insert sa[0]! (sa[1]!.drop 3).toString
-    else
-      tot
-
 partial def parses (starts : HashMap String String) (t : String) : pos := Id.run do
   let some s := starts[t]? | return (0, 0)
   match (s.split ' ').toStringArray with
@@ -64,28 +56,6 @@ solve 1 (19379, 10762)
 #  Question 2
 -/
 
-def toAt? (s : String × String × String) : Option (String × pos) := Id.run do
-  let (A, B, C) := s
-  let Ai := A.getInts
-  let Bi := B.getInts
-  let Ci := C.getInts
-  if (Ai ++ Bi ++ Ci).length != 4 then
-    return none
-  if Ai.isEmpty then
-    let b1::b2::[] := Bi | return none
-    let c1::c2::[] := Ci | return none
-    return some (A, ((b1 + c1) / 2, (b2 + c2) / 2))
-  else
-    let a1::a2::[] := Ai | return none
-    if Bi.isEmpty then
-      let c1::c2::[] := Ci | return none
-      return some (B, (2 * a1 - c1, 2 * a2 - c2))
-    else if Ci.isEmpty then
-      let b1::b2::[] := Bi | return none
-      return some (C, (2 * a1 - b1, 2 * a2 - b2))
-    else
-    return none
-
 def mkAtFromBetween (dat : Array String) :
     HashMap String pos × Array (String × pos × String) × Array (String × String × String) :=
   dat.foldl (init := default) fun (ats, froms, betweens) x =>
@@ -94,72 +64,41 @@ def mkAtFromBetween (dat : Array String) :
     let s := sa[1]!
     match (s.split ' ').toStringArray with
       | #["at", loc] => Id.run do
-        let x::y::[] := loc.getInts | return default
+        let x::y::[] := loc.getInts | return (ats, froms, betweens)
         (ats.insert start (x, y), froms, betweens)
       | #[diff, "from", B] => Id.run do
-        let x::y::[] := diff.getInts | return default
+        let x::y::[] := diff.getInts | return (ats, froms, betweens)
         (ats, froms.push (start, ((x, y), B)), betweens)
       | #["between", B, "and", C] =>
         (ats, froms, betweens.push (start, B, C))
-      | _ => dbg_trace "no match"; default
-
-def reduceAts (ats : HashMap String pos) (froms : Array (String × pos × String))
-    (betweens : Array (String × String × String)) :
-    Array (String × pos × String) × Array (String × String × String) := Id.run do
-  let mut ats := ats
-  let mut froms := froms
-  let mut betweens := betweens
-  while !ats.isEmpty do
-    let mut newAts : HashMap String pos := ∅
-    let mut newFroms : Array (String × pos × String) := froms
-    for (n2, v2, B) in froms do
-      if let some v := ats[n2]? then
-        newAts := newAts.insert B (v - v2)
-        newFroms := newFroms.erase (n2, v2, B)
-      else if let some v := ats[B]? then
-        newAts := newAts.insert n2 (v + v2)
-        newFroms := newFroms.erase (n2, v2, B)
-    let mut newBetweens : Array (String × String × String) := #[]
-    for (A, B, C) in betweens do
-      let newA := if let some v := ats[A]? then s!"{v}" else A
-      let newB := if let some v := ats[B]? then s!"{v}" else B
-      let newC := if let some v := ats[C]? then s!"{v}" else C
-      if let some (n, v) := toAt? (newA, newB, newC) then
-        newAts := newAts.insert n v
-      else
-        newBetweens := newBetweens.push (newA, newB, newC)
-    ats := newAts
-    froms := newFroms
-    betweens := newBetweens
-  return (froms, betweens)
+      | _ => dbg_trace "no match"; (ats, froms, betweens)
 
 def getNames (ats : HashMap String pos) (froms : Array (String × pos × String))
     (betweens : Array (String × String × String)) : HashSet String :=
   let names := ats.fold (init := ∅) fun tot n _ => tot.insert n
   let names : HashSet String := froms.foldl (init := names) fun tot (n, _, m) =>
-    let ns := #[n, m].filterMap fun x => if x.getInts.isEmpty then some x else none
-    tot ∪ .ofArray ns
+    tot ∪ .ofArray #[n, m]
   let names := betweens.foldl (init := names) fun tot (n, m, o) =>
-    let ns := #[n, m, o].filterMap fun x => if x.getInts.isEmpty then some x else none
-    tot ∪ .ofArray ns
+    tot ∪ .ofArray #[n, m, o]
   names
 
 def mkMatrix (names : HashMap String Nat) (ats : HashMap String pos)
     (froms : Array (String × pos × String)) (betweens : Array (String × String × String)) :
     Array (Array Rat) := Id.run do
   let ns := names.size
-  let mut mat := Array.replicate (ats.size + froms.size + betweens.size) (Array.replicate (ns + 2) (0 : Rat))
+  let mut mat :=
+    Array.replicate (ats.size + froms.size + betweens.size) (Array.replicate (ns + 2) (0 : Rat))
   let mut con := 0
   for (s, p) in ats do
     mat := mat.modify con fun row => Id.run do
       let some pos := names[s]? | panic! s!"Non-existing name {s} in row {con}"
       ((row.modify pos (· + 1)).modify ns (· + p.1)).modify (ns + 1) (· + p.2)
     con := con + 1
-  for (s1, p, s2) in froms do
+  for (s1, (p1, p2), s2) in froms do
     mat := mat.modify con fun row => Id.run do
       let some pos1 := names[s1]? | panic! s!"Non-existing name {s1} in row {con}"
       let some pos2 := names[s2]? | panic! s!"Non-existing name {s2} in row {con}"
-      (((row.modify pos1 (· + 1)).modify pos2 (· - 1)).modify ns (· + p.1)).modify (ns + 1) (· + p.2)
+      (((row.modify pos1 (· + 1)).modify pos2 (· - 1)).modify ns (· + p1)).modify (ns + 1) (· + p2)
     con := con + 1
   for (s1, s2, s3) in betweens do
     mat := mat.modify con fun row => Id.run do
@@ -169,12 +108,6 @@ def mkMatrix (names : HashMap String Nat) (ats : HashMap String pos)
       ((row.modify pos1 (· + 2)).modify pos2 (· - 1)).modify pos3 (· - 1)
     con := con + 1
   return mat
-
-local instance : Sub (Array Rat) where
-  sub a b := a.zipWith (· - ·) b
-
-local instance : HMul Rat (Array Rat) (Array Rat) where
-  hMul a r := r.map (a * ·)
 
 def rowReduceIdx (mat : Array (Array Rat)) (ignoreAbove i : Nat) :
     Option (Array (Array Rat)) := Id.run do
@@ -229,6 +162,6 @@ def part2 (dat : Array String) : pos := Id.run do
   let res : pos := (ans[0]![0]!.num, ans[0]![1]!.num)
   return res
 
-set_option trace.profiler true in solve 2 (17818, 10125)
+solve 2 (17818, 10125)
 
 end AoC2026_Day07
