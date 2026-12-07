@@ -149,14 +149,44 @@ def getNames (ats : HashMap String pos) (froms : Array (String × pos × String)
     tot ∪ .ofArray ns
   names
 
+def mkMatrix (ats : HashMap String pos) (froms : Array (String × pos × String))
+    (betweens : Array (String × String × String)) :
+    Array (Array Rat) := Id.run do
+  let names := getNames ats froms betweens
+  let names : HashMap String Nat := names.fold (init := ∅) fun tot n => tot.insert n tot.size
+  let ns := names.size
+  let mut mat := Array.replicate (ats.size + froms.size + betweens.size) (Array.replicate (ns + 1) (0 : Rat))
+  let mut con := 0
+  for (s, p) in ats do
+    mat := mat.modify con fun row => Id.run do
+      let some pos := names[s]? | panic! s!"Non-existing name {s} in row {con}"
+      (row.modify pos (· + 1)).modify ns (· + p.1)
+    con := con + 1
+  for (s1, p, s2) in froms do
+    mat := mat.modify con fun row => Id.run do
+      let some pos1 := names[s1]? | panic! s!"Non-existing name {s1} in row {con}"
+      let some pos2 := names[s2]? | panic! s!"Non-existing name {s2} in row {con}"
+      ((row.modify pos1 (· + 1)).modify pos2 (· - 1)).modify ns (· + p.1)
+    con := con + 1
+  for (s1, s2, s3) in betweens do
+    mat := mat.modify con fun row => Id.run do
+      let some pos1 := names[s1]? | panic! s!"Non-existing name {s1} in row {con}"
+      let some pos2 := names[s2]? | panic! s!"Non-existing name {s2} in row {con}"
+      let some pos3 := names[s3]? | panic! s!"Non-existing name {s3} in row {con}"
+      ((row.modify pos1 (· + 2)).modify pos2 (· - 1)).modify pos3 (· - 1)
+    con := con + 1
+  return mat
+
 #eval do
-  let dat := atest
   let dat ← IO.FS.lines input
+  let dat := atest
   let (ats, froms, betweens) := mkAtFromBetween dat
   dbg_trace "(ats, froms, betweens) = ({ats.size}, {froms.size}, {betweens.size})"
-  let (froms, betweens) := reduceAts ats froms betweens
+  --let (froms, betweens) := reduceAts ats froms betweens
   --let ats : HashMap String pos := ∅
   let names := getNames ats froms betweens
+  dbg_trace ("\n".intercalate ((mkMatrix ats froms betweens).map (s!"{·}")).toList)
+#exit
 --/-
   dbg_trace "names = {names.size}: {"\n".intercalate (names.toList.map (s!"{·}"))}"
   let mut start := "X"
