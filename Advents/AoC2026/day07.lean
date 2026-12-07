@@ -79,10 +79,10 @@ def toAt? (s : String × String × String) : Option (String × pos) := Id.run do
     let a1::a2::[] := Ai | return none
     if Bi.isEmpty then
       let c1::c2::[] := Ci | return none
-      return some (B, ((a1 - c1) / 2, (a2 - c2) / 2))
+      return some (B, (2 * a1 - c1, 2 * a2 - c2))
     else if Ci.isEmpty then
       let b1::b2::[] := Bi | return none
-      return some (C, ((a1 - b1) / 2, (a2 - b2) / 2))
+      return some (C, (2 * a1 - b1, 2 * a2 - b2))
     else
     return none
 
@@ -131,7 +131,23 @@ def reduceAts (ats : HashMap String pos) (froms : Array (String × pos × String
     ats := newAts
     froms := newFroms
     betweens := newBetweens
+    --dbg_trace "(ats, froms, betweens) = ({ats.size}, {froms.size}, {betweens.size})"
+    --if ats.contains "SHOVEL" then
+    --  dbg_trace "SHOVEL: {ats["SHOVEL"]!}"
+    --if ats.contains "NBG" then
+    --  dbg_trace "NBG: {ats["NBG"]!}"
   return (froms, betweens)
+
+def getNames (ats : HashMap String pos) (froms : Array (String × pos × String))
+    (betweens : Array (String × String × String)) : HashSet String :=
+  let names := ats.fold (init := ∅) fun tot n _ => tot.insert n
+  let names : HashSet String := froms.foldl (init := names) fun tot (n, _, m) =>
+    let ns := #[n, m].filterMap fun x => if x.getInts.isEmpty then some x else none
+    tot ∪ .ofArray ns
+  let names := betweens.foldl (init := names) fun tot (n, m, o) =>
+    let ns := #[n, m, o].filterMap fun x => if x.getInts.isEmpty then some x else none
+    tot ∪ .ofArray ns
+  names
 
 #eval do
   let dat := atest
@@ -139,14 +155,9 @@ def reduceAts (ats : HashMap String pos) (froms : Array (String × pos × String
   let (ats, froms, betweens) := mkAtFromBetween dat
   dbg_trace "(ats, froms, betweens) = ({ats.size}, {froms.size}, {betweens.size})"
   let (froms, betweens) := reduceAts ats froms betweens
-
-/-
-  let names : HashSet String := froms.foldl (init := ∅) fun tot ((n, _, m) : String × pos × String) =>
-    let ns : Array String := #[n, m].filterMap (fun x => if (String.getInts x).isEmpty then some x else none)
-    tot ∪ .ofArray ns
-  let names : HashSet String := betweens.foldl (init := names) fun tot ((n, m, o) : String × String × String) =>
-    let ns : Array String := #[n, m, o].filterMap (fun x => if (String.getInts x).isEmpty then some x else none)
-    tot ∪ .ofArray ns
+  --let ats : HashMap String pos := ∅
+  let names := getNames ats froms betweens
+--/-
   dbg_trace "names = {names.size}: {"\n".intercalate (names.toList.map (s!"{·}"))}"
   let mut start := "X"
   let mut layer : HashMap String Nat := {(start, 0)}
@@ -161,7 +172,7 @@ def reduceAts (ats : HashMap String pos) (froms : Array (String × pos × String
     --for (n, m, o) in betweens do
     --  layer := ((layer.insert (n, i)).insert (m, i)).insert (o, i)
     dbg_trace "layer = {layer.size}: {"\n".intercalate (layer.toList.map (s!"{·}"))}"
--/
+--/
   dbg_trace "{"\n".intercalate (betweens.map (s!"{·}")).toList}"
   dbg_trace "{"\n".intercalate (froms.map (s!"{·}")).toList}"
 
