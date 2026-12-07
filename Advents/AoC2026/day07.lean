@@ -36,6 +36,14 @@ def toStarts (dat : Array String) : HashMap String String :=
     else
       tot.insert sa[0]! sa[1]!
 
+def getDirectReplacements (dat : Array String) : HashMap String String :=
+  dat.foldl (init := ∅) fun tot x =>
+    let sa := (x.split " is ").toStringArray
+    if sa[1]!.startsWith "at " then
+      tot.insert sa[0]! (sa[1]!.drop 3).toString
+    else
+      tot
+
 partial def parses (starts : HashMap String String) (t : String) : pos := Id.run do
   let some s := starts[t]? | return (0, 0)
   match (s.split ' ').toStringArray with
@@ -63,14 +71,104 @@ solve 1 (19379, 10762)
 #  Question 2
 -/
 
+def toAt? (s : String × String × String) : Option (String × pos) := Id.run do
+  let (A, B, C) := s
+  let Ai := A.getInts
+  let Bi := B.getInts
+  let Ci := C.getInts
+  if (Ai ++ Bi ++ Ci).length != 4 then
+    return none
+  if Ai.isEmpty then
+    let b1::b2::[] := Bi | return none
+    let c1::c2::[] := Ci | return none
+    return some (A, ((b1 + c1) / 2, (b2 + c2) / 2))
+  else
+    let a1::a2::[] := Ai | return none
+    if Bi.isEmpty then
+      let c1::c2::[] := Ci | return none
+      return some (B, ((a1 - c1) / 2, (a2 - c2) / 2))
+    else if Ci.isEmpty then
+      let b1::b2::[] := Bi | return none
+      return some (C, ((a1 - b1) / 2, (a2 - b2) / 2))
+    else
+    return none
+
 #eval do
   let dat := atest
   let dat ← IO.FS.lines input
+  let mut (ats, froms, betweens) :
+      HashMap String pos × Array (String × pos × String) × Array (String × String × String) :=
+    dat.foldl (init := default) fun (ats, froms, betweens) x =>
+      let sa := (String.split x " is ").toStringArray
+      let start := sa[0]!
+      let s := sa[1]!
+      match (s.split ' ').toStringArray with
+        | #["at", loc] => Id.run do
+          let x::y::[] := loc.getInts | return default
+          (ats.insert start (x, y), froms, betweens)
+        | #[diff, "from", B] => Id.run do
+          let x::y::[] := diff.getInts | return default
+          (ats, froms.push (start, ((x, y), B)), betweens)
+        | #["between", B, "and", C] =>
+          (ats, froms, betweens.push (start, B, C))
+        | _ => dbg_trace "no match"; default
+  dbg_trace "(ats, froms, betweens) = ({ats.size}, {froms.size}, {betweens.size})"
+  while !ats.isEmpty do
+    let mut newAts : HashMap String pos := ∅
+    let mut newFroms : Array (String × pos × String) := froms
+    for (n2, v2, B) in froms do
+      if let some v := ats[n2]? then
+        newAts := newAts.insert B (v - v2)
+        newFroms := newFroms.erase (n2, v2, B)
+      else if let some v := ats[B]? then
+        newAts := newAts.insert n2 (v + v2)
+        newFroms := newFroms.erase (n2, v2, B)
+    let mut newBetweens : Array (String × String × String) := #[]
+    for (A, B, C) in betweens do
+      let newA := if let some v := ats[A]? then s!"{v}" else A
+      let newB := if let some v := ats[B]? then s!"{v}" else B
+      let newC := if let some v := ats[C]? then s!"{v}" else C
+      if let some (n, v) := toAt? (newA, newB, newC) then
+        newAts := newAts.insert n v
+      else
+      --dbg_trace "A: {A} -> {newA}, B: {B} -> {newB}, C: {C} -> {newC} --- {toAt? (newA, newB, newC)}"
+        newBetweens := newBetweens.push (newA, newB, newC)
+    ats := newAts
+    froms := newFroms
+    betweens := newBetweens
+    dbg_trace "(ats, froms, betweens) = ({ats.size}, {froms.size}, {betweens.size})"
+    if ats.contains "SHOVEL" then
+      dbg_trace "SHOVEL: {ats["SHOVEL"]!}"
+    if ats.contains "NBG" then
+      dbg_trace "NBG: {ats["NBG"]!}"
+  dbg_trace "{"\n".intercalate (betweens.map (s!"{·}")).toList}"
+  dbg_trace "{"\n".intercalate (froms.map (s!"{·}")).toList}"
+
+#exit
+  let repls := getDirectReplacements dat
+  let replAts : HashSet String := repls.fold (init := .ofArray dat) fun tot n v =>
+    tot.fold (init := ∅) fun tot2 x => tot2.insert (String.replace x n v)
+
+  dbg_trace "{replAts.size}:\n{"\n".intercalate replAts.toList}"
+  dbg_trace "{repls.size}: {repls.toArray}"
+#exit
+  for d in dat do
+
+    continue
   let starts := toStarts dat
   --let starts := (((starts.erase "X").erase "GWSP").erase "NGNWH")
   --dbg_trace parses starts "A"
   dbg_trace parses starts "X"
   --dbg_trace parses starts "NBG"
+
+
+example (x z y : Nat) (hy : y = 1) (h2 : y = z - 0) (h : 2 * x = z + y) : x = 1 := by
+  grind
+
+
+
+
+
 #exit
   let mut f (_ : String ) : pos := (0, 0)
   let dat := atest
