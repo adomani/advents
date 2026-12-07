@@ -27,7 +27,14 @@ def atest := test.lines.toStringArray
 def toStarts (dat : Array String) : HashMap String String :=
   dat.foldl (init := ∅) fun tot x =>
     let sa := (x.split " is ").toStringArray
-    tot.insert sa[0]! sa[1]!
+    if tot.contains sa[0]! then
+      dbg_trace "{sa[0]!} is repeated: {sa[1]!.takeWhile (!·.isWhitespace)}, current: {tot[sa[0]!]!}"
+      if sa[1]!.startsWith "is at" then
+        tot.insert sa[0]! sa[1]!
+      else
+        tot
+    else
+      tot.insert sa[0]! sa[1]!
 
 partial def parses (starts : HashMap String String) (t : String) : pos := Id.run do
   let some s := starts[t]? | return (0, 0)
@@ -62,7 +69,7 @@ solve 1 (19379, 10762)
   let starts := toStarts dat
   --let starts := (((starts.erase "X").erase "GWSP").erase "NGNWH")
   --dbg_trace parses starts "A"
-  dbg_trace parses starts "SHOVEL"
+  dbg_trace parses starts "X"
   --dbg_trace parses starts "NBG"
 #exit
   let mut f (_ : String ) : pos := (0, 0)
