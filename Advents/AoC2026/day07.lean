@@ -149,24 +149,23 @@ def getNames (ats : HashMap String pos) (froms : Array (String × pos × String)
     tot ∪ .ofArray ns
   names
 
-def mkMatrix (ats : HashMap String pos) (froms : Array (String × pos × String))
-    (betweens : Array (String × String × String)) :
+def mkMatrix (names : HashMap String Nat) (ats : HashMap String pos)
+    (froms : Array (String × pos × String)) (betweens : Array (String × String × String)) (c : Bool) :
     Array (Array Rat) := Id.run do
-  let names := getNames ats froms betweens
-  let names : HashMap String Nat := names.fold (init := ∅) fun tot n => tot.insert n tot.size
+  let coordinate (p : pos) := if c then p.1 else p.2
   let ns := names.size
   let mut mat := Array.replicate (ats.size + froms.size + betweens.size) (Array.replicate (ns + 1) (0 : Rat))
   let mut con := 0
   for (s, p) in ats do
     mat := mat.modify con fun row => Id.run do
       let some pos := names[s]? | panic! s!"Non-existing name {s} in row {con}"
-      (row.modify pos (· + 1)).modify ns (· + p.1)
+      (row.modify pos (· + 1)).modify ns (· + coordinate p)
     con := con + 1
   for (s1, p, s2) in froms do
     mat := mat.modify con fun row => Id.run do
       let some pos1 := names[s1]? | panic! s!"Non-existing name {s1} in row {con}"
       let some pos2 := names[s2]? | panic! s!"Non-existing name {s2} in row {con}"
-      ((row.modify pos1 (· + 1)).modify pos2 (· - 1)).modify ns (· + p.1)
+      ((row.modify pos1 (· + 1)).modify pos2 (· - 1)).modify ns (· + coordinate p)
     con := con + 1
   for (s1, s2, s3) in betweens do
     mat := mat.modify con fun row => Id.run do
@@ -202,27 +201,53 @@ def rowReduceIdx (mat : Array (Array Rat)) (ignoreAbove i : Nat) :
   mat := mat.insertIdx! firstNonzero row
   return some mat
 
-#eval do
-  let dat := atest
-  let dat ← IO.FS.lines input
-  let (ats, froms, betweens) := mkAtFromBetween dat
-  let mut mat := mkMatrix ats froms betweens
+def rowReduce (mat : Array (Array Rat)) : Array (Array Rat) := Id.run do
+  let mut mat := mat
   let mut currRow := 0
   while _ : currRow < mat.size do
     let row := mat[currRow]
     let mut idx? : Option Nat := none
     for i in [:row.size] do
-      --dbg_trace (currRow, i)
       if row[i]? != some 0 then
         idx? := some i
         break
     if let some idx := idx? then
       mat := (rowReduceIdx mat currRow idx).get!
-      --dbg_trace s!"{(currRow, idx)}\n" ++ "\n".intercalate (mat.map (s!"{·}")).toList ++ "\n"
     currRow := currRow + 1
-  dbg_trace s!"{(currRow)}\n" ++ "\n".intercalate (mat.map (s!"{·}")).toList ++ "\n"
+  return mat
 
-#exit
+/-- `part2 dat` takes as input the input of the problem and returns the solution to part 2. -/
+def part2 (dat : Array String) : Nat := sorry
+--def part2 (dat : String) : Nat :=
+
+--#assert part2 atest == ???
+
+--set_option trace.profiler true in solve 2
+
+--end AoC2026_Day07
+
+#eval do
+  let tgt := "X"
+  let mut ans : Array Rat := #[]
+  for first? in [true, false] do
+    let dat := atest
+    let dat ← IO.FS.lines input
+    let (ats, froms, betweens) := mkAtFromBetween dat
+    let names := getNames ats froms betweens
+    let names : HashMap String Nat := names.fold (init := ∅) fun tot n => tot.insert n tot.size
+    let mat := mkMatrix names ats froms betweens first?
+    let mat := rowReduce mat
+    let tgtIdx := names[tgt]!
+    let rightRows := mat.filterMap fun r => if r[tgtIdx]? != some 0 then Array.back? r else none
+    ans := ans ++ rightRows
+  let res : pos := (ans[0]!.num, ans[1]!.num)
+  dbg_trace res
+    --dbg_trace (tgtIdx, rightRows)
+  --dbg_trace mat[tgtIdx]!.filter (· != 0)
+  --dbg_trace s!"{(currRow)}\n" ++ "\n".intercalate (mat.map (s!"{·}")).toList ++ "\n"
+-- 19232,10693
+#exit -- 19883,10885
+-- 17818,10125
   let m := rowReduceIdx mat 0 4
   if let some m := m then
     dbg_trace ("m\n" ++ "\n".intercalate (m.map (s!"{·}")).toList ++ "\n")
@@ -299,13 +324,3 @@ partial def parse (dat : Array String) : String → pos := Id.run do
     match d.split ' ' with
     | _ => default
   return f
-
-/-- `part2 dat` takes as input the input of the problem and returns the solution to part 2. -/
-def part2 (dat : Array String) : Nat := sorry
---def part2 (dat : String) : Nat :=
-
---#assert part2 atest == ???
-
---set_option trace.profiler true in solve 2
-
-end AoC2026_Day07
