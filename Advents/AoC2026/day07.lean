@@ -109,29 +109,19 @@ def mkMatrix (names : HashMap String Nat) (ats : HashMap String pos)
     con := con + 1
   return mat
 
-def rowReduceIdx (mat : Array (Array Rat)) (ignoreAbove i : Nat) :
-    Option (Array (Array Rat)) := Id.run do
-  let mut mat := mat
-  let mut firstNonzero := ignoreAbove
-  let mut val := 0
-  for j in [ignoreAbove:mat.size] do
-    val := mat[j]![i]!
-    if val != 0 then
-      firstNonzero := j
-      break
-  if val == 0 then
-    return none
+/-- `rowReduceIdx mat p i` uses row `p` of `mat` as a pivot. The entry of row `p` in column `i`
+must be non-zero. Row `p` is scaled so that this entry is `1`, and column `i` is cleared
+in every other row. -/
+def rowReduceIdx (mat : Array (Array Rat)) (p i : Nat) : Array (Array Rat) :=
   -- the normalised row
-  let row := mat[firstNonzero]!.map (· / val)
+  let row := mat[p]!.map (· / mat[p]![i]!)
   -- We only `modify` the entries that really change, namely the ones where `row` is non-zero
   let nz := (Array.range row.size).filterMap fun (x : Nat) =>
     if row[x]! != 0 then some (x, row[x]!) else none
-  mat := (mat.eraseIdx! firstNonzero).map fun r =>
+  mat.mapIdx fun k r =>
     let c := r[i]!
-    if c == 0 then r else
+    if k == p then row else if c == 0 then r else
     nz.foldl (init := r) fun entry (idx, v) => entry.modify idx (· - c * v)
-  mat := mat.insertIdx! firstNonzero row
-  return some mat
 
 def rowReduce (mat : Array (Array Rat)) : Array (Array Rat) := Id.run do
   let mut mat := mat
@@ -144,7 +134,7 @@ def rowReduce (mat : Array (Array Rat)) : Array (Array Rat) := Id.run do
         idx? := some i
         break
     if let some idx := idx? then
-      mat := (rowReduceIdx mat currRow idx).get!
+      mat := rowReduceIdx mat currRow idx
     currRow := currRow + 1
   return mat
 
