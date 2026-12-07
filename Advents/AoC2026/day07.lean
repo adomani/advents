@@ -195,19 +195,35 @@ def rowReduceIdx (mat : Array (Array Rat)) (ignoreAbove i : Nat) :
       break
   if val == 0 then
     return none
-  dbg_trace "j = {firstNonzero} with ignoreAbove = {ignoreAbove}"
+  --dbg_trace "j = {firstNonzero} with ignoreAbove = {ignoreAbove}"
   -- the normalised row
   let row := mat[firstNonzero]!.map (· / val)
-  mat := (mat.eraseIdx! firstNonzero).map fun r => (r - r[i]! * row)
+  mat := (mat.eraseIdx! firstNonzero).map fun r => if r[i]! == 0 then r else r - r[i]! * row
   mat := mat.insertIdx! firstNonzero row
   return some mat
 
 #eval do
-  let dat ← IO.FS.lines input
   let dat := atest
+  let dat ← IO.FS.lines input
   let (ats, froms, betweens) := mkAtFromBetween dat
-  let mat := mkMatrix ats froms betweens
-  let m := rowReduceIdx mat 5 9
+  let mut mat := mkMatrix ats froms betweens
+  let mut currRow := 0
+  while _ : currRow < mat.size do
+    let row := mat[currRow]
+    let mut idx? : Option Nat := none
+    for i in [:row.size] do
+      --dbg_trace (currRow, i)
+      if row[i]? != some 0 then
+        idx? := some i
+        break
+    if let some idx := idx? then
+      mat := (rowReduceIdx mat currRow idx).get!
+      --dbg_trace s!"{(currRow, idx)}\n" ++ "\n".intercalate (mat.map (s!"{·}")).toList ++ "\n"
+    currRow := currRow + 1
+  dbg_trace s!"{(currRow)}\n" ++ "\n".intercalate (mat.map (s!"{·}")).toList ++ "\n"
+
+#exit
+  let m := rowReduceIdx mat 0 4
   if let some m := m then
     dbg_trace ("m\n" ++ "\n".intercalate (m.map (s!"{·}")).toList ++ "\n")
   else
