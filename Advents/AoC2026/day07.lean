@@ -200,7 +200,7 @@ def rowReduce (mat : Array (Array Rat)) : Array (Array Rat) := Id.run do
   while _ : currRow < mat.size do
     let row := mat[currRow]
     let mut idx? : Option Nat := none
-    for i in [:row.size] do
+    for i in [:row.size - 2] do
       if row[i]? != some 0 then
         idx? := some i
         break
