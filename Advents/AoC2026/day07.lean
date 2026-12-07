@@ -40,17 +40,17 @@ def getDirectReplacements (dat : Array String) : HashMap String String :=
 partial def parses (starts : HashMap String String) (t : String) : pos := Id.run do
   let some s := starts[t]? | return (0, 0)
   match (s.split ' ').toStringArray with
-    | #["at", loc] => Id.run do
+    | #["at", loc] =>
       let x::y::[] := loc.getInts | return default
-      (x, y)
-    | #[diff, "from", B] => Id.run do
+      return (x, y)
+    | #[diff, "from", B] =>
       let x::y::[] := diff.getInts | return default
-      (parses starts B + (x, y))
+      return (parses starts B + (x, y))
     | #["between", B, "and", C] =>
       let (B1, B2) := parses starts B
       let (C1, C2) := parses starts C
-      ((B1 + C1) / 2, (B2 + C2) / 2)
-    | _ => dbg_trace "no match"; default
+      return ((B1 + C1) / 2, (B2 + C2) / 2)
+    | _ => dbg_trace "no match"; return default
 
 /-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
 def part1 (dat : Array String) : pos :=
