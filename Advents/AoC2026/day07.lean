@@ -24,24 +24,6 @@ D is between E and B"
 /-- `atest` is the test string for the problem, split into rows. -/
 def atest := test.lines.toStringArray
 
-def parse (s : String) (f : String → pos) : String → pos :=
-  let x : String × (String → pos) := match (s.split ' ').toStringArray with
-    | #[A, "is", "at", loc] => Id.run do
-      let x::y::[] := loc.getInts | return default
-      (A, fun _ => (x, y))
-    | #[A, "is", diff, "from", B] => Id.run do
-      let x::y::[] := diff.getInts | return default
-      (A, fun _ => f B + (x, y))
-    | #[A, "is", "between", B, "and", C] =>
-      dbg_trace "{A} between {B} and {C}"
-      let (B1, B2) := f B
-      let (C1, C2) := f C
-      (A, fun _ => (((B1 + C1) / 2, (B2 + C2) / 2)))
-    | _ => dbg_trace "no match"; ("", default)
-  fun v =>
-    if v == x.1 then x.2 v else
-    f v
-
 def toStarts (dat : Array String) : HashMap String String :=
   dat.foldl (init := ∅) fun tot x =>
     let sa := (x.split " is ").toStringArray
@@ -57,21 +39,31 @@ partial def parses (starts : HashMap String String) (t : String) : pos := Id.run
       let x::y::[] := diff.getInts | return default
       (parses starts B + (x, y))
     | #["between", B, "and", C] =>
-      --dbg_trace "{A} between {B} and {C}"
       let (B1, B2) := parses starts B
       let (C1, C2) := parses starts C
       ((B1 + C1) / 2, (B2 + C2) / 2)
     | _ => dbg_trace "no match"; default
-  --fun v =>
-  --  if v == x.1 then x.2 v else
-  --  f v
+
+/-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
+def part1 (dat : Array String) : pos :=
+  parses (toStarts dat) "SHOVEL"
+
+#assert part1 atest == (10185, 13797)
+
+solve 1 (19379, 10762)
+
+/-!
+#  Question 2
+-/
 
 #eval do
   let dat := atest
   let dat ← IO.FS.lines input
   let starts := toStarts dat
+  --let starts := (((starts.erase "X").erase "GWSP").erase "NGNWH")
   --dbg_trace parses starts "A"
   dbg_trace parses starts "SHOVEL"
+  --dbg_trace parses starts "NBG"
 #exit
   let mut f (_ : String ) : pos := (0, 0)
   let dat := atest
@@ -92,18 +84,6 @@ partial def parse (dat : Array String) : String → pos := Id.run do
     match d.split ' ' with
     | _ => default
   return f
-
-/-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
-def part1 (dat : Array String) : Nat := sorry
---def part1 (dat : String) : Nat := sorry
-
---#assert part1 atest == ???
-
---set_option trace.profiler true in solve 1
-
-/-!
-#  Question 2
--/
 
 /-- `part2 dat` takes as input the input of the problem and returns the solution to part 2. -/
 def part2 (dat : Array String) : Nat := sorry
