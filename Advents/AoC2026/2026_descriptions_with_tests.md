@@ -221,6 +221,47 @@ Report the sum of the distinct numbers that the screen can show after any number
 
 ---
 
+#  [Day 6](https://adventofcode.com/2026/day/6)
+
+The input lists which lights are next to each other in a square grid and we should locate some.
+
+####  Test
+
+<pre>
+7-8
+6-9,8
+1-4,6
+5-7,6,2
+9-2,4
+3-1
+8-3
+</pre>
+
+####  Test 2
+
+<pre>
+to instead place the light with ID 1 at 11,20,
+place the light with ID 2 at 10,22,
+and place the light with ID 3 at 12,20
+</pre>
+
+Each line `v-w,...` says that the light with ID `v` is next to each of the lights `w,...`.
+
+### Description
+
+#### Part 1
+
+Find the ID of the light at the centre of the grid.
+
+#### Part 2
+
+Given the coordinates of the lights with IDs `1`, `2` and `3`, find the coordinates of the light
+with ID `2026`.
+
+[Solution in Lean](day06.lean)
+
+---
+
 #  [Day 7](https://adventofcode.com/2026/day/7)
 
 The input describes the positions of named points and we should locate some of them.
