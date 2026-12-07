@@ -86,26 +86,29 @@ def toAt? (s : String × String × String) : Option (String × pos) := Id.run do
     else
     return none
 
-#eval do
-  let dat := atest
-  let dat ← IO.FS.lines input
-  let mut (ats, froms, betweens) :
-      HashMap String pos × Array (String × pos × String) × Array (String × String × String) :=
-    dat.foldl (init := default) fun (ats, froms, betweens) x =>
-      let sa := (String.split x " is ").toStringArray
-      let start := sa[0]!
-      let s := sa[1]!
-      match (s.split ' ').toStringArray with
-        | #["at", loc] => Id.run do
-          let x::y::[] := loc.getInts | return default
-          (ats.insert start (x, y), froms, betweens)
-        | #[diff, "from", B] => Id.run do
-          let x::y::[] := diff.getInts | return default
-          (ats, froms.push (start, ((x, y), B)), betweens)
-        | #["between", B, "and", C] =>
-          (ats, froms, betweens.push (start, B, C))
-        | _ => dbg_trace "no match"; default
-  dbg_trace "(ats, froms, betweens) = ({ats.size}, {froms.size}, {betweens.size})"
+def mkAtFromBetween (dat : Array String) :
+    HashMap String pos × Array (String × pos × String) × Array (String × String × String) :=
+  dat.foldl (init := default) fun (ats, froms, betweens) x =>
+    let sa := (String.split x " is ").toStringArray
+    let start := sa[0]!
+    let s := sa[1]!
+    match (s.split ' ').toStringArray with
+      | #["at", loc] => Id.run do
+        let x::y::[] := loc.getInts | return default
+        (ats.insert start (x, y), froms, betweens)
+      | #[diff, "from", B] => Id.run do
+        let x::y::[] := diff.getInts | return default
+        (ats, froms.push (start, ((x, y), B)), betweens)
+      | #["between", B, "and", C] =>
+        (ats, froms, betweens.push (start, B, C))
+      | _ => dbg_trace "no match"; default
+
+def reduceAts (ats : HashMap String pos) (froms : Array (String × pos × String))
+    (betweens : Array (String × String × String)) :
+    Array (String × pos × String) × Array (String × String × String) := Id.run do
+  let mut ats := ats
+  let mut froms := froms
+  let mut betweens := betweens
   while !ats.isEmpty do
     let mut newAts : HashMap String pos := ∅
     let mut newFroms : Array (String × pos × String) := froms
@@ -124,16 +127,20 @@ def toAt? (s : String × String × String) : Option (String × pos) := Id.run do
       if let some (n, v) := toAt? (newA, newB, newC) then
         newAts := newAts.insert n v
       else
-      --dbg_trace "A: {A} -> {newA}, B: {B} -> {newB}, C: {C} -> {newC} --- {toAt? (newA, newB, newC)}"
         newBetweens := newBetweens.push (newA, newB, newC)
     ats := newAts
     froms := newFroms
     betweens := newBetweens
-    dbg_trace "(ats, froms, betweens) = ({ats.size}, {froms.size}, {betweens.size})"
-    if ats.contains "SHOVEL" then
-      dbg_trace "SHOVEL: {ats["SHOVEL"]!}"
-    if ats.contains "NBG" then
-      dbg_trace "NBG: {ats["NBG"]!}"
+  return (froms, betweens)
+
+#eval do
+  let dat := atest
+  let dat ← IO.FS.lines input
+  let (ats, froms, betweens) := mkAtFromBetween dat
+  dbg_trace "(ats, froms, betweens) = ({ats.size}, {froms.size}, {betweens.size})"
+  let (froms, betweens) := reduceAts ats froms betweens
+
+/-
   let names : HashSet String := froms.foldl (init := ∅) fun tot ((n, _, m) : String × pos × String) =>
     let ns : Array String := #[n, m].filterMap (fun x => if (String.getInts x).isEmpty then some x else none)
     tot ∪ .ofArray ns
@@ -151,9 +158,10 @@ def toAt? (s : String × String × String) : Option (String × pos) := Id.run do
         layer := layer.insert n i
       if !layer.contains m then
         layer := layer.insert m i
-    for (n, m, o) in betweens do
-      layer := ((layer.insert (n, i)).insert (m, i)).insert (o, i)
+    --for (n, m, o) in betweens do
+    --  layer := ((layer.insert (n, i)).insert (m, i)).insert (o, i)
     dbg_trace "layer = {layer.size}: {"\n".intercalate (layer.toList.map (s!"{·}"))}"
+-/
   dbg_trace "{"\n".intercalate (betweens.map (s!"{·}")).toList}"
   dbg_trace "{"\n".intercalate (froms.map (s!"{·}")).toList}"
 
