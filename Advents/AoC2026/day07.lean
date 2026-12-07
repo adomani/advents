@@ -217,110 +217,23 @@ def rowReduce (mat : Array (Array Rat)) : Array (Array Rat) := Id.run do
   return mat
 
 /-- `part2 dat` takes as input the input of the problem and returns the solution to part 2. -/
-def part2 (dat : Array String) : Nat := sorry
---def part2 (dat : String) : Nat :=
-
---#assert part2 atest == ???
-
---set_option trace.profiler true in solve 2
-
---end AoC2026_Day07
-
-#eval do
+def part2 (dat : Array String) : pos := Id.run do
   let tgt := "X"
   let mut ans : Array Rat := #[]
+  let (ats, froms, betweens) := mkAtFromBetween dat
+  let names := getNames ats froms betweens
+  let names : HashMap String Nat := names.fold (init := ∅) fun tot n => tot.insert n tot.size
+  let tgtIdx := names[tgt]!
   for first? in [true, false] do
-    let dat := atest
-    let dat ← IO.FS.lines input
-    let (ats, froms, betweens) := mkAtFromBetween dat
-    let names := getNames ats froms betweens
-    let names : HashMap String Nat := names.fold (init := ∅) fun tot n => tot.insert n tot.size
     let mat := mkMatrix names ats froms betweens first?
     let mat := rowReduce mat
-    let tgtIdx := names[tgt]!
     let rightRows := mat.filterMap fun r => if r[tgtIdx]? != some 0 then Array.back? r else none
     ans := ans ++ rightRows
   let res : pos := (ans[0]!.num, ans[1]!.num)
-  dbg_trace res
-    --dbg_trace (tgtIdx, rightRows)
-  --dbg_trace mat[tgtIdx]!.filter (· != 0)
-  --dbg_trace s!"{(currRow)}\n" ++ "\n".intercalate (mat.map (s!"{·}")).toList ++ "\n"
--- 19232,10693
-#exit -- 19883,10885
--- 17818,10125
-  let m := rowReduceIdx mat 0 4
-  if let some m := m then
-    dbg_trace ("m\n" ++ "\n".intercalate (m.map (s!"{·}")).toList ++ "\n")
-  else
-    dbg_trace "The matrix m is none!"
-  --dbg_trace m
-  dbg_trace "(ats, froms, betweens) = ({ats.size}, {froms.size}, {betweens.size})"
-  --let (froms, betweens) := reduceAts ats froms betweens
-  --let ats : HashMap String pos := ∅
-  let names := getNames ats froms betweens
-  dbg_trace ("\n".intercalate (mat.map (s!"{·}")).toList)
-#exit
---/-
-  dbg_trace "names = {names.size}: {"\n".intercalate (names.toList.map (s!"{·}"))}"
-  let mut start := "X"
-  let mut layer : HashMap String Nat := {(start, 0)}
-  let mut pastLayer : HashMap String Nat := {(start, 0)}
-  for i in [1:10] do
-    dbg_trace "Step {i}"
-    for (n, _, m) in froms do
-      if !layer.contains n then
-        layer := layer.insert n i
-      if !layer.contains m then
-        layer := layer.insert m i
-    --for (n, m, o) in betweens do
-    --  layer := ((layer.insert (n, i)).insert (m, i)).insert (o, i)
-    dbg_trace "layer = {layer.size}: {"\n".intercalate (layer.toList.map (s!"{·}"))}"
---/
-  dbg_trace "{"\n".intercalate (betweens.map (s!"{·}")).toList}"
-  dbg_trace "{"\n".intercalate (froms.map (s!"{·}")).toList}"
+  return res
 
-#exit
-  let repls := getDirectReplacements dat
-  let replAts : HashSet String := repls.fold (init := .ofArray dat) fun tot n v =>
-    tot.fold (init := ∅) fun tot2 x => tot2.insert (String.replace x n v)
+--#assert part2 atest == ???
 
-  dbg_trace "{replAts.size}:\n{"\n".intercalate replAts.toList}"
-  dbg_trace "{repls.size}: {repls.toArray}"
-#exit
-  for d in dat do
+set_option trace.profiler true in solve 2 (17818, 10125)
 
-    continue
-  let starts := toStarts dat
-  --let starts := (((starts.erase "X").erase "GWSP").erase "NGNWH")
-  --dbg_trace parses starts "A"
-  dbg_trace parses starts "X"
-  --dbg_trace parses starts "NBG"
-
-
-example (x z y : Nat) (hy : y = 1) (h2 : y = z - 0) (h : 2 * x = z + y) : x = 1 := by
-  grind
-
-
-
-
-
-#exit
-  let mut f (_ : String ) : pos := (0, 0)
-  let dat := atest
-  for s in dat do
---  let s := "A is at 10606,13707"
-    f := parse s f
-  dbg_trace f "SHOVEL"
-  --dbg_trace f "B"
-  --let s := "B is +17,-161 from A"
-  --f := parse s f
-  dbg_trace f "A"
-  dbg_trace f "B"
-  dbg_trace f "C"
-
-partial def parse (dat : Array String) : String → pos := Id.run do
-  let mut f : String → pos := fun _ => (0, 0)
-  for d in dat do
-    match d.split ' ' with
-    | _ => default
-  return f
+end AoC2026_Day07
