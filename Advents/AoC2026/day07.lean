@@ -24,11 +24,22 @@ D is between E and B"
 /-- `atest` is the test string for the problem, split into rows. -/
 def atest := test.lines.toStringArray
 
+/--
+`toStarts dat` maps each name in `dat` to the text after ` is ` on its line.
+For instance, the line `B is +17,-161 from A` maps `B` to `+17,-161 from A`.
+-/
 def toStarts (dat : Array String) : HashMap String String :=
   dat.foldl (init := ∅) fun tot x =>
     let sa := (x.split " is ").toStringArray
     tot.insert sa[0]! sa[1]!
 
+/--
+`parses starts t` is the position of `t`, computed by recursively following the descriptions
+in `starts`.  A name without a description is placed at `(0, 0)`.
+
+Since it follows the descriptions recursively, it does not terminate if the ones it needs for
+`t` refer to each other in a cycle.
+-/
 partial def parses (starts : HashMap String String) (t : String) : pos := Id.run do
   let some s := starts[t]? | return (0, 0)
   match (s.split ' ').toStringArray with
@@ -56,6 +67,14 @@ solve 1 (19379, 10762)
 #  Question 2
 -/
 
+/--
+`mkAtFromBetween dat` sorts the lines of `dat` into three kinds `(ats, froms, betweens)`:
+* `ats` maps `A` to `(x, y)` for each line `A is at x,y`;
+* `froms` contains `(A, (x, y), B)` for each line `A is x,y from B`;
+* `betweens` contains `(A, B, C)` for each line `A is between B and C`.
+
+Lines that cannot be parsed are skipped.
+-/
 def mkAtFromBetween (dat : Array String) :
     HashMap String pos × Array (String × pos × String) × Array (String × String × String) :=
   dat.foldl (init := default) fun (ats, froms, betweens) x =>
@@ -73,6 +92,10 @@ def mkAtFromBetween (dat : Array String) :
         (ats, froms, betweens.push (start, B, C))
       | _ => dbg_trace "no match"; (ats, froms, betweens)
 
+/--
+`getNames ats froms betweens` is the set of all the names that appear in `ats`, `froms` or
+`betweens`, including the ones that have no line of their own.
+-/
 def getNames (ats : HashMap String pos) (froms : Array (String × pos × String))
     (betweens : Array (String × String × String)) : HashSet String :=
   let names := ats.fold (init := ∅) fun tot n _ => tot.insert n
@@ -82,6 +105,16 @@ def getNames (ats : HashMap String pos) (froms : Array (String × pos × String)
     tot ∪ .ofArray #[n, m, o]
   names
 
+/--
+`mkMatrix names ats froms betweens` is the augmented matrix of the linear system satisfied by
+the positions of all the names.
+
+Column `names[A]` holds the coefficient of `A` and the last two columns hold the right-hand
+sides for the `x` and the `y` coordinates.  Each row is the equation coming from one line:
+* `A is at x,y` gives `A = (x, y)`;
+* `A is x,y from B` gives `A - B = (x, y)`;
+* `A is between B and C` gives `2 * A - B - C = (0, 0)`.
+-/
 def mkMatrix (names : HashMap String Nat) (ats : HashMap String pos)
     (froms : Array (String × pos × String)) (betweens : Array (String × String × String)) :
     Array (Array Rat) := Id.run do
@@ -109,9 +142,11 @@ def mkMatrix (names : HashMap String Nat) (ats : HashMap String pos)
     con := con + 1
   return mat
 
-/-- `rowReduceIdx mat p i` uses row `p` of `mat` as a pivot. The entry of row `p` in column `i`
+/--
+`rowReduceIdx mat p i` uses row `p` of `mat` as a pivot. The entry of row `p` in column `i`
 must be non-zero. Row `p` is scaled so that this entry is `1`, and column `i` is cleared
-in every other row. -/
+in every other row.
+-/
 def rowReduceIdx (mat : Array (Array Rat)) (p i : Nat) : Array (Array Rat) :=
   -- the normalised row
   let row := mat[p]!.map (· / mat[p]![i]!)
@@ -123,6 +158,14 @@ def rowReduceIdx (mat : Array (Array Rat)) (p i : Nat) : Array (Array Rat) :=
     if k == p then row else if c == 0 then r else
     nz.foldl (init := r) fun entry (idx, v) => entry.modify idx (· - c * v)
 
+/--
+`rowReduce mat` row-reduces `mat`, treating its last two columns as right-hand sides.
+
+Each row in turn, if it has a non-zero coefficient, becomes the pivot for the column of its
+first non-zero coefficient, which is then cleared in all the other rows.
+Rows are never reordered, so the row with the pivot of a given column has to be found by
+looking for the non-zero entry in that column.
+-/
 def rowReduce (mat : Array (Array Rat)) : Array (Array Rat) := Id.run do
   let mut mat := mat
   let mut currRow := 0
