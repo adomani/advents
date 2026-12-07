@@ -27,14 +27,7 @@ def atest := test.lines.toStringArray
 def toStarts (dat : Array String) : HashMap String String :=
   dat.foldl (init := ∅) fun tot x =>
     let sa := (x.split " is ").toStringArray
-    if tot.contains sa[0]! then
-      dbg_trace "{sa[0]!} is repeated: {sa[1]!.takeWhile (!·.isWhitespace)}, current: {tot[sa[0]!]!}"
-      if sa[1]!.startsWith "is at" then
-        tot.insert sa[0]! sa[1]!
-      else
-        tot
-    else
-      tot.insert sa[0]! sa[1]!
+    tot.insert sa[0]! sa[1]!
 
 def getDirectReplacements (dat : Array String) : HashMap String String :=
   dat.foldl (init := ∅) fun tot x =>
@@ -141,6 +134,26 @@ def toAt? (s : String × String × String) : Option (String × pos) := Id.run do
       dbg_trace "SHOVEL: {ats["SHOVEL"]!}"
     if ats.contains "NBG" then
       dbg_trace "NBG: {ats["NBG"]!}"
+  let names : HashSet String := froms.foldl (init := ∅) fun tot ((n, _, m) : String × pos × String) =>
+    let ns : Array String := #[n, m].filterMap (fun x => if (String.getInts x).isEmpty then some x else none)
+    tot ∪ .ofArray ns
+  let names : HashSet String := betweens.foldl (init := names) fun tot ((n, m, o) : String × String × String) =>
+    let ns : Array String := #[n, m, o].filterMap (fun x => if (String.getInts x).isEmpty then some x else none)
+    tot ∪ .ofArray ns
+  dbg_trace "names = {names.size}: {"\n".intercalate (names.toList.map (s!"{·}"))}"
+  let mut start := "X"
+  let mut layer : HashMap String Nat := {(start, 0)}
+  let mut pastLayer : HashMap String Nat := {(start, 0)}
+  for i in [1:10] do
+    dbg_trace "Step {i}"
+    for (n, _, m) in froms do
+      if !layer.contains n then
+        layer := layer.insert n i
+      if !layer.contains m then
+        layer := layer.insert m i
+    for (n, m, o) in betweens do
+      layer := ((layer.insert (n, i)).insert (m, i)).insert (o, i)
+    dbg_trace "layer = {layer.size}: {"\n".intercalate (layer.toList.map (s!"{·}"))}"
   dbg_trace "{"\n".intercalate (betweens.map (s!"{·}")).toList}"
   dbg_trace "{"\n".intercalate (froms.map (s!"{·}")).toList}"
 
