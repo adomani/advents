@@ -5,3 +5,4 @@
 | [3](2026_descriptions_with_tests.md#day-3) | The input is a grid of `#` and `.` and we should count the squares whose corners are all `#`.        |
 | [4](2026_descriptions_with_tests.md#day-4) | The input is a list of sequences of colours, some of them unknown, and we should find their periods. |
 | [5](2026_descriptions_with_tests.md#day-5) | The input is a list of microwave buttons and we should add up the numbers that they can display.     |
+| [7](2026_descriptions_with_tests.md#day-7) | The input describes the positions of named points and we should locate some of them.                 |
