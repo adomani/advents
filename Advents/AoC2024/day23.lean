@@ -79,7 +79,7 @@ def part1 (dat : Array String) : Nat := Id.run do
 
 #assert part1 atest == 7
 
-solve 1 1000 -- under a second
+solve 1 1000 -- under 3s
 
 /-!
 #  Question 2
@@ -122,7 +122,7 @@ def part2 (dat : Array String) (param : Nat := 37) : String :=
 
 #assert part2 atest 9 == "co,de,ka,ta"
 
-solve 2 "cf,ct,cv,cz,fi,lq,my,pa,sl,tt,vw,wz,yd" -- takes approximately 1s
+solve 2 "cf,ct,cv,cz,fi,lq,my,pa,sl,tt,vw,wz,yd" -- takes approximately 11s
 
 end graph
 
