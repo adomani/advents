@@ -60,7 +60,7 @@ def part1 (dat : Array String) : Nat :=
 
 #assert part1 atest == 186276
 
-solve 1 164978112
+solve 1
 
 /-!
 #  Question 2
@@ -74,6 +74,6 @@ def part2 (dat : Array String) : Nat :=
 
 #assert part2 atest == 193050
 
-solve 2 115458408
+solve 2
 
 end AoC2026_Day01

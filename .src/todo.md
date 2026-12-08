@@ -79,6 +79,7 @@
 
 ### 2025
 
+* Day 3, part 2: `solve 2` does not record the answer, so nothing checks it.
 * Day 8: both parts are slow, the first one is only sped up by a hard-coded answer (part 2 takes
   about 18s: its `solve 2` is commented out, and the answer is printed by hand).
 * Day 9, part 2: missing -- finding rectangles in the interior of a region (work in progress on the
@@ -86,3 +87,7 @@
 * Day 10: document part 1 (about 4.5s) and possibly speed it up, add missing part 2 on flipping
   booleans and increasing nats (work in progress on the branch `2025_day10_part2`).
 * Day 12, part 1 is not checked on the example.
+
+### 2026
+
+* Day 1: `solve 1` and `solve 2` do not record the answers, so nothing checks them.

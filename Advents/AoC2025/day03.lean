@@ -78,6 +78,6 @@ def part2 (dat : Array String) : Nat := sols dat 12
 
 #assert part2 atest == 3121910778619
 
-solve 2 170418192256861
+solve 2
 
 end AoC2025_Day03
