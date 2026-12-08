@@ -77,6 +77,50 @@ solve 1 1000
 #  Question 2
 -/
 
+partial
+def BK (h : HashMap String (HashSet String)) (verts : HashSet String)
+    (cliques : Array (HashSet String)) (R P X : HashSet String) (max : Nat := 0) :
+    Array (HashSet String) := Id.run do
+  if P.isEmpty && X.isEmpty then
+    let large := cliques.filter (max ≤ ·.size)
+    if R.size < max then
+      return large
+    --let Rs := R --.toArray.qsort
+    --if Rs ∈ large then
+    --  return large
+    return large.push R
+  let mut P := P
+  let mut X := X
+  let mut cliques := cliques
+  --let mut (R, P, X) := (∅, verts, ∅)
+
+  for v in P do
+    cliques := BK h verts cliques (R.insert v) (P ∩ h.getD v ∅) (X ∩ h.getD v ∅)
+    P := P.erase v
+    X := X.insert v
+  --while (!P.isEmpty) && (!X.isEmpty) do
+  return cliques
+
+#eval do
+  let dat ← IO.FS.lines input
+  let dat := atest
+  let ns := inputToNeighs dat
+  let verts : HashSet String := ns.fold (init := ∅) (fun tot n _ => tot.insert n)
+  let cls := BK ns verts #[] ∅ verts ∅ --337
+  dbg_trace cls.size
+
+def findCliques (h : HashMap String (HashSet String)) : Array (HashSet String) := Id.run do
+  let mut cliques := #[]
+  let mut (R, P, X) : HashSet String × HashSet String × HashSet String :=
+    (∅, h.fold (init := ∅) (fun tot n _ => tot.insert n), ∅)
+  if P.isEmpty && X.isEmpty then
+    return cliques
+  else
+    for v in P do
+      cliques := cliques ++ findCliques
+  --while (!P.isEmpty) && (!X.isEmpty) do
+
+
 /--
 A `graph` is simply a `HashSet` of pairs of vertices.
 Each pair appears in both orders and the entries are strings.
