@@ -49,6 +49,35 @@ td-yn"
 def atest := test.lines.toStringArray
 
 /--
+Converts the input data into a `HashMap` recording for each vertex the `HashSet` of it neighbours.
+-/
+def inputToNeighs (dat : Array String) : HashMap String (HashSet String) :=
+  dat.foldl (init := ∅) fun h s =>
+    match (s.split '-').toStringList with
+      | [a, b] => (h.alter a (·.getD ∅ |>.insert b)).alter b (·.getD ∅ |>.insert a)
+      | _ => panic "wrong input!"
+
+/-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
+def part1 (dat : Array String) : Nat := Id.run do
+  let neighs := inputToNeighs dat
+  let mut trs : HashSet (Array String) := ∅
+  for (e, f) in neighs do
+    if ! e.startsWith "t" then continue
+    for g in f do
+      for h in f do
+        if g < h && g ∈ neighs.getD h ∅ then
+          trs := trs.insert <| #[e, g, h].qsort (· < ·)
+  trs.size
+
+#assert part1 atest == 7
+
+solve 1 1000
+
+/-!
+#  Question 2
+-/
+
+/--
 A `graph` is simply a `HashSet` of pairs of vertices.
 Each pair appears in both orders and the entries are strings.
 For the problem, they are 2-letter strings, though this is not relevant.
@@ -65,25 +94,6 @@ def inputToGraph (dat : Array String) : graph where
     match (s.split '-').toStringList with
       | [a, b] => h.insert (a, b) |>.insert (b, a)
       | _ => panic "wrong input!"
-
-/-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
-def part1 (dat : Array String) : Nat := Id.run do
-  let gr := inputToGraph dat
-  let mut trs : HashSet (Array String) := ∅
-  for (e, f) in gr.edges do
-    if ! e.startsWith "t" then continue
-    for (g, h) in gr.edges do
-        if g == f && gr.edges.contains (h, e) then
-          trs := trs.insert <| #[e, f, h].qsort (· < ·)
-  trs.size
-
-#assert part1 atest == 7
-
-solve 1 1000 -- under 3s
-
-/-!
-#  Question 2
--/
 
 namespace graph
 
