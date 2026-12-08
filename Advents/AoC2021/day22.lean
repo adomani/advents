@@ -121,10 +121,13 @@ Converts the input an array of
 def inputToInequalities (dat : Array String) (small? : Bool) :
     Array (Bool × pos × pos × pos) :=
   dat.foldl (init := ∅) fun h s =>
-    let new := match s.getInts with
+    let ints := s.getInts
+    let new := match ints with
       | [x1, x2, y1, y2, z1, z2] => ((x1, x2), (y1, y2), (z1, z2))
       | _ => panic "Malformed input!"
-    if small? && 50 < new.1.1.natAbs then h else h.push (s.startsWith "on", new)
+    if small? && ints.any (50 < ·.natAbs)
+    then h
+    else h.push (s.startsWith "on", new)
 
 /-- Tests whether two cuboids overlap. -/
 def overlap (v w : pos × pos × pos) : Bool :=
@@ -325,6 +328,8 @@ def part1 (dat : Array String) : Int := parts dat true
 
 #assert part1 atest1 == 39
 #assert part1 atest2 == 590784
+-- Part 1 ignores the second cuboid: it starts inside the region in `x`, but not in `y`.
+#assert part1 #["on x=0..0,y=0..0,z=0..0", "on x=25..60,y=100..200,z=0..0"] == 1
 
 solve 1 610196  -- takes less than a second
 
