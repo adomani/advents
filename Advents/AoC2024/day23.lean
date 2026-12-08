@@ -92,6 +92,18 @@ Otherwise, the pivot is a vertex `u` of `P ∪ X` with the most neighbours in `P
 Every maximal clique contains either `u` or a vertex that is not adjacent to `u`, so `R` is only
 extended by the vertices of `P` that are not adjacent to `u`.
 
+In pseudo-code, where `N v` is the set of neighbours of `v`:
+```
+BK(R, P, X):
+  if P and X are both empty:
+    report R as a maximal clique and stop
+  choose a pivot u in P ∪ X with the most neighbours in P
+  for each v in P \ N u:
+    BK(R ∪ {v}, P ∩ N v, X ∩ N v)
+    move v from P to X
+```
+The search starts with `R` and `X` empty and `P` containing all the vertices.
+
 Each maximal clique is found exactly once.
 If `onlyMax?` is `true`, then `cliques` contains at most one clique, and `R` replaces it unless it
 is larger than `R`: the result is a single clique of maximum size.
