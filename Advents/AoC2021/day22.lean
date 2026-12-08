@@ -137,146 +137,52 @@ def overlap (v w : pos × pos × pos) : Bool :=
   let ((c1, d1), (c2, d2), (c3, d3)) := w
   c1 ≤ b1 && a1 ≤ d1 && c2 ≤ b2 && a2 ≤ d2 && c3 ≤ b3 && a3 ≤ d3
 
-/-- Tests whether the first input cuboid contains the second one. -/
-def contains (f g : pos × pos × pos) : Bool :=
-  let ((f1, f2), (f3, f4), (f5, f6)) := f
-  let ((g1, g2), (g3, g4), (g5, g6)) := g
-  f1 ≤ g1 && g2 ≤ f2 &&
-  f3 ≤ g3 && g4 ≤ f4 &&
-  f5 ≤ g5 && g6 ≤ f6
-
 /-- Computes the volume of a cuboid. -/
 def volume (f : pos × pos × pos) : Int :=
   let ((f1, f2), (f3, f4), (f5, f6)) := f
   #[f2 - f1 + 1, f4 - f3 + 1, f6 - f5 + 1].prod
 
 /--
-Decomposes a `pos`ition, thought of as an interval, with respect to the integer `h`.
+`subtract v w` partitions the cuboid `v` minus the cuboid `w` into at most 6 cuboids.
 
-It is very important to get the edge cases right, hence the myriads of tests!
+Coordinate by coordinate, it cuts off the slabs of `v` that lie below and above `w`, and then
+shrinks `v` to its overlap with `w` in that coordinate.
 -/
-def splitFromIncluding (p : pos) (h : Int) : Array pos :=
-  let (p1, p2) := p
-  if h ≤ p1 then #[p] else
-  if p2 < h then #[p] else
-  #[(p.1, h - 1), (h, p.2)]
+def subtract (v w : pos × pos × pos) : Array (pos × pos × pos) := Id.run do
+  if !overlap v w then return #[v]
+  let ((x1, x2), (y1, y2), (z1, z2)) := v
+  let ((a1, a2), (b1, b2), (c1, c2)) := w
+  let mut out := #[]
+  if x1 < a1 then out := out.push ((x1, a1 - 1), (y1, y2), (z1, z2))
+  if a2 < x2 then out := out.push ((a2 + 1, x2), (y1, y2), (z1, z2))
+  let (x1, x2) := (max x1 a1, min x2 a2)
+  if y1 < b1 then out := out.push ((x1, x2), (y1, b1 - 1), (z1, z2))
+  if b2 < y2 then out := out.push ((x1, x2), (b2 + 1, y2), (z1, z2))
+  let (y1, y2) := (max y1 b1, min y2 b2)
+  if z1 < c1 then out := out.push ((x1, x2), (y1, y2), (z1, c1 - 1))
+  if c2 < z2 then out := out.push ((x1, x2), (y1, y2), (c2 + 1, z2))
+  return out
 
-/-- info: #[(0, 1)] -/
+-- If the cuboids do not overlap, then nothing is removed.
+/-- info: #[((1, 3), (1, 3), 5, 6)] -/
 #guard_msgs in
-#eval
-  splitFromIncluding (0, 1) 0
+#eval subtract ((1, 3), (1, 3), (5, 6)) ((4, 5), (1, 3), (5, 6))
 
-/-- info: #[(0, 0), (1, 2)] -/
+-- If the second cuboid contains the first one, then nothing is left.
+/-- info: #[] -/
 #guard_msgs in
-#eval
-  splitFromIncluding (0, 2) 1
+#eval subtract ((1, 1), (1, 1), (1, 1)) ((0, 2), (0, 2), (0, 2))
 
-/-- info: #[(0, 0), (1, 1)] -/
-#guard_msgs in
-#eval
-  splitFromIncluding (0, 1) 1
-
-/-- info: #[(0, 1)] -/
-#guard_msgs in
-#eval
-  splitFromIncluding (0, 1) (- 1)
-
-/-- info: #[(9, 9), (10, 11)] -/
-#guard_msgs in
-#eval
-  splitFromIncluding (9, 11) (10)
-
-/-- info: #[(10, 10), (11, 11)] -/
-#guard_msgs in
-#eval
-  splitFromIncluding (10, 11) (10+1)
-
+-- Removing the centre of a `3 × 3 × 3` cube leaves 6 cuboids: 2 slabs for each coordinate.
 /--
-Partitions the first box into boxes such that at most one overlaps with the second box.
-
-Uses `splitFromIncluding` on each coordinate.
+info: #[((0, 0), (0, 2), 0, 2), ((2, 2), (0, 2), 0, 2),
+  ((1, 1), (0, 0), 0, 2), ((1, 1), (2, 2), 0, 2),
+  ((1, 1), (1, 1), 0, 0), ((1, 1), (1, 1), 2, 2)]
 -/
-def splitBox (v w : pos × pos × pos) : Array (pos × pos × pos) :=
-  let (x, y, z) := v
-  let (s, t, u) := w
-  let a1 := splitFromIncluding x s.1
-  let a1 := a1.flatMap (splitFromIncluding · (s.2 + 1))
+#guard_msgs (whitespace := lax) in
+#eval subtract ((0, 2), (0, 2), (0, 2)) ((1, 1), (1, 1), (1, 1))
 
-  let a2 := splitFromIncluding y t.1
-  let a2 := a2.flatMap (splitFromIncluding · (t.2 + 1))
-
-  let a3 := splitFromIncluding z u.1
-  let a3 := a3.flatMap (splitFromIncluding · (u.2 + 1))
-  Id.run do
-  let mut fin := #[]
-  for a in a1 do
-    for b in a2 do
-      for c in a3 do
-        fin := fin.push (a, b, c)
-  return fin
-
-/-- info: 27 -/
-#guard_msgs in
-#eval
-  let v := ((9, 11), (9, 11), (9, 11))
-  let w := ((10, 10), (10, 10), (10, 10))
-  splitBox v w |>.size
-
-/-- info: #[((1, 3), (2, 4), 3, 5)] -/
-#guard_msgs in
-#eval
-  let v := ((1, 3), (2, 4), (3, 5))
-  let w := ((1, 3), (2, 4), (3, 5))
-  splitBox v w
-
-/-- info: #[((1, 2), (2, 4), 3, 5), ((3, 3), (2, 4), 3, 5)] -/
-#guard_msgs in
-#eval
-  let v := ((1, 3), (2, 4), (3, 5))
-  let w := ((1, 2), (2, 4), (3, 5))
-  splitBox v w
-
-/-- info: #[((1, 2), (2, 4), 3, 5), ((3, 3), (2, 4), 3, 5)] -/
-#guard_msgs in
-#eval
-  let v := ((1, 3), (2, 4), (3, 5))
-  let w := ((3, 4), (2, 4), (3, 5))
-  splitBox v w
-
-/-- info: #[((1, 2), (2, 4), 3, 5), ((3, 4), (2, 4), 3, 5), ((5, 5), (2, 4), 3, 5)] -/
-#guard_msgs in
-#eval
-  let v := ((1, 5), (2, 4), (3, 5))
-  let w := ((3, 4), (2, 4), (3, 5))
-  splitBox v w
-
-/-- info:
-#[((1, 1), (2, 2), 3, 4),
-((1, 1), (2, 2), 5, 5),
-((1, 1), (3, 4), 3, 4),
-((1, 1), (3, 4), 5, 5),
-
-
-((2, 3), (2, 2), 3, 4),
-((2, 3), (2, 2), 5, 5),
-((2, 3), (3, 4), 3, 4),
-((2, 3), (3, 4), 5, 5)]
--/
-#guard_msgs in
-#eval
-  let v := ((1, 3), (2, 4), (3, 5))
-  let w := ((2, 4), (3, 4), (3, 4))
-  splitBox v w
-
-#guard_msgs in
-#eval do
-  let v := ((1, 3), (2, 4), (3, 5))
-  let w := ((2, 4), (3, 4), (3, 4))
-  let mut left := splitBox v w
-  for a in splitBox v w do
-    left := left.erase a
-    for b in left do
-      if overlap a b then IO.println <| "Error!"
+#assert ((subtract ((0, 2), (0, 2), (0, 2)) ((1, 1), (1, 1), (1, 1))).map volume).sum == 26
 
 /--
 A `mesh` records the state of finding the number of lit leds, as we walk through the cuboids
@@ -306,10 +212,7 @@ def updateMesh (m : mesh) (h : Bool × pos × pos × pos) : mesh := Id.run do
   let mut newTot := m.totalVolume
   let mut split := #[box]
   for r in overlappingBoxes do
-    let mut newSplit := #[]
-    for s in split do
-      newSplit := newSplit ++ (splitBox s r |>.filter (! contains r ·))
-    split := newSplit
+    split := split.flatMap (subtract · r)
   newTot := newTot + (split.map volume).sum
   return {m' with totalVolume := newTot}
 
