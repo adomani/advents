@@ -337,6 +337,6 @@ def part2 (dat : Array String) : Int := parts dat false
 
 #assert part2 atest3 == 2758514936282235
 
-solve 2 1282401587270826  -- takes less than a second
+solve 2 1282401587270826  -- takes about 3s
 
 end Day22
