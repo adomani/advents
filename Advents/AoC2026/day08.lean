@@ -20,7 +20,7 @@ Password length: 8"
 def atest := test.lines.toStringArray
 
 structure State where
-  chars : HashMap Nat Char
+  chars : Array Char
   start : Nat
   lth : Nat
   step : Nat
@@ -28,19 +28,17 @@ structure State where
 instance : ToString State where
   toString := fun
     | {chars, start, lth, step} =>
-      s!"{chars.toArray.qsort}\nStart: {start}\nlth: {lth}\nStep: {step + 1}\nTotal lth: {chars.size}"
+      s!"{chars}\nStart: {start}\nlth: {lth}\nStep: {step + 1}\nTotal lth: {chars.size}"
 
 def toState (dat : Array String) : State where
-  chars := (dat[0]!.split ' ').toStringArray[1]!.foldl (init := ∅) fun tot => tot.insert tot.size
+  chars := (dat[0]!.split ' ').toStringArray[1]!.foldl .push ∅
   start := dat[1]!.getNats[0]!
   lth := dat[2]!.getNats[0]!
   step := 0
 
 def step (s : State) : State :=
   {s with
-    chars :=
-      (Array.range' (s.step) (s.step + 1)).foldl (init := s.chars) fun tot n =>
-        tot.insert tot.size (tot[2 * s.step + s.step - n]!)
+    chars := s.chars ++ (s.chars.extract s.step (2 * s.step + 1)).reverse
     step := s.step + 1
   }
 
@@ -48,7 +46,9 @@ def step (s : State) : State :=
 def part1 (dat : Array String) : String := Id.run do
   let mut s := toState dat
   while s.chars.size < s.start + s.lth do
+    dbg_trace s.chars.size
     s := step s
+  dbg_trace s.chars.size
   return (Array.range' (s.start - 1) s.lth).foldl (·.push <| s.chars[·]!) ""
 
 #assert part1 atest == "dceacbed"
