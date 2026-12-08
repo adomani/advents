@@ -113,10 +113,12 @@ off x=-93533..-4276,y=-16170..68771,z=-104985..-24507"
 def atest3 := test3.lines.toStringArray
 
 /--
-Converts the input an array of
+Converts the input into an array of
 * a `Bool`ean that is `true` if the cuboid is `on` and `false` if the cuboid is `off`;
 * 3 `pos`, namely 3 pairs of integers, where each pair records the beginning and ending of
   a cuboid, one `pos` per coordinate.
+
+If `small?` is true, then only the cuboids contained in `[-50..50] ^ 3` are kept.
 -/
 def inputToInequalities (dat : Array String) (small? : Bool) :
     Array (Bool × pos × pos × pos) :=
