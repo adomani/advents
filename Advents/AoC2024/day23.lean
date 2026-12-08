@@ -85,25 +85,25 @@ def BK (h : HashMap String (HashSet String)) (verts : HashSet String)
     let large := cliques.filter (max ≤ ·.size)
     if R.size < max then
       return large
-    --let Rs := R --.toArray.qsort
-    --if Rs ∈ large then
-    --  return large
     return large.push R
   let mut P := P
   let mut X := X
   let mut cliques := cliques
-  --let mut (R, P, X) := (∅, verts, ∅)
-
-  for v in P do
+  -- find the pivot
+  let mut sInt : HashSet String := ∅
+  for v in P ∪ X do
+    let cand := h[v]! ∩ P
+    if sInt.size < cand.size then
+      sInt := cand
+  for v in P \ sInt do
     cliques := BK h verts cliques (R.insert v) (P ∩ h.getD v ∅) (X ∩ h.getD v ∅)
     P := P.erase v
     X := X.insert v
-  --while (!P.isEmpty) && (!X.isEmpty) do
   return cliques
 
 #eval do
-  let dat ← IO.FS.lines input
   let dat := atest
+  let dat ← IO.FS.lines input
   let ns := inputToNeighs dat
   let verts : HashSet String := ns.fold (init := ∅) (fun tot n _ => tot.insert n)
   let cls := BK ns verts #[] ∅ verts ∅ --337
