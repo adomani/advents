@@ -332,7 +332,7 @@ def part1 (dat : Array String) : Int := parts dat true
 -- Part 1 ignores the second cuboid: it starts inside the region in `x`, but not in `y`.
 #assert part1 #["on x=0..0,y=0..0,z=0..0", "on x=25..60,y=100..200,z=0..0"] == 1
 
-solve 1 610196  -- takes less than a second
+solve 1 610196
 
 /-!
 #  Question 2
@@ -343,6 +343,6 @@ def part2 (dat : Array String) : Int := parts dat false
 
 #assert part2 atest3 == 2758514936282235
 
-solve 2 1282401587270826  -- takes about 3s
+solve 2 1282401587270826
 
 end Day22
