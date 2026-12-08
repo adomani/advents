@@ -142,7 +142,7 @@ def maximalCliques (dat : Array String) (onlyMax? : Bool) : Array (HashSet Strin
 
 #assert (maximalCliques atest false).size == 15
 
--- This depends on the puzzle input, so it would fail with a different input.
+-- This depends on the puzzle input, so it could fail with a different input.
 #assert (maximalCliques (← IO.FS.lines input) false).size == 378
 
 /-- `part2 dat` takes as input the input of the problem and returns the solution to part 2. -/
