@@ -57,40 +57,37 @@ solve 1 "gngnvpfmrjnvgjpf"
 #  Question 2
 -/
 
-#eval
-    10 ^ 14 == 100000000000000
-#eval do
-  let dat ← IO.FS.lines input
-  let dat := atest
-  let mut s := toState dat
-  dbg_trace s
-  for i in [:2009] do
-    --dbg_trace ""
-    --dbg_trace i.succ
-    if let some st := step s
-      then s := st
-    else
-      dbg_trace "{i} We are stopping here!"
-      break
-  --dbg_trace s
-  --let ans := "abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccdeacbedeaccdceacbedeacc"
-#exit
-  let currS := s.chars.toArray.qsort.foldl (init := "") (String.push · <| Prod.snd ·)
-  --dbg_trace currS == ans
-  let password := (Array.range' (s.start - 1) s.lth).foldl (init := "") (String.push · <| s.chars[·]!)
-  dbg_trace password
-  if password != "dceacbed" then
-    panic! "Wrong password!"
-  else
-    dbg_trace "Good password"
+def hop (L N : Nat) : Nat := Id.run do
+  unless L ≤ N do
+    return N
+  let q := N - L
+  let mut n := (2 * q).sqrt
+  while n ^ 2 + n ≤ 2 * q do
+    n := n + 1
+  let r := q - (n * (n - 1)) / 2
+  return 2 * n - r - 2
 
+def hopAll (s : State) (N : Nat) : Nat := Id.run do
+  let L := s.chars.size
+  let mut N := N
+  while L ≤ N do
+    N := hop s.chars.size N
+  return N
+
+def password (s : State) : String := Id.run do
+  let mut password : String := ""
+  for i in [s.start - 1:s.start - 1 + s.lth] do
+    let hopped := hopAll s i
+    password := password.push s.chars[hopped]!
+  return password
 
 /-- `part2 dat` takes as input the input of the problem and returns the solution to part 2. -/
-def part2 (dat : Array String) : Nat := sorry
---def part2 (dat : String) : Nat :=
+def part2 (dat : Array String) : String :=
+  let s := toState dat
+  password {s with start := s.start + 10 ^ 14}
 
---#assert part2 atest == ???
+#assert part2 atest == "edebcaac"
 
---set_option trace.profiler true in solve 2
+solve 2 "vmfpmrjnvpfgmrjn"
 
 end AoC2026_Day08
