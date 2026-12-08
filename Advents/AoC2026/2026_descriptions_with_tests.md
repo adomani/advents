@@ -297,3 +297,33 @@ positions have to be worked out from all the lines together.
 [Solution in Lean](day07.lean)
 
 ---
+
+#  [Day 8](https://adventofcode.com/2026/day/8)
+
+The input is a seed that grows by copying its own characters and we should read a password from it.
+
+####  Test
+
+<pre>
+Seed: abcde
+Password start: 60
+Password length: 8
+</pre>
+
+Counting positions and steps from `0`, step `k` appends to the string the characters at positions
+`k, k + 1,..., 2k`, in reverse order.
+
+### Description
+
+#### Part 1
+
+Report the password: the `Password length` characters of the expanded string, starting at position
+`Password start`, counting positions from `1`.
+
+#### Part 2
+
+Report the password that starts `100000000000000` positions further along the string.
+
+[Solution in Lean](day08.lean)
+
+---
