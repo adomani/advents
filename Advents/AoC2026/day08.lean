@@ -36,26 +36,19 @@ def toState (dat : Array String) : State where
   lth := dat[2]!.getNats[0]!
   step := 0
 
-def step (s : State) : Option State :=
-  if s.start + s.lth ≤ s.chars.size then
-    none
-  else
-    some {s with
-      chars :=
-        (Array.range' (s.step) (s.step + 1)).foldl (init := s.chars) fun tot n =>
-          tot.insert tot.size (tot[2 * s.step + s.step - n]!)
-      step := s.step + 1
-      }
+def step (s : State) : State :=
+  {s with
+    chars :=
+      (Array.range' (s.step) (s.step + 1)).foldl (init := s.chars) fun tot n =>
+        tot.insert tot.size (tot[2 * s.step + s.step - n]!)
+    step := s.step + 1
+  }
 
 /-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
 def part1 (dat : Array String) : String := Id.run do
   let mut s := toState dat
-  let mut finish? := false
-  while ! finish? do
-    if let some st := step s
-      then s := st
-    else
-      finish? := true
+  while s.chars.size < s.start + s.lth do
+    s := step s
   return (Array.range' (s.start - 1) s.lth).foldl (·.push <| s.chars[·]!) ""
 
 #assert part1 atest == "dceacbed"
