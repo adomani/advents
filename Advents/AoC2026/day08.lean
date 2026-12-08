@@ -46,9 +46,7 @@ def step (s : State) : State :=
 def part1 (dat : Array String) : String := Id.run do
   let mut s := toState dat
   while s.chars.size < s.start + s.lth do
-    dbg_trace s.chars.size
     s := step s
-  dbg_trace s.chars.size
   return (Array.range' (s.start - 1) s.lth).foldl (·.push <| s.chars[·]!) ""
 
 #assert part1 atest == "dceacbed"
