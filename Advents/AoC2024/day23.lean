@@ -49,7 +49,7 @@ td-yn"
 def atest := test.lines.toStringArray
 
 /--
-Converts the input data into a `HashMap` recording for each vertex the `HashSet` of it neighbours.
+Converts the input data into a `HashMap` recording for each vertex the `HashSet` of its neighbours.
 -/
 def inputToNeighs (dat : Array String) : HashMap String (HashSet String) :=
   dat.foldl (init := ∅) fun h s =>
