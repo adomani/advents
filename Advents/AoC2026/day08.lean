@@ -40,52 +40,59 @@ def step (s : State) : Option State :=
   if s.start + s.lth ≤ s.chars.size then
     none
   else
-    let newS : HashMap Nat Char :=
-      (Array.range' (s.step) (s.step + 1)).foldl (init := s.chars) fun tot n =>
-        --dbg_trace "{tot[tot.size]?}!"
-        --if tot[tot.size]?.isSome then dbg_trace "OOOHH NOOOO!"; tot else
-        tot.insert tot.size (tot[2 * s.step + s.step - n]!)
     some {s with
-      chars := newS
+      chars :=
+        (Array.range' (s.step) (s.step + 1)).foldl (init := s.chars) fun tot n =>
+          tot.insert tot.size (tot[2 * s.step + s.step - n]!)
       step := s.step + 1
       }
 
-#eval do
-  let dat := atest
-  let dat ← IO.FS.lines input
+/-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
+def part1 (dat : Array String) : String := Id.run do
   let mut s := toState dat
-  dbg_trace s
-  for i in [:209] do
-    --dbg_trace ""
-    dbg_trace i.succ
+  let mut finish? := false
+  while ! finish? do
     if let some st := step s
       then s := st
     else
-      dbg_trace "We are stopping here!"
-      break
-  dbg_trace s
-  --let ans := "abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccdeacbedeaccdceacbedeacc"
-  let currS := s.chars.toArray.qsort.foldl (init := "") (String.push · <| Prod.snd ·)
-  --dbg_trace currS == ans
-  let password := (Array.range' (s.start - 1) s.lth).foldl (init := "") (String.push · <| s.chars[·]!)
-  dbg_trace password
-#exit
-  if password != "dceacbed" then
-    panic! "Wrong password!"
-  else
-    dbg_trace "Good password"
---
-/-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
-def part1 (dat : Array String) : Nat := sorry
---def part1 (dat : String) : Nat := sorry
+      finish? := true
+  return (Array.range' (s.start - 1) s.lth).foldl (·.push <| s.chars[·]!) ""
 
---#assert part1 atest == "dceacbed"
+#assert part1 atest == "dceacbed"
 
---set_option trace.profiler true in solve 1
+solve 1 "gngnvpfmrjnvgjpf"
 
 /-!
 #  Question 2
 -/
+
+#eval
+    10 ^ 14 == 100000000000000
+#eval do
+  let dat ← IO.FS.lines input
+  let dat := atest
+  let mut s := toState dat
+  dbg_trace s
+  for i in [:2009] do
+    --dbg_trace ""
+    --dbg_trace i.succ
+    if let some st := step s
+      then s := st
+    else
+      dbg_trace "{i} We are stopping here!"
+      break
+  --dbg_trace s
+  --let ans := "abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccdeacbedeaccdceacbedeacc"
+#exit
+  let currS := s.chars.toArray.qsort.foldl (init := "") (String.push · <| Prod.snd ·)
+  --dbg_trace currS == ans
+  let password := (Array.range' (s.start - 1) s.lth).foldl (init := "") (String.push · <| s.chars[·]!)
+  dbg_trace password
+  if password != "dceacbed" then
+    panic! "Wrong password!"
+  else
+    dbg_trace "Good password"
+
 
 /-- `part2 dat` takes as input the input of the problem and returns the solution to part 2. -/
 def part2 (dat : Array String) : Nat := sorry
