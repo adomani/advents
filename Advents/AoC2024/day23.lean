@@ -49,81 +49,108 @@ td-yn"
 def atest := test.lines.toStringArray
 
 /--
-A `graph` is simply a `HashSet` of pairs of vertices.
-Each pair appears in both orders and the entries are strings.
-For the problem, they are 2-letter strings, though this is not relevant.
+Converts the input data into a `HashMap` recording for each vertex the `HashSet` of its neighbours.
 -/
-structure graph where
-  /-- `edges` is a `HashSet` of pairs of vertices.
-  Each pair appears in both orders and the entries are strings. -/
-  edges : HashSet (String × String)
-  deriving Inhabited
-
-/-- Converts the input data into a `graph`. -/
-def inputToGraph (dat : Array String) : graph where
-  edges := dat.foldl (init := ∅) fun h s =>
+def inputToNeighs (dat : Array String) : HashMap String (HashSet String) :=
+  dat.foldl (init := ∅) fun h s =>
     match (s.split '-').toStringList with
-      | [a, b] => h.insert (a, b) |>.insert (b, a)
+      | [a, b] => (h.alter a (·.getD ∅ |>.insert b)).alter b (·.getD ∅ |>.insert a)
       | _ => panic "wrong input!"
 
 /-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
 def part1 (dat : Array String) : Nat := Id.run do
-  let gr := inputToGraph dat
+  let neighs := inputToNeighs dat
   let mut trs : HashSet (Array String) := ∅
-  for (e, f) in gr.edges do
+  for (e, f) in neighs do
     if ! e.startsWith "t" then continue
-    for (g, h) in gr.edges do
-        if g == f && gr.edges.contains (h, e) then
-          trs := trs.insert <| #[e, f, h].qsort (· < ·)
+    for g in f do
+      for h in f do
+        if g < h && g ∈ neighs.getD h ∅ then
+          trs := trs.insert <| #[e, g, h].qsort (· < ·)
   trs.size
 
 #assert part1 atest == 7
 
-solve 1 1000 -- under 3s
+solve 1 1000
 
 /-!
 #  Question 2
 -/
 
-namespace graph
+/--
+`BK h cliques R P X onlyMax?` runs the Bron–Kerbosch algorithm, with pivoting, on the graph where
+`h` maps each vertex to the `HashSet` of its neighbours.
+It adds to `cliques` the maximal cliques that contain `R` and are contained in `R ∪ P`.
+* `R` is the clique built so far.
+* `P` contains the candidates: the vertices adjacent to every vertex of `R` that have not been
+  tried yet.
+* `X` contains the excluded vertices: the vertices adjacent to every vertex of `R` that have
+  already been tried, so that the maximal cliques containing them have already been found.
+
+`R` is a maximal clique exactly when `P` and `X` are both empty.
+Otherwise, the pivot is a vertex `u` of `P ∪ X` with the most neighbours in `P`.
+Every maximal clique contains either `u` or a vertex that is not adjacent to `u`, so `R` is only
+extended by the vertices of `P` that are not adjacent to `u`.
+
+In pseudo-code, where `N v` is the set of neighbours of `v`:
+```
+BK(R, P, X):
+  if P and X are both empty:
+    report R as a maximal clique and stop
+  choose a pivot u in P ∪ X with the most neighbours in P
+  for each v in P \ N u:
+    BK(R ∪ {v}, P ∩ N v, X ∩ N v)
+    move v from P to X
+```
+The search starts with `R` and `X` empty and `P` containing all the vertices.
+
+Each maximal clique is found exactly once.
+If `onlyMax?` is `true`, then `cliques` contains at most one clique, and `R` replaces it unless it
+is larger than `R`: the result is a single clique of maximum size.
+-/
+partial
+def BK (h : HashMap String (HashSet String)) (cliques : Array (HashSet String))
+    (R P X : HashSet String) (onlyMax? : Bool) :
+    Array (HashSet String) := Id.run do
+  if P.isEmpty && X.isEmpty then
+    if onlyMax? then
+      return if cliques.any (R.size < ·.size) then cliques else #[R]
+    return cliques.push R
+  let mut P := P
+  let mut X := X
+  let mut cliques := cliques
+  -- find the pivot
+  let mut sInt : HashSet String := ∅
+  for v in P ∪ X do
+    let cand := h[v]! ∩ P
+    if sInt.size < cand.size then
+      sInt := cand
+  for v in P \ sInt do
+    cliques := BK h cliques (R.insert v) (P ∩ h[v]!) (X ∩ h[v]!) onlyMax?
+    P := P.erase v
+    X := X.insert v
+  return cliques
 
 /--
-Displays the answer in the form that the problem requires: comma-separated, no spaces and sorted.
+`maximalCliques dat onlyMax?` returns all the maximal cliques of the graph given by the input `dat`
+or, if `onlyMax?` is `true`, a single clique of maximum size.
 -/
-def showHash (h : HashSet String) : String :=
-  ",".intercalate (h.toArray.qsort (· < ·)).toList
+def maximalCliques (dat : Array String) (onlyMax? : Bool) : Array (HashSet String) :=
+  let ns := inputToNeighs dat
+  let verts : HashSet String := ns.fold (fun tot n _ => tot.insert n) ∅
+  BK ns #[] ∅ verts ∅ onlyMax?
 
-/-- If `g : graph` is a graph, then `g.vertices` returns the vertices of `g`. -/
-def vertices (g : graph) : HashSet String :=
-  g.edges.fold (init := ∅) fun h (e, f) => h.insert e |>.insert f
+#assert (maximalCliques atest false).size == 15
 
-/--
-If `g : graph` is a graph, then `g.getNeighbours h` finds the vertices that are at distance one
-from a vertex in `h` in `g`.
--/
-def getNeighbours (g : graph) (h : HashSet String) : HashSet String :=
-  g.edges.fold (fun nbs (a, b) => if h.contains a then nbs.insert b else nbs) ∅
+-- This depends on the puzzle input, so it could fail with a different input.
+#assert (maximalCliques (← IO.FS.lines input) false).size == 378
 
 /-- `part2 dat` takes as input the input of the problem and returns the solution to part 2. -/
-def part2 (dat : Array String) (param : Nat := 37) : String :=
-  let gr := inputToGraph dat
-  let allNbs : Array (String × HashSet String) :=
-    gr.vertices.fold (fun h v => h.push (v, getNeighbours gr {v})) ∅
-  let clique : HashSet String := gr.vertices.fold (init := ∅) fun h v =>
-    let nbdV := (allNbs.find? (·.1 == v)).get!.2
-    let nbs : HashSet String :=
-      allNbs.foldl (init := ∅) fun h (w, nw) => if nbdV.contains w then h.union nw else h
-    if nbs.size ≤ param then h.insert v else h
-  let clique := clique.fold (init := clique) fun h v =>
-    -- the `if` condition is a hack to make the example work!
-    if h.size == 4 then h else
-    h.filter (((allNbs.find? (·.1 == v)).get!.2).insert v).contains
-  showHash clique
+def part2 (dat : Array String) : String :=
+  ",".intercalate (maximalCliques dat true)[0]!.toArray.qsort.toList
 
-#assert part2 atest 9 == "co,de,ka,ta"
+#assert part2 atest == "co,de,ka,ta"
 
-solve 2 "cf,ct,cv,cz,fi,lq,my,pa,sl,tt,vw,wz,yd" -- takes approximately 11s
-
-end graph
+solve 2 "cf,ct,cv,cz,fi,lq,my,pa,sl,tt,vw,wz,yd"
 
 end Day23
