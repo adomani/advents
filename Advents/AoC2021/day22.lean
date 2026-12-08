@@ -287,7 +287,6 @@ structure mesh where
   visited : HashSet (pos × pos × pos)
   /-- `totalVolume` is the number of lit leds so far. -/
   totalVolume : Int
-  deriving BEq
 
 /--
 Given a `mesh` and the "next" cuboid `h`, update the mesh by
@@ -312,13 +311,13 @@ def updateMesh (m : mesh) (h : Bool × pos × pos × pos) : mesh := Id.run do
   newTot := newTot + (split.map volume).sum
   return {m' with totalVolume := newTot}
 
-/-- `parts dat short?` takes as input the input of the problem and returns the common
-part of the two solutions.  The `Bool`ean `short?` decides whether
-* to just use the cuboids contained in `[-50..50] ^ 3` (`short? = true`), or
-* to use them all (`short? = true`).
+/-- `parts dat small?` takes as input the input of the problem and returns the common
+part of the two solutions.  The `Bool`ean `small?` decides whether
+* to just use the cuboids contained in `[-50..50] ^ 3` (`small? = true`), or
+* to use them all (`small? = false`).
 -/
-def parts (dat : Array String) (short? : Bool) : Int :=
-  let r := inputToInequalities dat short?
+def parts (dat : Array String) (small? : Bool) : Int :=
+  let r := inputToInequalities dat small?
   let m : mesh := r.reverse.foldl (init := {visited := {}, totalVolume := 0}) fun m b =>
     updateMesh m b
   m.totalVolume
