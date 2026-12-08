@@ -7,3 +7,4 @@
 | [5](2026_descriptions_with_tests.md#day-5) | The input is a list of microwave buttons and we should add up the numbers that they can display.     |
 | [6](2026_descriptions_with_tests.md#day-6) | The input lists which lights are next to each other in a square grid and we should locate some.      |
 | [7](2026_descriptions_with_tests.md#day-7) | The input describes the positions of named points and we should locate some of them.                 |
+| [8](2026_descriptions_with_tests.md#day-8) | The input is a seed that grows by copying its own characters and we should read a password from it.  |
