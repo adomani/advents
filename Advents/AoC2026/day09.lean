@@ -139,6 +139,19 @@ def fillAll (s : State) : State := Id.run do
 def timeIt (s : HashMap pos Char) : Nat :=
   s.fold (init := 0) fun tot p c => tot + time p c
 
+/-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
+def part1 (dat : Array String) : Nat :=
+  timeIt (fillAll (toState dat)).filled
+
+#assert part1 atest == 290521
+#assert part1 atest1 == 1853455
+
+set_option trace.profiler true in solve 1 7962637561
+
+/-!
+#  Question 2
+-/
+
 #eval do
   let dat := atest1
   let dat := atest
@@ -147,7 +160,7 @@ def timeIt (s : HashMap pos Char) : Nat :=
   --ds s
   let allFilled := fillAll s
   dbg_trace timeIt allFilled.filled
-  ds <| allFilled
+  --ds <| allFilled
 #exit
   ds s
   let s := fillIn s
@@ -165,19 +178,6 @@ def timeIt (s : HashMap pos Char) : Nat :=
   --let (empties, filled) := toGrids dat
   --draw <| drawHash filled 6 6
   --draw <| drawSparse empties 6 6 "·" "#"
-
-/-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
-def part1 (dat : Array String) : Nat := sorry
---def part1 (dat : String) : Nat := sorry
-
---#assert part1 atest == 290521
---#assert part1 atest1 == 1853455
-
---set_option trace.profiler true in solve 1
-
-/-!
-#  Question 2
--/
 
 /-- `part2 dat` takes as input the input of the problem and returns the solution to part 2. -/
 def part2 (dat : Array String) : Nat := sorry
