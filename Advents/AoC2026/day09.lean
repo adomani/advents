@@ -53,23 +53,22 @@ def time (p : pos) (c : Char) : Nat :=
 
 structure State where
   filled : HashMap pos Char
-  empties : HashSet pos
-  stable : Bool
+  toCheck : HashSet pos
 
 /--
 We add `.` on purpose: this way, we can test for being inside the grid more easily.
 -/
 def toState (dat : Array String) : State where
   filled := sparseMap dat pure
-  empties := sparseGrid dat (· == '.')
-  stable := false
+  toCheck := sparseGrid dat (· == '.')
 
 def ds (s : State) (blanks : Bool := false) : IO Unit := do
   let siz := s.filled.size.sqrt
-  IO.println (if s.stable then "Fixpoint reached!" else "Still incomplete")
+  IO.println (if s.toCheck.isEmpty then "Fixpoint reached!" else "Still incomplete")
   draw <| drawHash (s.filled.fold (init := ∅) fun tot p c =>
     tot.insert p (if !blanks then c else if c == '.' then ' ' else c)) siz siz
-  draw <| drawSparse s.empties siz siz "?" "."
+  let empties := s.filled.fold (fun tot p c => if c == '.' then tot.insert p else tot) ∅
+  draw <| drawSparse empties siz siz "?" "."
 
 /--
 `none` means that it is unknown whether that direction is blocked.
@@ -111,22 +110,20 @@ def fillOne (s : HashMap pos Char) (p : pos) : Option Char :=
   | _ => none
 
 def fillIn (s : State) : State := Id.run do
-  let mut (newFilled, newEmpties) := (s.filled, ∅)
-  let mut done := true
-  for p in s.empties do
-    let some c := fillOne newFilled p | newEmpties := newEmpties.insert p
-    --dbg_trace "inserting {c} at {p}"
-    newFilled := newFilled.insert p c
-    done := false
-  return {s with
-    filled := newFilled
-    empties := newEmpties
-    stable := done
-    }
+  let mut filled := s.filled
+  let mut next : HashSet pos := ∅
+  for p in s.toCheck do
+    if filled[p]? != some '.' then continue
+    let some c := fillOne filled p | continue
+    filled := filled.insert p c
+    for d in dirs do
+      let q := p + d.toPos
+      if filled[q]? == some '.' then next := next.insert q
+  return { filled, toCheck := next }
 
 def fillAll (s : State) : State := Id.run do
   let mut s := s
-  while !s.stable do
+  while !s.toCheck.isEmpty do
     s := fillIn s
   return s
 
