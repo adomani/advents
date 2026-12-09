@@ -197,7 +197,8 @@ def fillIns (s : State) (expLth : Nat) : Array State := Id.run do
   filleds := cs.foldl (·.push <| s.filled.insert p ·) filleds
   return filleds.filterMap fun s' =>
     let s : State := { filled := s', empties := s.empties.pop, toCheck := s.toCheck }
-    if loopLength s.filled (1, 2) == some expLth then some s else none
+    let ll := loopLength s.filled (1, 2)
+    if ll == none || ll == some expLth then some s else none
 
 def fillLoop (s : State) : Array State := Id.run do
   let Tots : HashSet pos:= s.filled.fold (fun tot p c => if c != '#' then tot.insert p else tot) ∅
