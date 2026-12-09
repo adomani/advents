@@ -37,12 +37,26 @@ L...#...-.
 /-- `atest1` is the second test string for the problem, split into rows. -/
 def atest1 := test1.lines.toStringArray
 
+def timeChar : Char → Nat
+  | '|' => 2
+  | '-' => 3
+  | 'F' => 5
+  | '7' => 7
+  | 'L' => 11
+  | 'J' => 13
+  | '#' => 0
+  | '.' => 0
+  | c => panic! s!"No ms for {c}!"
+
+def time (p : pos) (c : Char) : Nat :=
+  (1 + p.1 + 1000 * p.2).toNat * timeChar c
 
 -- #['#', 'F', '7', 'J', 'L', '|', '-']
 
 structure State where
   filled : HashMap pos Char
   empties : HashSet pos
+  ms : Nat
   done : Bool
 
 def toGrids (dat : Array String) : HashSet pos × HashMap pos Char :=
@@ -51,11 +65,12 @@ def toGrids (dat : Array String) : HashSet pos × HashMap pos Char :=
 def toState (dat : Array String) : State where
   filled := sparseMap dat pure --(fun c => if c != '.' then some c else none)
   empties := sparseGrid dat (· == '.')
+  ms := 0
   done := false
 
 def ds (s : State) : IO Unit := do
   let siz := s.filled.size.sqrt
-  IO.println (if s.done then "Complete!" else "Still incomplete")
+  IO.println ((if s.done then "Complete!" else "Still incomplete") ++ s!"\nTiming so far: {s.ms}")
   draw <| drawHash s.filled siz siz
   draw <| drawSparse s.empties siz siz "?" "."
 
@@ -101,14 +116,17 @@ def fillOne (s : HashMap pos Char) (p : pos) : Option Char :=
 def fillIn (s : State) : State := Id.run do
   let mut (newFilled, newEmpties) := (s.filled, ∅)
   let mut done := true
+  let mut newMs := 0
   for p in s.empties do
     let some c := fillOne newFilled p | newEmpties := newEmpties.insert p
     --dbg_trace "inserting {c} at {p}"
     newFilled := newFilled.insert p c
+    newMs := newMs + time p c
     done := false
   return {s with
     filled := newFilled
     empties := newEmpties
+    ms := s.ms + newMs
     done := done
     }
 
@@ -118,11 +136,18 @@ def fillAll (s : State) : State := Id.run do
     s := fillIn s
   return s
 
+def timeIt (s : HashMap pos Char) : Nat :=
+  s.fold (init := 0) fun tot p c => tot + time p c
+
 #eval do
-  let dat := atest
   let dat := atest1
+  let dat := atest
+  let dat ← IO.FS.lines input
   let s := toState dat
-  ds <| fillAll s
+  --ds s
+  let allFilled := fillAll s
+  dbg_trace timeIt allFilled.filled
+  ds <| allFilled
 #exit
   ds s
   let s := fillIn s
@@ -145,7 +170,8 @@ def fillAll (s : State) : State := Id.run do
 def part1 (dat : Array String) : Nat := sorry
 --def part1 (dat : String) : Nat := sorry
 
---#assert part1 atest == ???
+--#assert part1 atest == 290521
+--#assert part1 atest1 == 1853455
 
 --set_option trace.profiler true in solve 1
 
