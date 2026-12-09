@@ -174,6 +174,34 @@ def loopLength (s : HashMap pos Char) (start : pos) : Option Nat := Id.run do
   return some totVisited
   --return path
 
+def hasLoop (s : HashMap pos Char) : Option Nat := Id.run do
+  let starts : Array pos :=
+    s.fold (init := #[]) fun tot p c => if c ∈ #['.', '#'] then tot else tot.push p
+  let mut visited : HashSet pos := ∅
+  for start in starts do
+    if visited.contains start then continue
+    visited := visited.insert start
+    let mut totVisited := 1
+
+    let #[d1, _d2] :=
+      dirsFrom s[start]! | panic! s!"This should have 2 entries {dirsFrom s[start]!}"
+    let mut comingFrom : dir := d1.rev
+    let mut current : pos := start + d1.toPos
+    visited := visited.insert current
+    --let mut path := #[start, current]
+    while current != start do
+      let #[dnew] := (dirsFrom s[current]!).erase comingFrom | break
+        --return none --panic! s!"This should have 2 entries {dirsFrom s[current]!}"
+      comingFrom := dnew.rev
+      current := current + dnew.toPos
+      totVisited := totVisited + 1
+      visited := visited.insert current
+    --dbg_trace s!"path size {path.size}"
+    if current == start then return some totVisited
+  return none
+
+
+
 def choices (s : HashMap pos Char) (p : pos) : Array Char := Id.run do
   let some c := s[p]? | return #[]
   if c != '.' then return #[c]
@@ -196,10 +224,11 @@ def fillIns (s : State) (expLth : Nat) : Array State := Id.run do
   let cs := choices s.filled p
   --dbg_trace "Filling {p} with {cs}"
   filleds := cs.foldl (·.push <| s.filled.insert p ·) filleds
-  return filleds.filterMap fun s' =>
-    let s : State := { filled := s', empties := s.empties.erase p, toCheck := s.toCheck }
-    let ll := loopLength s.filled (1, 2)
-    if ll == none || ll == some expLth then some s else none
+  return filleds.map ({ filled := ·, empties := s.empties.erase p, toCheck := s.toCheck })
+    --|>.filterMap fun s' =>
+    --let s : State := { filled := s', empties := s.empties.erase p, toCheck := s.toCheck }
+    --let ll := loopLength s.filled (1, 2)
+    --if ll == none || ll == some expLth then some s else none
 
 def fillLoop (s : State) : Array State := Id.run do
   let Tots : HashSet pos := s.filled.fold (fun tot p c => if c != '#' then tot.insert p else tot) ∅
@@ -237,22 +266,38 @@ def components (h : HashMap pos Char) : Array (HashSet pos) := Id.run do
   return comps
 
 #eval do
-  let dat ← IO.FS.lines input
   let dat := atest
   let dat := atest1
+  let dat ← IO.FS.lines input
   let s := toState dat
   --ds s
-  let allFilled := fillAll s
+  let nonHash := s.filled.fold (init := 0) fun tot _ c => if c == '#' then tot else tot + 1
+  let mut allFilled := fillAll s
   dbg_trace timeIt allFilled.filled
   ds allFilled true
   let mut comps := components allFilled.filled
+  let mut flooped : Array (Array (HashMap pos Char)) := #[]
   for c in comps do
-
-    let floop := fillLoop {allFilled with empties := c.toArray.qsort} --c.toArray
-    dbg_trace floop.size
+    let localMap : HashMap pos Char := c.fold (init := ∅) fun tot a =>
+      let vals :=
+        [a, a + dir.U.toPos, a + dir.D.toPos, a + dir.R.toPos, a + dir.L.toPos].filterMap
+          fun q => (allFilled.filled[q]?).map (q, ·)
+      vals.foldl (init := tot) fun m (q, ch) => m.insert q ch
+    let floop := fillLoop {allFilled with filled := localMap, empties := c.toArray.qsort} --c.toArray
+    let noObviousLoop := floop.filterMap fun a : State =>
+      let st : State := {a with filled := allFilled.filled ∪ a.filled}
+      let loop? := hasLoop st.filled
+      if loop?.isNone || loop? == some nonHash then some a
+      else none
+    if let #[l] := noObviousLoop then
+      allFilled := {allFilled with filled := allFilled.filled ∪ l.filled}
+      comps := comps.erase c
+    else
+      flooped := flooped.push (noObviousLoop.map (fun d : State => d.filled))
+    dbg_trace (floop.size, flooped.size)
   --for c in comps do
-    for f in floop do
-      ds <| f
+    --for f in floop do
+    --  ds <| f
   dbg_trace comps.size
   dbg_trace comps.map (HashSet.toArray)
 
