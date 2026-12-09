@@ -83,13 +83,11 @@ def blocks (s : HashMap pos Char) (p : pos) (d : dir) : Option Bool :=
   | .D, some 'F' | .D, some '7' | .D, some '-' => some true
   -- blocked for going left
   | .L, some '7' | .L, some 'J' | .L, some '|' => some true
-  -- blocked for going down
+  -- blocked for going right
   | .R, some 'F' | .R, some 'L' | .R, some '|' => some true
   | _, some '.' => none
   | _, some _c =>
     some false
-    --dbg_trace s!"We should not be here!\np = {p}, d = {d}, c = {c}, s[p]? = {s[p]?}"
-    --none
 
 def dirs : Array dir := #[.U, .L, .D, .R]
 
