@@ -54,6 +54,8 @@ def time (p : pos) (c : Char) : Nat :=
 structure State where
   filled : HashMap pos Char
   toCheck : HashSet pos
+  empties : Array pos := #[]
+  deriving Inhabited
 
 /--
 We add `.` on purpose: this way, we can test for being inside the grid more easily.
@@ -141,6 +143,37 @@ set_option trace.profiler true in solve 1 7962637561
 #  Question 2
 -/
 
+def dirsFrom (c : Char) : Array dir :=
+  match c with
+  | 'F' => #[.D, .R]
+  | '7' => #[.D, .L]
+  | 'J' => #[.U, .L]
+  | 'L' => #[.U, .R]
+  | '-' => #[.L, .R]
+  | '|' => #[.U, .D]
+  | _ => panic! s!"No directions for {c}!"
+
+def loopLength (s : HashMap pos Char) : Option Nat := Id.run do
+  let mut totVisited := 1
+  let start : pos := (1, 2)
+  -- exit if the starting position is empty
+  if s[start]? == some '.' then return none
+  let #[d1, _d2] :=
+    dirsFrom s[start]! | panic! s!"This should have 2 entries {dirsFrom s[start]!}"
+  let mut comingFrom : dir := d1.rev
+  let mut current : pos := start + d1.toPos
+  --let mut path := #[start, current]
+  while current != start do
+    let #[dnew] := (dirsFrom s[current]!).erase comingFrom |
+      return none --panic! s!"This should have 2 entries {dirsFrom s[current]!}"
+    comingFrom := dnew.rev
+    current := current + dnew.toPos
+    --path := path.push current
+    totVisited := totVisited + 1
+  --dbg_trace s!"path size {path.size}"
+  return some totVisited
+  --return path
+
 def choices (s : HashMap pos Char) (p : pos) : Array Char := Id.run do
   let some c := s[p]? | return #[]
   if c != '.' then return #[c]
@@ -153,6 +186,34 @@ def choices (s : HashMap pos Char) (p : pos) : Array Char := Id.run do
     | none => pure ()
   return cands
 
+def fillIns (s : State) (expLth : Nat) : Array State := Id.run do
+  let mut filleds := #[]
+  --let mut empties : Array pos :=
+  --  s.filled.fold (init := #[]) fun tot p c => if c == '.' then tot.push p else tot |>.qsort
+  let some p := s.empties.back? | return #[s]
+  if s.filled[p]? != some '.' then
+    panic! s!"We should not be here! p = {p}, filled[p] = {s.filled[p]?}"
+  let cs := choices s.filled p
+  --dbg_trace "Filling {p} with {cs}"
+  filleds := cs.foldl (·.push <| s.filled.insert p ·) filleds
+  return filleds.filterMap fun s' =>
+    let s : State := { filled := s', empties := s.empties.pop, toCheck := s.toCheck }
+    if loopLength s.filled == some expLth then some s else none
+
+def fillLoop (s : State) : Array State := Id.run do
+  let Tots : HashSet pos:= s.filled.fold (fun tot p c => if c != '#' then tot.insert p else tot) ∅
+  let tots := Tots.size
+  let empties : Array pos :=
+    s.filled.fold (init := #[]) fun tot p c => if c == '.' then tot.push p else tot |>.qsort
+  let mut states := #[{s with empties := empties}]
+  while !states.all (·.empties.isEmpty) do
+    let mut nextStates := #[]
+    for s in states do
+      let filleds := fillIns s tots
+      nextStates := nextStates ++ filleds
+    states := nextStates
+  return states
+
 #eval do
   let dat ← IO.FS.lines input
   let dat := atest
@@ -162,6 +223,24 @@ def choices (s : HashMap pos Char) (p : pos) : Array Char := Id.run do
   let allFilled := fillAll s
   dbg_trace timeIt allFilled.filled
   ds allFilled true
+  let alls := fillLoop allFilled
+  dbg_trace s!"\nThere are {alls.size} possibilities"
+  --for d in alls do
+    --dbg_trace timeIt d.filled
+    --ds d true
+  dbg_trace s.filled.size
+  let mut notSols := 0
+  let Tots : HashSet pos:= s.filled.fold (fun tot p c => if c != '#' then tot.insert p else tot) ∅
+  let tots := Tots.size
+  for d in alls do
+    if tots == loopLength d.filled then
+      dbg_trace s!"Found a solution with time cost {timeIt d.filled}!"
+    else
+      notSols := notSols + 1
+  dbg_trace "{notSols} were not solutions!"
+    --dbg_trace (tots, loopLength d)
+    --dbg_trace (tots \ (HashSet.ofArray (loopLength d))).toArray
+    --dbg_trace ""
 #exit
   ds s
   let s := fillIn s
