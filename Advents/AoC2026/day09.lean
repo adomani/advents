@@ -56,7 +56,6 @@ def time (p : pos) (c : Char) : Nat :=
 structure State where
   filled : HashMap pos Char
   empties : HashSet pos
-  ms : Nat
   done : Bool
 
 def toGrids (dat : Array String) : HashSet pos × HashMap pos Char :=
@@ -65,12 +64,11 @@ def toGrids (dat : Array String) : HashSet pos × HashMap pos Char :=
 def toState (dat : Array String) : State where
   filled := sparseMap dat pure --(fun c => if c != '.' then some c else none)
   empties := sparseGrid dat (· == '.')
-  ms := 0
   done := false
 
 def ds (s : State) (blanks : Bool := false) : IO Unit := do
   let siz := s.filled.size.sqrt
-  IO.println ((if s.done then "Complete!" else "Still incomplete") ++ s!"\nTiming so far: {s.ms}")
+  IO.println (if s.done then "Complete!" else "Still incomplete")
   draw <| drawHash (s.filled.fold (init := ∅) fun tot p c =>
     tot.insert p (if !blanks then c else if c == '.' then ' ' else c)) siz siz
   draw <| drawSparse s.empties siz siz "?" "."
@@ -117,17 +115,14 @@ def fillOne (s : HashMap pos Char) (p : pos) : Option Char :=
 def fillIn (s : State) : State := Id.run do
   let mut (newFilled, newEmpties) := (s.filled, ∅)
   let mut done := true
-  let mut newMs := 0
   for p in s.empties do
     let some c := fillOne newFilled p | newEmpties := newEmpties.insert p
     --dbg_trace "inserting {c} at {p}"
     newFilled := newFilled.insert p c
-    newMs := newMs + time p c
     done := false
   return {s with
     filled := newFilled
     empties := newEmpties
-    ms := s.ms + newMs
     done := done
     }
 
