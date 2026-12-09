@@ -214,32 +214,21 @@ def choices (s : HashMap pos Char) (p : pos) : Array Char := Id.run do
     | none => pure ()
   return cands
 
-def fillIns (s : State) (expLth : Nat) : Array State := Id.run do
+def fillIns (s : State) : Array State := Id.run do
   let mut filleds := #[]
-  --let mut empties : Array pos :=
-  --  s.filled.fold (init := #[]) fun tot p c => if c == '.' then tot.push p else tot |>.qsort
   let some p := s.empties.back? | return #[s]
   if s.filled[p]? != some '.' then
     panic! s!"We should not be here! p = {p}, filled[p] = {s.filled[p]?}"
   let cs := choices s.filled p
-  --dbg_trace "Filling {p} with {cs}"
   filleds := cs.foldl (·.push <| s.filled.insert p ·) filleds
   return filleds.map ({ filled := ·, empties := s.empties.erase p, toCheck := s.toCheck })
-    --|>.filterMap fun s' =>
-    --let s : State := { filled := s', empties := s.empties.erase p, toCheck := s.toCheck }
-    --let ll := loopLength s.filled (1, 2)
-    --if ll == none || ll == some expLth then some s else none
 
 def fillLoop (s : State) : Array State := Id.run do
-  let Tots : HashSet pos := s.filled.fold (fun tot p c => if c != '#' then tot.insert p else tot) ∅
-  let tots := Tots.size
-  --let empties : Array pos :=
-  --  (s.filled.fold (init := #[]) fun tot p c => if c == '.' then tot.push p else tot).qsort
-  let mut states := #[s] --#[{s with empties := empties}]
+  let mut states := #[s]
   while !states.all (·.empties.isEmpty) do
     let mut nextStates := #[]
     for s in states do
-      let filleds := fillIns s tots
+      let filleds := fillIns s
       nextStates := nextStates ++ filleds
     states := nextStates
   return states
