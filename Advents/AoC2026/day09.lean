@@ -57,6 +57,9 @@ structure State where
   empties : Array pos := #[]
   deriving Inhabited
 
+def timeIt (s : HashMap pos Char) : Nat :=
+  s.fold (init := 0) fun tot p c => tot + time p c
+
 /--
 We add `.` on purpose: this way, we can test for being inside the grid more easily.
 -/
@@ -66,7 +69,7 @@ def toState (dat : Array String) : State where
 
 def ds (s : State) (blanks : Bool := false) : IO Unit := do
   let siz := s.filled.size.sqrt
-  IO.println (if s.toCheck.isEmpty then "Fixpoint reached!" else "Still incomplete")
+  IO.println (if s.toCheck.isEmpty then s!"Fixpoint reached!\n{timeIt s.filled}" else "Still incomplete")
   draw <| drawHash (s.filled.fold (init := ∅) fun tot p c =>
     tot.insert p (if !blanks then c else if c == '.' then ' ' else c)) siz siz
   let empties := s.filled.fold (fun tot p c => if c == '.' then tot.insert p else tot) ∅
@@ -126,9 +129,6 @@ def fillAll (s : State) : State := Id.run do
   while !s.toCheck.isEmpty do
     s := fillIn s
   return s
-
-def timeIt (s : HashMap pos Char) : Nat :=
-  s.fold (init := 0) fun tot p c => tot + time p c
 
 /-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
 def part1 (dat : Array String) : Nat :=
@@ -197,16 +197,16 @@ def fillIns (s : State) (expLth : Nat) : Array State := Id.run do
   --dbg_trace "Filling {p} with {cs}"
   filleds := cs.foldl (·.push <| s.filled.insert p ·) filleds
   return filleds.filterMap fun s' =>
-    let s : State := { filled := s', empties := s.empties.pop, toCheck := s.toCheck }
+    let s : State := { filled := s', empties := s.empties.erase p, toCheck := s.toCheck }
     let ll := loopLength s.filled (1, 2)
     if ll == none || ll == some expLth then some s else none
 
 def fillLoop (s : State) : Array State := Id.run do
-  let Tots : HashSet pos:= s.filled.fold (fun tot p c => if c != '#' then tot.insert p else tot) ∅
+  let Tots : HashSet pos := s.filled.fold (fun tot p c => if c != '#' then tot.insert p else tot) ∅
   let tots := Tots.size
-  let empties : Array pos :=
-    (s.filled.fold (init := #[]) fun tot p c => if c == '.' then tot.push p else tot).qsort
-  let mut states := #[{s with empties := empties}]
+  --let empties : Array pos :=
+  --  (s.filled.fold (init := #[]) fun tot p c => if c == '.' then tot.push p else tot).qsort
+  let mut states := #[s] --#[{s with empties := empties}]
   while !states.all (·.empties.isEmpty) do
     let mut nextStates := #[]
     for s in states do
@@ -215,15 +215,48 @@ def fillLoop (s : State) : Array State := Id.run do
     states := nextStates
   return states
 
+def components (h : HashMap pos Char) : Array (HashSet pos) := Id.run do
+  let mut empties : Array pos :=
+    h.fold (fun tot p c => if c == '.' then tot.push p else tot) ∅
+  let mut comps := #[]
+  while !empties.isEmpty do
+    let p := empties.back!
+    empties := empties.pop
+    dbg_trace "Expanding {p}"
+    let mut pComp : HashSet pos := {p}
+    let mut oldSize := 0
+    while oldSize < pComp.size do
+      oldSize := pComp.size
+      for d in #[dir.U, .D, .L, .R] do
+        for q in pComp do
+          let qd := q + d.toPos
+          if qd ∈ empties then
+            pComp := pComp.insert qd
+            empties := empties.erase qd
+    comps := comps.push pComp
+  return comps
+
 #eval do
   let dat ← IO.FS.lines input
-  let dat := atest1
   let dat := atest
+  let dat := atest1
   let s := toState dat
   --ds s
   let allFilled := fillAll s
   dbg_trace timeIt allFilled.filled
   ds allFilled true
+  let mut comps := components allFilled.filled
+  for c in comps do
+
+    let floop := fillLoop {allFilled with empties := c.toArray.qsort} --c.toArray
+    dbg_trace floop.size
+  --for c in comps do
+    for f in floop do
+      ds <| f
+  dbg_trace comps.size
+  dbg_trace comps.map (HashSet.toArray)
+
+#exit
   let alls := fillLoop allFilled
   dbg_trace s!"\nThere are {alls.size} possibilities"
   --for d in alls do
