@@ -145,26 +145,12 @@ def choices (s : HashMap pos Char) (p : pos) : Array Char := Id.run do
   let some c := s[p]? | return #[]
   if c != '.' then return #[c]
   let mut cands := #['F', '7', 'J', 'L', '-', '|']
-  if s[p + dir.U.toPos]? ∈ #[some '#', some '-', some 'L', some 'J', none] then
-    cands := ((cands.erase 'L').erase 'J').erase '|'
-  else
-    if s[p + dir.U.toPos]? == some '.' then cands := cands else
-    cands := ((cands.erase 'F').erase '7').erase '-'
-  if s[p + dir.D.toPos]? ∈ #[some '#', some '-', some 'F', some '7', none] then
-    cands := ((cands.erase 'F').erase '7').erase '|'
-  else
-    if s[p + dir.D.toPos]? == some '.' then cands := cands else
-    cands := ((cands.erase 'J').erase 'L').erase '-'
-  if s[p + dir.R.toPos]? ∈ #[some '#', some '|', some 'F', some 'L', none] then
-    cands := ((cands.erase 'F').erase 'L').erase '-'
-  else
-    if s[p + dir.R.toPos]? == some '.' then cands := cands else
-    cands := ((cands.erase '7').erase 'J').erase '|'
-  if s[p + dir.L.toPos]? ∈ #[some '#', some '|', some '7', some 'J', none] then
-    cands := ((cands.erase '7').erase 'J').erase '-'
-  else
-    if s[p + dir.L.toPos]? == some '.' then cands := cands else
-    cands := ((cands.erase 'F').erase 'L').erase '|'
+  for (d, opening) in [(dir.U, #['L', 'J', '|']), (.D, #['F', '7', '|']),
+                       (.R, #['F', 'L', '-']), (.L, #['7', 'J', '-'])] do
+    match blocks s p d with
+    | some true  => cands := cands.filter (!opening.contains ·)
+    | some false => cands := cands.filter (opening.contains ·)
+    | none => pure ()
   return cands
 
 #eval do
