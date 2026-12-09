@@ -68,10 +68,11 @@ def toState (dat : Array String) : State where
   ms := 0
   done := false
 
-def ds (s : State) : IO Unit := do
+def ds (s : State) (blanks : Bool := false) : IO Unit := do
   let siz := s.filled.size.sqrt
   IO.println ((if s.done then "Complete!" else "Still incomplete") ++ s!"\nTiming so far: {s.ms}")
-  draw <| drawHash s.filled siz siz
+  draw <| drawHash (s.filled.fold (init := ∅) fun tot p c =>
+    tot.insert p (if !blanks then c else if c == '.' then ' ' else c)) siz siz
   draw <| drawSparse s.empties siz siz "?" "."
 
 /--
@@ -160,7 +161,7 @@ set_option trace.profiler true in solve 1 7962637561
   --ds s
   let allFilled := fillAll s
   dbg_trace timeIt allFilled.filled
-  --ds <| allFilled
+  ds allFilled true
 #exit
   ds s
   let s := fillIn s
