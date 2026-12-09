@@ -61,8 +61,11 @@ structure State where
 def toGrids (dat : Array String) : HashSet pos × HashMap pos Char :=
   (sparseGrid dat (· == '.'), sparseMap dat (fun c => if c != '.' then some c else none))
 
+/--
+We add `.` on purpose: this way, we can test for being inside the grid more easily.
+-/
 def toState (dat : Array String) : State where
-  filled := sparseMap dat pure --(fun c => if c != '.' then some c else none)
+  filled := sparseMap dat pure
   empties := sparseGrid dat (· == '.')
   stable := false
 
