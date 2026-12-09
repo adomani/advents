@@ -267,8 +267,8 @@ def components (h : HashMap pos Char) : Array (HashSet pos) := Id.run do
 
 #eval do
   let dat := atest
-  let dat := atest1
   let dat ← IO.FS.lines input
+  let dat := atest1
   let s := toState dat
   --ds s
   let nonHash := s.filled.fold (init := 0) fun tot _ c => if c == '#' then tot else tot + 1
@@ -303,49 +303,37 @@ def components (h : HashMap pos Char) : Array (HashSet pos) := Id.run do
     dbg_trace comps.map (HashSet.toArray)
   ds allFilled
 
-#exit
-  let alls := fillLoop allFilled
-  dbg_trace s!"\nThere are {alls.size} possibilities"
-  --for d in alls do
-    --dbg_trace timeIt d.filled
-    --ds d true
-  dbg_trace s.filled.size
-  let mut notSols := 0
-  let Tots : HashSet pos:= s.filled.fold (fun tot p c => if c != '#' then tot.insert p else tot) ∅
-  let tots := Tots.size
-  for d in alls do
-    if tots == loopLength d.filled (1, 2) then
-      dbg_trace s!"Found a solution with time cost {timeIt d.filled}!"
-    else
-      notSols := notSols + 1
-  dbg_trace "{notSols} were not solutions!"
-    --dbg_trace (tots, loopLength d)
-    --dbg_trace (tots \ (HashSet.ofArray (loopLength d))).toArray
-    --dbg_trace ""
-#exit
-  ds s
-  let s := fillIn s
-  ds s
-  let s := fillIn s
-  ds s
-  let s := fillIn s
-  ds s
-#exit
-  let p : pos := (0, 0)
-  for p' in [:6] do
-    let p : pos := (0, p')
-    dbg_trace dirs.map fun d => (d, blocks s.filled p d)
-    dbg_trace fillOne s.filled p
-  --let (empties, filled) := toGrids dat
-  --draw <| drawHash filled 6 6
-  --draw <| drawSparse empties 6 6 "·" "#"
-
 /-- `part2 dat` takes as input the input of the problem and returns the solution to part 2. -/
-def part2 (dat : Array String) : Nat := sorry
---def part2 (dat : String) : Nat :=
+def part2 (dat : Array String) : Nat := Id.run do
+  let s := toState dat
+  let nonHash := s.filled.fold (init := 0) fun tot _ c => if c == '#' then tot else tot + 1
+  let mut allFilled := fillAll s
+  let mut comps := components allFilled.filled
+  while !comps.isEmpty do
+    let mut flooped : Array (Array (HashMap pos Char)) := #[]
+    for c in comps do
+      let localMap : HashMap pos Char := c.fold (init := ∅) fun tot a =>
+        let vals :=
+          [a, a + dir.U.toPos, a + dir.D.toPos, a + dir.R.toPos, a + dir.L.toPos].filterMap
+            fun q => (allFilled.filled[q]?).map (q, ·)
+        vals.foldl (init := tot) fun m (q, ch) => m.insert q ch
+      let floop := fillLoop {allFilled with filled := localMap, empties := c.toArray.qsort}
+      let noObviousLoop := floop.filterMap fun a : State =>
+        let st : State := {a with filled := allFilled.filled ∪ a.filled}
+        let loop? := hasLoop st.filled
+        if loop?.isNone || loop? == some nonHash then some a
+        else none
+      if let #[l] := noObviousLoop then
+        allFilled := {allFilled with filled := allFilled.filled ∪ l.filled}
+        comps := comps.erase c
+      else
+        flooped := flooped.push (noObviousLoop.map (fun d : State => d.filled))
+      dbg_trace (floop.size, flooped.size)
+  timeIt allFilled.filled
 
---#assert part2 atest == ???
+#assert part2 atest == 662985
+#assert part2 atest1 == 2663193
 
---set_option trace.profiler true in solve 2
+set_option trace.profiler true in solve 2 8722479491
 
 end AoC2026_Day09
