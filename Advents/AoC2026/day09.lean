@@ -56,7 +56,7 @@ def time (p : pos) (c : Char) : Nat :=
 structure State where
   filled : HashMap pos Char
   empties : HashSet pos
-  done : Bool
+  stable : Bool
 
 def toGrids (dat : Array String) : HashSet pos × HashMap pos Char :=
   (sparseGrid dat (· == '.'), sparseMap dat (fun c => if c != '.' then some c else none))
@@ -64,11 +64,11 @@ def toGrids (dat : Array String) : HashSet pos × HashMap pos Char :=
 def toState (dat : Array String) : State where
   filled := sparseMap dat pure --(fun c => if c != '.' then some c else none)
   empties := sparseGrid dat (· == '.')
-  done := false
+  stable := false
 
 def ds (s : State) (blanks : Bool := false) : IO Unit := do
   let siz := s.filled.size.sqrt
-  IO.println (if s.done then "Complete!" else "Still incomplete")
+  IO.println (if s.stable then "Fixpoint reached!" else "Still incomplete")
   draw <| drawHash (s.filled.fold (init := ∅) fun tot p c =>
     tot.insert p (if !blanks then c else if c == '.' then ' ' else c)) siz siz
   draw <| drawSparse s.empties siz siz "?" "."
@@ -123,12 +123,12 @@ def fillIn (s : State) : State := Id.run do
   return {s with
     filled := newFilled
     empties := newEmpties
-    done := done
+    stable := done
     }
 
 def fillAll (s : State) : State := Id.run do
   let mut s := s
-  while !s.done do
+  while !s.stable do
     s := fillIn s
   return s
 
