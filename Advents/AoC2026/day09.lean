@@ -51,15 +51,10 @@ def timeChar : Char → Nat
 def time (p : pos) (c : Char) : Nat :=
   (1 + p.1 + 1000 * p.2).toNat * timeChar c
 
--- #['#', 'F', '7', 'J', 'L', '|', '-']
-
 structure State where
   filled : HashMap pos Char
   empties : HashSet pos
   stable : Bool
-
-def toGrids (dat : Array String) : HashSet pos × HashMap pos Char :=
-  (sparseGrid dat (· == '.'), sparseMap dat (fun c => if c != '.' then some c else none))
 
 /--
 We add `.` on purpose: this way, we can test for being inside the grid more easily.
