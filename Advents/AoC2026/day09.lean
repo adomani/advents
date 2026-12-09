@@ -151,6 +151,7 @@ def dirsFrom (c : Char) : Array dir :=
   | 'L' => #[.U, .R]
   | '-' => #[.L, .R]
   | '|' => #[.U, .D]
+  | '.' => #[]
   | _ => panic! s!"No directions for {c}!"
 
 def loopLength (s : HashMap pos Char) (start : pos) : Option Nat := Id.run do
@@ -204,7 +205,7 @@ def fillLoop (s : State) : Array State := Id.run do
   let Tots : HashSet pos:= s.filled.fold (fun tot p c => if c != '#' then tot.insert p else tot) ∅
   let tots := Tots.size
   let empties : Array pos :=
-    s.filled.fold (init := #[]) fun tot p c => if c == '.' then tot.push p else tot |>.qsort
+    (s.filled.fold (init := #[]) fun tot p c => if c == '.' then tot.push p else tot).qsort
   let mut states := #[{s with empties := empties}]
   while !states.all (·.empties.isEmpty) do
     let mut nextStates := #[]
