@@ -153,9 +153,8 @@ def dirsFrom (c : Char) : Array dir :=
   | '|' => #[.U, .D]
   | _ => panic! s!"No directions for {c}!"
 
-def loopLength (s : HashMap pos Char) : Option Nat := Id.run do
+def loopLength (s : HashMap pos Char) (start : pos) : Option Nat := Id.run do
   let mut totVisited := 1
-  let start : pos := (1, 2)
   -- exit if the starting position is empty
   if s[start]? == some '.' then return none
   let #[d1, _d2] :=
@@ -198,7 +197,7 @@ def fillIns (s : State) (expLth : Nat) : Array State := Id.run do
   filleds := cs.foldl (·.push <| s.filled.insert p ·) filleds
   return filleds.filterMap fun s' =>
     let s : State := { filled := s', empties := s.empties.pop, toCheck := s.toCheck }
-    if loopLength s.filled == some expLth then some s else none
+    if loopLength s.filled (1, 2) == some expLth then some s else none
 
 def fillLoop (s : State) : Array State := Id.run do
   let Tots : HashSet pos:= s.filled.fold (fun tot p c => if c != '#' then tot.insert p else tot) ∅
@@ -216,8 +215,8 @@ def fillLoop (s : State) : Array State := Id.run do
 
 #eval do
   let dat ← IO.FS.lines input
-  let dat := atest
   let dat := atest1
+  let dat := atest
   let s := toState dat
   --ds s
   let allFilled := fillAll s
@@ -233,7 +232,7 @@ def fillLoop (s : State) : Array State := Id.run do
   let Tots : HashSet pos:= s.filled.fold (fun tot p c => if c != '#' then tot.insert p else tot) ∅
   let tots := Tots.size
   for d in alls do
-    if tots == loopLength d.filled then
+    if tots == loopLength d.filled (1, 2) then
       dbg_trace s!"Found a solution with time cost {timeIt d.filled}!"
     else
       notSols := notSols + 1
