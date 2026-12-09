@@ -86,3 +86,17 @@
 * Day 10: document part 1 (about 4.5s) and possibly speed it up, add missing part 2 on flipping
   booleans and increasing nats (work in progress on the branch `2025_day10_part2`).
 * Day 12, part 1 is not checked on the example.
+
+### 2026
+
+* Day 9, part 2 never stops if a round fixes no connected component of damaged traces (completing
+  a board of traces into a single loop -- on `F-..-7 / |F..7| / ||##|| / ||##|| / |L..J| /
+  L-..-J`, which has two solutions, each component keeps both of its fillings: stop when a round
+  makes no progress, and search through the combinations of the fillings that are left).
+* Day 9, part 2 takes 4 to 5 minutes, so its `solve 2` is commented out (completing a board of
+  traces into a single loop -- every round lists again all the fillings of each component that is
+  still open, and checks each one by copying the whole grid and running `hasLoop` on all of it:
+  follow only the loops through the tiles of the component, since a new loop has to pass through
+  them, keep the fillings of each component from one round to the next, and test for `2 x 2` loops
+  first, which account for about 2/3 of the fillings rejected in the first round; a separate
+  script that follows only the loops through the component runs in about 16s).

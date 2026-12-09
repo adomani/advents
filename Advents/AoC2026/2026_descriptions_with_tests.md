@@ -327,3 +327,51 @@ Report the password that starts `100000000000000` positions further along the st
 [Solution in Lean](day08.lean)
 
 ---
+
+#  [Day 9](https://adventofcode.com/2026/day/9)
+
+The input is a board of traces, some of them damaged, and we should work out the damaged shapes.
+
+####  Test
+
+<pre>
+...#..
+......
+F...F.
+L..7..
+......
+...#..
+</pre>
+
+####  Test 1
+
+<pre>
+..........
+.|.F..|...
+..|....-..
+...L.F-..J
+L...#...-.
+.....-...|
+..7#L..|..
+|.........
+..||..-.-.
+..........
+</pre>
+
+Each trace connects two of the four neighbouring tiles, some are missing, some are damaged.
+
+### Description
+
+#### Part 1
+
+Deduce the shapes of the damaged traces that are forced by their neighbours, for as long as
+possible, and add up the times of all the traces whose shape is known.
+
+#### Part 2
+
+Fill in all the damaged traces, so that the traces form a single loop through every tile that is
+not an obstruction, and add up the times of all the traces.
+
+[Solution in Lean](day09.lean)
+
+---

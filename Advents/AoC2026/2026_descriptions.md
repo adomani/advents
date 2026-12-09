@@ -8,3 +8,4 @@
 | [6](2026_descriptions_with_tests.md#day-6) | The input lists which lights are next to each other in a square grid and we should locate some.      |
 | [7](2026_descriptions_with_tests.md#day-7) | The input describes the positions of named points and we should locate some of them.                 |
 | [8](2026_descriptions_with_tests.md#day-8) | The input is a seed that grows by copying its own characters and we should read a password from it.  |
+| [9](2026_descriptions_with_tests.md#day-9) | The input is a board of traces, some of them damaged, and we should work out the damaged shapes.     |
