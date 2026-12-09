@@ -113,3 +113,18 @@ Report the password: the `Password length` characters of the expanded string, st
 #### Part 2
 
 Report the password that starts `100000000000000` positions further along the string.
+-- Day 9
+The input is a board of traces, some of them damaged, and we should work out the damaged shapes.
+Each trace connects two of the four neighbouring tiles, some are missing, some are damaged.
+
+### Description
+
+#### Part 1
+
+Deduce the shapes of the damaged traces that are forced by their neighbours, for as long as
+possible, and add up the times of all the traces whose shape is known.
+
+#### Part 2
+
+Fill in all the damaged traces, so that the traces form a single loop through every tile that is
+not an obstruction, and add up the times of all the traces.
