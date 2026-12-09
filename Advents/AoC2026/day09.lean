@@ -37,6 +37,11 @@ L...#...-.
 /-- `atest1` is the second test string for the problem, split into rows. -/
 def atest1 := test1.lines.toStringArray
 
+/--
+`timeChar c` is the base time of the tile `c`: `2, 3, 5, 7, 11, 13` for the pipes
+`|, -, F, 7, L, J`.
+Obstructions `#` and tiles `.` of unknown shape take no time.
+-/
 def timeChar : Char → Nat
   | '|' => 2
   | '-' => 3
@@ -48,25 +53,42 @@ def timeChar : Char → Nat
   | '.' => 0
   | c => panic! s!"No ms for {c}!"
 
+/--
+`time p c` is the time taken by the tile `c` at the position `p = (row, column)`: its base time
+`timeChar c`, multiplied by the position factor `1 + row + 1000 * column`.
+-/
 def time (p : pos) (c : Char) : Nat :=
   (1 + p.1 + 1000 * p.2).toNat * timeChar c
 
+/-- A `State` is a grid in which some tiles may still have an unknown shape. -/
 structure State where
+  /-- `filled` maps each position of the grid to its tile: `.` marks a tile of unknown shape. -/
   filled : HashMap pos Char
+  /-- `toCheck` are the tiles of unknown shape that the next `fillIn` tries to deduce. -/
   toCheck : HashSet pos
+  /-- `empties` are the tiles of unknown shape that `fillIns` still has to fill in, last first. -/
   empties : Array pos := #[]
   deriving Inhabited
 
+/-- `timeIt s` is the total time of all the tiles in `s`. -/
 def timeIt (s : HashMap pos Char) : Nat :=
   s.fold (init := 0) fun tot p c => tot + time p c
 
 /--
+`toState dat` is the `State` of the input `dat`, with every tile of unknown shape in `toCheck`.
+
 We add `.` on purpose: this way, we can test for being inside the grid more easily.
 -/
 def toState (dat : Array String) : State where
   filled := sparseMap dat pure
   toCheck := sparseGrid dat (· == '.')
 
+/--
+`ds s blanks` is a debugging helper: it prints whether `s` is a fixpoint of `fillIn` (with its
+total time), then the grid of `s`, drawing `.` as a space if `blanks` is `true`, and finally the
+positions of the tiles of unknown shape.
+It assumes that the grid is a square.
+-/
 def ds (s : State) (blanks : Bool := false) : IO Unit := do
   let siz := s.filled.size.sqrt
   IO.println (if s.toCheck.isEmpty then s!"Fixpoint reached!\n{timeIt s.filled}" else "Still incomplete")
@@ -76,7 +98,11 @@ def ds (s : State) (blanks : Bool := false) : IO Unit := do
   draw <| drawSparse empties siz siz "?" "."
 
 /--
-`none` means that it is unknown whether that direction is blocked.
+`blocks s p d` says whether the tile at `p` connects to its neighbour in the direction `d`:
+* `some true` if it cannot: the neighbour is outside the grid, an obstruction, or a pipe that does
+  not open towards `p`;
+* `some false` if it must: the neighbour is a pipe that opens towards `p`;
+* `none` if it is unknown whether that direction is blocked: the neighbour has unknown shape.
 -/
 def blocks (s : HashMap pos Char) (p : pos) (d : dir) : Option Bool :=
   match d, s[p + d.toPos]? with
@@ -94,8 +120,14 @@ def blocks (s : HashMap pos Char) (p : pos) (d : dir) : Option Bool :=
   | _, some _c =>
     some false
 
+/-- `dirs` are the four directions, in the order that `fillOne` uses. -/
 def dirs : Array dir := #[.U, .L, .D, .R]
 
+/--
+`fillOne s p` is the shape of the tile at `p`, if its neighbours force it, and `none` otherwise.
+The shape is forced when two directions are blocked, so that the pipe uses the other two, or when
+the pipe must connect in two directions.
+-/
 def fillOne (s : HashMap pos Char) (p : pos) : Option Char :=
   match dirs.map (blocks s p) with
   | #[true, true, _, _] => some 'F'
@@ -112,6 +144,11 @@ def fillOne (s : HashMap pos Char) (p : pos) : Option Char :=
   | #[false, _, _, false] => some 'L'
   | _ => none
 
+/--
+`fillIn s` tries to deduce, using `fillOne`, the shape of each tile in `s.toCheck`.
+The new `toCheck` consists of the neighbours of unknown shape of the tiles that it filled in.
+The field `empties` of the result is `#[]`.
+-/
 def fillIn (s : State) : State := Id.run do
   let mut filled := s.filled
   let mut next : HashSet pos := ∅
@@ -124,6 +161,10 @@ def fillIn (s : State) : State := Id.run do
       if filled[q]? == some '.' then next := next.insert q
   return { filled, toCheck := next }
 
+/--
+`fillAll s` repeats `fillIn` until there is nothing left to check: it fills in every tile whose
+shape can be deduced, one tile at a time, from its neighbours.
+-/
 def fillAll (s : State) : State := Id.run do
   let mut s := s
   while !s.toCheck.isEmpty do
@@ -143,6 +184,10 @@ set_option trace.profiler true in solve 1 7962637561
 #  Question 2
 -/
 
+/--
+`dirsFrom c` are the two directions in which the pipe `c` opens.
+A tile `.` of unknown shape opens in no direction.
+-/
 def dirsFrom (c : Char) : Array dir :=
   match c with
   | 'F' => #[.D, .R]
@@ -154,6 +199,11 @@ def dirsFrom (c : Char) : Array dir :=
   | '.' => #[]
   | _ => panic! s!"No directions for {c}!"
 
+/--
+`loopLength s start` follows the pipes from `start` and returns the length of the loop through
+`start`, or `none` if the path stops before returning to `start`.
+`part2` does not use it: it uses `hasLoop` instead.
+-/
 def loopLength (s : HashMap pos Char) (start : pos) : Option Nat := Id.run do
   let mut totVisited := 1
   -- exit if the starting position is empty
@@ -174,6 +224,12 @@ def loopLength (s : HashMap pos Char) (start : pos) : Option Nat := Id.run do
   return some totVisited
   --return path
 
+/--
+`hasLoop s` is the length of a closed loop of pipes in `s`, if there is one, and `none` otherwise.
+It follows the pipes from each tile that it has not visited yet: a walk that reaches a tile of
+unknown shape, or a pipe that does not connect back, is not part of a loop.
+If `s` contains several loops, then `hasLoop s` is the length of the first one that it finds.
+-/
 def hasLoop (s : HashMap pos Char) : Option Nat := Id.run do
   let starts : Array pos :=
     s.fold (init := #[]) fun tot p c => if c ∈ #['.', '#'] then tot else tot.push p
@@ -202,6 +258,10 @@ def hasLoop (s : HashMap pos Char) : Option Nat := Id.run do
 
 
 
+/--
+`choices s p` are the shapes that the tile at `p` can take, given its neighbours.
+A tile of known shape only has its own shape, and a position outside the grid has no choices.
+-/
 def choices (s : HashMap pos Char) (p : pos) : Array Char := Id.run do
   let some c := s[p]? | return #[]
   if c != '.' then return #[c]
@@ -214,6 +274,11 @@ def choices (s : HashMap pos Char) (p : pos) : Array Char := Id.run do
     | none => pure ()
   return cands
 
+/--
+`fillIns s` fills in the last tile of `s.empties` in each of the ways allowed by `choices`.
+It returns one `State` for each choice, with that tile removed from `empties`, or `#[s]` if
+`empties` is empty.
+-/
 def fillIns (s : State) : Array State := Id.run do
   let mut filleds := #[]
   let some p := s.empties.back? | return #[s]
@@ -223,6 +288,12 @@ def fillIns (s : State) : Array State := Id.run do
   filleds := cs.foldl (·.push <| s.filled.insert p ·) filleds
   return filleds.map ({ filled := ·, empties := s.empties.erase p, toCheck := s.toCheck })
 
+/--
+`fillLoop s` fills in all the tiles in `s.empties`, one at a time, using `fillIns`.
+It returns all the resulting `State`s: these are all the ways of filling in those tiles so that each
+of them agrees with its neighbours.
+It keeps every partial filling in memory at once, so `part2` only calls it on a small local map.
+-/
 def fillLoop (s : State) : Array State := Id.run do
   let mut states := #[s]
   while !states.all (·.empties.isEmpty) do
@@ -233,6 +304,10 @@ def fillLoop (s : State) : Array State := Id.run do
     states := nextStates
   return states
 
+/--
+`components h` are the connected components of the tiles of unknown shape in `h`, where two tiles
+are connected if they are next to each other horizontally or vertically.
+-/
 def components (h : HashMap pos Char) : Array (HashSet pos) := Id.run do
   let mut empties : Array pos :=
     h.fold (fun tot p c => if c == '.' then tot.push p else tot) ∅
@@ -253,7 +328,18 @@ def components (h : HashMap pos Char) : Array (HashSet pos) := Id.run do
     comps := comps.push pComp
   return comps
 
-/-- `part2 dat` takes as input the input of the problem and returns the solution to part 2. -/
+/--
+`part2 dat` takes as input the input of the problem and returns the solution to part 2.
+
+After `fillAll`, the tiles of unknown shape form many small connected components.
+For each component, `fillLoop` lists all the ways of filling it in, on a local map that only
+contains the component and its neighbours.
+With the other components still unknown, a filling is discarded if it closes a loop that does not go
+through every tile that is not an obstruction.
+A component with a single filling left is fixed in the grid, and the rounds repeat until every
+component is fixed.
+If a round fixes no component, then the loop never stops: see `.src/todo.md`.
+-/
 def part2 (dat : Array String) : Nat := Id.run do
   let s := toState dat
   let nonHash := s.filled.fold (init := 0) fun tot _ c => if c == '#' then tot else tot + 1
