@@ -251,7 +251,6 @@ def components (h : HashMap pos Char) : Array (HashSet pos) := Id.run do
   while !empties.isEmpty do
     let p := empties.back!
     empties := empties.pop
-    dbg_trace "Expanding {p}"
     let mut pComp : HashSet pos := {p}
     let mut oldSize := 0
     while oldSize < pComp.size do
@@ -264,44 +263,6 @@ def components (h : HashMap pos Char) : Array (HashSet pos) := Id.run do
             empties := empties.erase qd
     comps := comps.push pComp
   return comps
-
-#eval do
-  let dat := atest
-  let dat ← IO.FS.lines input
-  let dat := atest1
-  let s := toState dat
-  --ds s
-  let nonHash := s.filled.fold (init := 0) fun tot _ c => if c == '#' then tot else tot + 1
-  let mut allFilled := fillAll s
-  dbg_trace timeIt allFilled.filled
-  ds allFilled true
-  let mut comps := components allFilled.filled
-  while !comps.isEmpty do
-    let mut flooped : Array (Array (HashMap pos Char)) := #[]
-    for c in comps do
-      let localMap : HashMap pos Char := c.fold (init := ∅) fun tot a =>
-        let vals :=
-          [a, a + dir.U.toPos, a + dir.D.toPos, a + dir.R.toPos, a + dir.L.toPos].filterMap
-            fun q => (allFilled.filled[q]?).map (q, ·)
-        vals.foldl (init := tot) fun m (q, ch) => m.insert q ch
-      let floop := fillLoop {allFilled with filled := localMap, empties := c.toArray.qsort} --c.toArray
-      let noObviousLoop := floop.filterMap fun a : State =>
-        let st : State := {a with filled := allFilled.filled ∪ a.filled}
-        let loop? := hasLoop st.filled
-        if loop?.isNone || loop? == some nonHash then some a
-        else none
-      if let #[l] := noObviousLoop then
-        allFilled := {allFilled with filled := allFilled.filled ∪ l.filled}
-        comps := comps.erase c
-      else
-        flooped := flooped.push (noObviousLoop.map (fun d : State => d.filled))
-      dbg_trace (floop.size, flooped.size)
-    --for c in comps do
-      --for f in floop do
-      --  ds <| f
-    dbg_trace comps.size
-    dbg_trace comps.map (HashSet.toArray)
-  ds allFilled
 
 /-- `part2 dat` takes as input the input of the problem and returns the solution to part 2. -/
 def part2 (dat : Array String) : Nat := Id.run do
@@ -328,12 +289,11 @@ def part2 (dat : Array String) : Nat := Id.run do
         comps := comps.erase c
       else
         flooped := flooped.push (noObviousLoop.map (fun d : State => d.filled))
-      dbg_trace (floop.size, flooped.size)
   timeIt allFilled.filled
 
 #assert part2 atest == 662985
 #assert part2 atest1 == 2663193
 
-set_option trace.profiler true in solve 2 8722479491
+--set_option trace.profiler true in solve 2 8722479491  -- takes almost 5 minutes
 
 end AoC2026_Day09
