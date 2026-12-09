@@ -100,3 +100,8 @@
   them, keep the fillings of each component from one round to the next, and test for `2 x 2` loops
   first, which account for about 2/3 of the fillings rejected in the first round; a separate
   script that follows only the loops through the component runs in about 16s).
+* Day 9, small clean-ups (completing a board of traces into a single loop -- drop the
+  `set_option trace.profiler true in` before `solve 1`; make `hasLoop` check that the walk gets
+  back to `start` through one of its two openings, and look up tiles with `s[current]?`, so that a
+  walk leaving the board or reaching a `#` stops without a `panic!`; make `fillIn` keep the field
+  `empties`, with `{ s with filled, toCheck := next }`; remove `loopLength`, which is unused).
