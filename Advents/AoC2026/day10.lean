@@ -82,8 +82,8 @@ def toData (dat : Array String) : HashMap pos (Array dir) × HashSet pos × Arra
   return (non2s, S, robs)
 
 def toMaze (dat : Array String) : Maze := Id.run do
-
-  return {moves := default, S := default, robs := default, steps := 0}
+  let (gr, S, robs) := toData dat
+  return {moves := default, S := S, robs := robs, steps := 0}
 
 
 #eval do
