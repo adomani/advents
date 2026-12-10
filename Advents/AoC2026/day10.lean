@@ -112,6 +112,39 @@ def step (h : HashMap pos (Array dir)) (p : pos) (d : dir) (path : Array pos := 
   if ds.size != 2 then return (next, path.push next)   -- junction or dead end
   step h next (ds.erase d.rev)[0]! path                -- straight or corner: keep going
 
+/-
+partial
+def step (h : HashMap pos (Array dir)) (S : HashSet pos) (p : pos) (d : dir)
+    (path : Array pos := #[]) : Option (pos × Array pos) := do
+  let next := p + d.toPos
+  let ds ← h[next]?                                    -- `none` if we walk into a wall
+  let path := path.push p
+  if ds.size != 2 || S.contains next then              -- junction, dead end or shelter
+    return (next, path.push next)
+  step h S next (ds.erase d.rev)[0]! path              -- straight or corner: keep going
+
+/-- The shortest path (in cells) from robot `rob` to the nearest shelter. -/
+def findPath (m : Maze) (rob : Nat) : Option (Array pos) := Id.run do
+  let some p0 := m.robs[rob]? | return none
+  let mut visited : HashSet pos := ∅
+  let mut frontier : Array (Array pos) := #[#[p0]]
+  while !frontier.isEmpty do
+    -- take out the shortest path still waiting to be explored
+    let mut i := 0
+    for j in [1:frontier.size] do
+      if frontier[j]!.size < frontier[i]!.size then i := j
+    let pth := frontier[i]!
+    frontier := frontier.eraseIdx! i
+    let p := pth.back!
+    if m.S.contains p then return some pth
+    if visited.contains p then continue
+    visited := visited.insert p
+    for d in #[dir.U, .D, .L, .R] do
+      let some (q, newPth) := step m.grid m.S p d pth.pop | continue
+      unless visited.contains q do frontier := frontier.push newPth
+  return none
+-/
+
 def findPath (m : Maze) (rob : Nat) : Array pos := Id.run do
   let some p0 := m.robs[rob]? | panic! s!"There is no robot {rob}!"
   let mut visited : HashSet pos := {p0}
