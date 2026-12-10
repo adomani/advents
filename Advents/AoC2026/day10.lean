@@ -63,7 +63,7 @@ def move (m : Maze) (rob : Nat) (d : dir) : Option Maze := Id.run do
   --  return some {m with S := m.S.erase newPos, robs := m.robs.erase oldPos}
   return some {m with robs := m.robs.map fun x => if x == oldPos then newPos else x}
 
-def toMaze (dat : Array String) : HashMap pos (Array dir) := Id.run do
+def toData (dat : Array String) : HashMap pos (Array dir) := Id.run do
   let mz := sparseGrid dat (· ∈ #['.', '@', 'S'])
   let mut non2s : HashMap pos (Array dir) := ∅
   let dirs : Array dir := #[.U, .D, .R, .L]
@@ -78,7 +78,7 @@ def toMaze (dat : Array String) : HashMap pos (Array dir) := Id.run do
 #eval do
   let dat := atest
   let dat1 := dat.takeWhile (!String.isEmpty ·)
-  let mz := toMaze dat1
+  let mz := toData dat1
   draw <| drawSparse (mz.fold (fun tot p _ => tot.insert p) ∅) dat1.size dat1[0]!.length "." "#"
   dbg_trace String.intercalate "\n" ((mz.toArray.qsort (·.1 < ·.1)).map (s!"{·}")).toList
 
