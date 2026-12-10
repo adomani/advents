@@ -55,6 +55,12 @@ def toAStrings (dat : Array String) : Array (Array String) := Id.run do
     ans := ans.push curr
   return ans
 
+/--
+A `Maze` has
+* a `grid` mapping each position to the array of available directions;
+* a `HashSet` `S` with the position of the shelters;
+* an array `robs` with the positions of the robots.
+-/
 structure Maze where
   grid : HashMap pos (Array dir)
   S : HashSet pos
@@ -125,6 +131,13 @@ solve 1 57388498944
 /-!
 #  Question 2
 -/
+
+def moveOne (m : Maze) (p : pos) (d : dir) : pos :=
+  let cand := p + d.toPos
+  if m.grid[cand]?.isSome then cand else p
+
+def move2 (m : Maze) (d : dir) : Maze :=
+  {m with robs := m.robs.map (moveOne m · d)}
 
 /-- `part2 dat` takes as input the input of the problem and returns the solution to part 2. -/
 def part2 (dat : Array String) : Nat := sorry
