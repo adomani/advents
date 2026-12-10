@@ -60,7 +60,7 @@ structure Maze where
   S : HashSet pos
   robs : Array pos
 
-def toData (dat : Array String) : HashMap pos (Array dir) × HashSet pos × Array pos := Id.run do
+def toMaze (dat : Array String) : Maze := Id.run do
   let mz := sparseMap dat (fun c => if c ∈ #['.', '@', 'S'] then some c else none)
   let mut non2s : HashMap pos (Array dir) := ∅
   let dirs : Array dir := #[.U, .D, .R, .L]
@@ -73,7 +73,7 @@ def toData (dat : Array String) : HashMap pos (Array dir) × HashSet pos × Arra
       S := S.insert p
     let availables := dirs.filter (mz.contains <| p + ·.toPos)
     non2s := non2s.insert p availables
-  return (non2s, S, robs)
+  return ⟨non2s, S, robs⟩
 
 partial
 def step (h : HashMap pos (Array dir)) (S : HashSet pos) (p : pos) (d : dir)
@@ -111,14 +111,10 @@ def part1 (dat : Array String) : Nat := Id.run do
   let ds := toAStrings dat
   let mut tot := 1
   for d in ds do
-    let (mz, S, robs) := toData d
-    let m : Maze := {
-      grid := mz
-      S := S
-      robs := robs }
+    let m := toMaze d
     let mut rs := 0
     for i in [:m.robs.size] do
-      rs := rs + ((findPath m i).get!.size - 1)
+      rs := rs + (findPath m i).get!.size - 1
     tot := tot * rs
   return tot
 
