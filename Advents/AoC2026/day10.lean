@@ -106,28 +106,32 @@ instance : HMul Nat pos pos where
   hMul := fun n (a, b) => (n * a, n * b)
 
 partial
-def step (h : HashMap pos (Array dir)) (p : pos) (d : dir) (tot : Nat) : Option (pos × Nat) := Id.run do
+def step (h : HashMap pos (Array dir)) (p : pos) (d : dir) (path : Array pos) :
+    Option (pos × Array pos) := Id.run do
   let some ds := h[p]? | dbg_trace "exit here"; return none
-  let mut tot := tot
+  let mut path := path.push p
+  --let mut tot := tot
   let mut next := p + d.toPos
+  path := path.push next
   dbg_trace "Trying {next} and {h[next]?} with {#[d.rev, d]}\n\
-  {(tot ≤ 10 : Bool)} && {h.contains next} && \
+  {(path.size ≤ 10 : Bool)} && {h.contains next} && \
     ({h[next]? == some #[d, d.rev]} || {h[next]? == some #[d.rev, d]} || {h[next]? == some #[d]})"
-  while tot ≤ 100 && --h.contains next &&
+  while path.size ≤ 100 && --h.contains next &&
     (h[next]? == some #[d, d.rev] || h[next]? == some #[d.rev, d] || h[next]? == some #[d]) do
-    dbg_trace s!"{tot}: next {next}?"
-    tot := tot + 1
+    dbg_trace s!"{path.size}: next {next}?"
+    --tot := tot + 1
     next := next + d.toPos
+    path := path.push next
     --return none
   let some ds := h[next]? | return none
   dbg_trace "Reach here {(p, d)} and the ds = {ds}"
   if ds.size != 2 then
     dbg_trace "Reach here {next} from {(p, d)}"
 
-    return some (next, tot)
+    return some (next, path)
   let dnew := (ds.erase d.rev)[0]!
   dbg_trace "\nRestarting with {next} and {dnew}"
-  step h next dnew tot.succ
+  step h next dnew path.pop --tot.succ
 
 #eval do
   let dat := atest
@@ -137,7 +141,7 @@ def step (h : HashMap pos (Array dir)) (p : pos) (d : dir) (tot : Nat) : Option 
   --let mz := sparseGrid dat1 (· ∈ #['S', '.', '@'])
   let (mz, S, robs) := toData dat1
   --dbg_trace step mz (1, 1) .D 0
-  dbg_trace step mz (1, 5) .D 0
+  dbg_trace ((step mz (1, 5) .D #[]).map fun ((p, pth) : pos × Array pos) => (p, pth.size, pth))
   --dbg_trace mz.toArray.qsort (·.1 < ·.1)
 
 def step (rows : HashMap Int (Array Int)) (cols : HashMap Int (Array Int)) (p : pos) (d : dir) :
