@@ -106,32 +106,13 @@ instance : HMul Nat pos pos where
   hMul := fun n (a, b) => (n * a, n * b)
 
 partial
-def step (h : HashMap pos (Array dir)) (p : pos) (d : dir) (path : Array pos) :
-    Option (pos × Array pos) := Id.run do
-  let some ds := h[p]? | dbg_trace "exit here"; return none
-  let mut path := path.push p
-  --let mut tot := tot
-  let mut next := p + d.toPos
-  path := path.push next
-  dbg_trace "Trying {next} and {h[next]?} with {#[d.rev, d]}\n\
-  {(path.size ≤ 10 : Bool)} && {h.contains next} && \
-    ({h[next]? == some #[d, d.rev]} || {h[next]? == some #[d.rev, d]} || {h[next]? == some #[d]})"
-  while path.size ≤ 100 && --h.contains next &&
-    (h[next]? == some #[d, d.rev] || h[next]? == some #[d.rev, d] || h[next]? == some #[d]) do
-    dbg_trace s!"{path.size}: next {next}?"
-    --tot := tot + 1
-    next := next + d.toPos
-    path := path.push next
-    --return none
-  let some ds := h[next]? | return none
-  dbg_trace "Reach here {(p, d)} and the ds = {ds}"
-  if ds.size != 2 then
-    dbg_trace "Reach here {next} from {(p, d)}"
-
-    return some (next, path)
-  let dnew := (ds.erase d.rev)[0]!
-  dbg_trace "\nRestarting with {next} and {dnew}"
-  step h next dnew path.pop --tot.succ
+def step (h : HashMap pos (Array dir)) (p : pos) (d : dir) (path : Array pos := #[]) :
+    Option (pos × Array pos) := do
+  let next := p + d.toPos
+  let ds ← h[next]?                                    -- `none` if we walk into a wall
+  let path := path.push p
+  if ds.size != 2 then return (next, path.push next)   -- junction or dead end
+  step h next (ds.erase d.rev)[0]! path                -- straight or corner: keep going
 
 #eval do
   let dat := atest
