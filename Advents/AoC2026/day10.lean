@@ -104,13 +104,14 @@ def rowsAndCols (h : HashMap pos (Array dir)) : HashMap Int (Array Int) × HashM
   (xs.fold (·.insert · ·.qsort) ∅, ys.fold (·.insert · ·.qsort) ∅)
 
 partial
-def step (h : HashMap pos (Array dir)) (p : pos) (d : dir) (path : Array pos := #[]) :
-    Option (pos × Array pos) := do
+def step (h : HashMap pos (Array dir)) (S : HashSet pos) (p : pos) (d : dir)
+    (path : Array pos := #[]) : Option (pos × Array pos) := do
   let next := p + d.toPos
   let ds ← h[next]?                                    -- `none` if we walk into a wall
   let path := path.push p
-  if ds.size != 2 then return (next, path.push next)   -- junction or dead end
-  step h next (ds.erase d.rev)[0]! path                -- straight or corner: keep going
+  if ds.size != 2 || S.contains next then              -- junction, dead end or shelter
+    return (next, path.push next)
+  step h S next (ds.erase d.rev)[0]! path              -- straight or corner: keep going
 
 /-
 partial
@@ -145,36 +146,49 @@ def findPath (m : Maze) (rob : Nat) : Option (Array pos) := Id.run do
   return none
 -/
 
-def findPath (m : Maze) (rob : Nat) : Array pos := Id.run do
-  let some p0 := m.robs[rob]? | panic! s!"There is no robot {rob}!"
-  let mut visited : HashSet pos := {p0}
-  let mut paths : HashSet (Array pos) := {#[p0]}
-  let mut addedSome := true
-  let mut newPaths : HashSet (Array pos) := ∅
-  while false && addedSome do
-    addedSome := false
-    for pth in paths do
-      let some p := pth.back? | continue
-      for d in #[dir.U, .D, .L, .R] do
-        let some ds := m.moves[(p, d)]? | continue
-        let some (newPos, newPath) := step m.grid p d pth | continue
-        if m.S.contains newPos then
-          return newPath
-        newPaths := newPaths.insert newPath
-        visited := visited.insert newPos
-        addedSome := true
-    paths := newPaths
-  return #[]
+def findPath (m : Maze) (rob : Nat) : Option (Array pos) := Id.run do
+  let some p0 := m.robs[rob]? | return none
+  let mut visited : HashSet pos := ∅
+  let mut frontier : Array (Array pos) := #[#[p0]]
+  while !frontier.isEmpty do
+    -- take out the shortest path still waiting to be explored
+    let mut i := 0
+    for j in [1:frontier.size] do
+      if frontier[j]!.size < frontier[i]!.size then i := j
+    let pth := frontier[i]!
+    frontier := frontier.eraseIdx! i
+    let p := pth.back!
+    if m.S.contains p then return some pth
+    if visited.contains p then continue
+    visited := visited.insert p
+    for d in #[dir.U, .D, .L, .R] do
+      let some (q, newPth) := step m.grid m.S p d pth.pop | continue
+      unless visited.contains q do frontier := frontier.push newPth
+  return none
 
 #eval do
   let dat := atest
   let dat ← IO.FS.lines input
   let ds := toAStrings dat
-  let dat1 := ds[0]!
+  let mut tot := #[]
+  for d in ds do
+    --let dat1 := ds[0]!
   --let mz := sparseGrid dat1 (· ∈ #['S', '.', '@'])
-  let (mz, S, robs) := toData dat1
-  --dbg_trace step mz (1, 1) .D 0
-  dbg_trace ((step mz (1, 5) .D #[]).map fun ((p, pth) : pos × Array pos) => (p, pth.size, pth))
+    let (mz, S, robs) := toData d
+    --dbg_trace step mz (1, 1) .D 0
+    --dbg_trace ((step mz S (1, 1) .D #[]).map fun ((p, pth) : pos × Array pos) => (p, pth.size, pth))
+    let m : Maze := { grid := mz
+                      moves := ∅
+                      S := S
+                      robs := robs
+                      steps := 0 }
+    let mut rs := #[]
+    for i in [:m.robs.size] do
+      rs := rs.push ((findPath m i).get!.size - 1)
+    tot := tot.push rs
+  dbg_trace tot
+  dbg_trace tot.map Array.sum
+  dbg_trace (tot.map Array.sum).prod
   --dbg_trace mz.toArray.qsort (·.1 < ·.1)
 
 def step (rows : HashMap Int (Array Int)) (cols : HashMap Int (Array Int)) (p : pos) (d : dir) :
