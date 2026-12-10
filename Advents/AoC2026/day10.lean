@@ -41,6 +41,47 @@ def test := "###################
 /-- `atest` is the test string for the problem, split into rows. -/
 def atest := test.lines.toStringArray
 
+structure Maze where
+  moves : HashMap (pos × dir) pos
+  S : HashSet pos
+  robs : Array pos
+  steps : Nat
+
+def move (m : Maze) (rob : Nat) (d : dir) : Option Maze := Id.run do
+  let some oldPos := m.robs[rob]? | return none
+  let some newPos := m.moves[(oldPos, d)]? | return none --panic! s!"There is not {(oldPos, d)} position in the maze!"
+  -- check that `newPos` is empty
+  for or in m.robs.erase oldPos do
+    if or == newPos then
+      return none
+  let dist :=
+    let (x, y) := newPos - oldPos
+    (x + y).natAbs
+  let m := {m with steps := m.steps + dist}
+  ---- check if we landed on an `S`
+  --if m.S.contains newPos then
+  --  return some {m with S := m.S.erase newPos, robs := m.robs.erase oldPos}
+  return some {m with robs := m.robs.map fun x => if x == oldPos then newPos else x}
+
+def toMaze (dat : Array String) : HashMap pos (Array dir) := Id.run do
+  let mz := sparseGrid dat (· ∈ #['.', '@', 'S'])
+  let mut non2s : HashMap pos (Array dir) := ∅
+  let dirs : Array dir := #[.U, .D, .R, .L]
+  for p in mz do
+    let availables := dirs.filter (mz.contains <| p + ·.toPos)
+    if availables == #[.U, .D] || availables == #[.R, .L] then
+      continue
+    --if availables.size != 2 then
+    non2s := non2s.insert p availables
+  return non2s
+
+#eval do
+  let dat := atest
+  let dat1 := dat.takeWhile (!String.isEmpty ·)
+  let mz := toMaze dat1
+  draw <| drawSparse (mz.fold (fun tot p _ => tot.insert p) ∅) dat1.size dat1[0]!.length "." "#"
+  dbg_trace String.intercalate "\n" ((mz.toArray.qsort (·.1 < ·.1)).map (s!"{·}")).toList
+
 /-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
 def part1 (dat : Array String) : Nat := sorry
 --def part1 (dat : String) : Nat := sorry
@@ -57,7 +98,7 @@ def part1 (dat : Array String) : Nat := sorry
 def part2 (dat : Array String) : Nat := sorry
 --def part2 (dat : String) : Nat :=
 
---#assert part2 atest == ???
+--#assert part2 atest == 48384 -- 28 * 36 * 48
 
 --set_option trace.profiler true in solve 2
 
