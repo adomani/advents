@@ -7,3 +7,4 @@ import Advents.AoC2026.day06
 import Advents.AoC2026.day07
 import Advents.AoC2026.day08
 import Advents.AoC2026.day09
+import Advents.AoC2026.day10
