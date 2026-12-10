@@ -56,6 +56,7 @@ def toAStrings (dat : Array String) : Array (Array String) := Id.run do
   return ans
 
 structure Maze where
+  grid : HashMap pos (Array dir)
   moves : HashMap (pos × dir) (pos × Nat)
   S : HashSet pos
   robs : Array pos
@@ -102,9 +103,6 @@ def rowsAndCols (h : HashMap pos (Array dir)) : HashMap Int (Array Int) × HashM
       (xs.alter x (·.getD #[] |>.push y), ys.alter y (·.getD #[] |>.push x))
   (xs.fold (·.insert · ·.qsort) ∅, ys.fold (·.insert · ·.qsort) ∅)
 
-instance : HMul Nat pos pos where
-  hMul := fun n (a, b) => (n * a, n * b)
-
 partial
 def step (h : HashMap pos (Array dir)) (p : pos) (d : dir) (path : Array pos := #[]) :
     Option (pos × Array pos) := do
@@ -113,6 +111,27 @@ def step (h : HashMap pos (Array dir)) (p : pos) (d : dir) (path : Array pos := 
   let path := path.push p
   if ds.size != 2 then return (next, path.push next)   -- junction or dead end
   step h next (ds.erase d.rev)[0]! path                -- straight or corner: keep going
+
+def findPath (m : Maze) (rob : Nat) : Array pos := Id.run do
+  let some p0 := m.robs[rob]? | panic! s!"There is no robot {rob}!"
+  let mut visited : HashSet pos := {p0}
+  let mut paths : HashSet (Array pos) := {#[p0]}
+  let mut addedSome := true
+  let mut newPaths : HashSet (Array pos) := ∅
+  while false && addedSome do
+    addedSome := false
+    for pth in paths do
+      let some p := pth.back? | continue
+      for d in #[dir.U, .D, .L, .R] do
+        let some ds := m.moves[(p, d)]? | continue
+        let some (newPos, newPath) := step m.grid p d pth | continue
+        if m.S.contains newPos then
+          return newPath
+        newPaths := newPaths.insert newPath
+        visited := visited.insert newPos
+        addedSome := true
+    paths := newPaths
+  return #[]
 
 #eval do
   let dat := atest
