@@ -63,17 +63,28 @@ def move (m : Maze) (rob : Nat) (d : dir) : Option Maze := Id.run do
   --  return some {m with S := m.S.erase newPos, robs := m.robs.erase oldPos}
   return some {m with robs := m.robs.map fun x => if x == oldPos then newPos else x}
 
-def toData (dat : Array String) : HashMap pos (Array dir) := Id.run do
-  let mz := sparseGrid dat (· ∈ #['.', '@', 'S'])
+def toData (dat : Array String) : HashMap pos (Array dir) × HashSet pos × Array pos := Id.run do
+  let mz := sparseMap dat (fun c => if c ∈ #['.', '@', 'S'] then some c else none)
   let mut non2s : HashMap pos (Array dir) := ∅
   let dirs : Array dir := #[.U, .D, .R, .L]
-  for p in mz do
+  let mut S := ∅
+  let mut robs := #[]
+  for (p, c) in mz do
+    if c == '@' then
+      robs := robs.push p
+    if c == 'S' then
+      S := S.insert p
     let availables := dirs.filter (mz.contains <| p + ·.toPos)
     if availables == #[.U, .D] || availables == #[.R, .L] then
       continue
     --if availables.size != 2 then
     non2s := non2s.insert p availables
-  return non2s
+  return (non2s, S, robs)
+
+def toMaze (dat : Array String) : Maze := Id.run do
+
+  return {moves := default, S := default, robs := default, steps := 0}
+
 
 #eval do
   let dat := atest
