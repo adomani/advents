@@ -81,19 +81,27 @@ solve 1 146879098
 #  Question 2
 -/
 
-def break? (s : String) : Option Int :=
-  if s.contains " < " || s.contains " > " then
-    some s.getInts.getLast!
+def break? (s : String) : Option Int := Id.run do
+  let #[_, ineq] := (s.split " if ").toStringArray | return none
+  if ineq.contains " < " || ineq.contains " > " then
+    some ineq.getInts.getLast!
   else none
 
+def eval (dat : Array String) (s : Int) : Int :=
+  dat.foldl oneLine s
+
+
+
 #eval do
-  let dat := atest
   let dat ← IO.FS.lines input
-  let mut acc := 2026
+  let dat := atest
+  let
+  let mut breaks := #[]
   for d in dat do
-    acc := oneLine acc d
-    --dbg_trace "{d} -- {acc}\n"
-  dbg_trace acc
+    if let some f := break? d then breaks := breaks.push f
+  let sorted := breaks.qsort
+  for s in sorted do
+    dbg_trace "{s} : {(eval dat (s - 1), eval dat (s + 1))}"
 
 
 /-- `part2 dat` takes as input the input of the problem and returns the solution to part 2. -/
