@@ -27,6 +27,60 @@ acc = acc + -359"
 
 /-- `atest` is the test string for the problem, split into rows. -/
 def atest := test.lines.toStringArray
+def oneLine (s : String) (acc : Int) : Int := Id.run do
+  let #[_, int] := (s.split " =").toStringArray | panic! "No spaced equal?"
+  let parts := (int.split " if ").toStringArray
+  let some incr := parts[0]? | panic! "No add/subtract part!"
+  let (lr, plus?) := match (incr.split " + ").toStringArray with
+    | (#[l, r]) => (#[l, r], true)
+    | _ => match (incr.split " - ").toStringArray with
+      | (#[l, r]) => (#[l, r], false)
+      | _ => (#["s", "t"], false)
+  let #[l, r] := lr | panic! "No plus or minus!"
+  let cand :=
+    if plus? then
+      acc + l.getInts.sum + r.getInts.sum
+    else
+      if l == "acc" then
+        acc - r.getInts.sum
+      else
+        l.getInts.sum - acc
+  let some ineq := parts[1]? | return cand
+  --dbg_trace cand
+  --dbg_trace (ineq.split " < ").toStringArray
+  --dbg_trace (ineq.split " > ").toStringArray
+  let (lr, lt?) := match (ineq.split " < ").toStringArray with
+    | (#[l, r]) => (#[l, r], true)
+    | _ => match (ineq.split " > ").toStringArray with
+      | (#[l, r]) => --dbg_trace "are we here?"
+        (#[l, r], false)
+      | _ =>
+        dbg_trace "Oh no!";
+        (#["s", "t"], false)
+  let #[l, r] := lr | panic! "No lt or gt!"
+  --dbg_trace "{lr} gives {l} and {r}"
+  let l := if l == "acc" then acc else l.getInts.sum
+  let r := if r == "acc" then acc else r.getInts.sum
+  --if s == "acc = 4773 - acc if acc > 2385" then
+  --  dbg_trace "\nHERE!"
+  --dbg_trace "lt? {lt?}, l={l}, r={r} and l < r is {(l<r:Bool)}"
+  if lt? then
+    if l < r then cand else acc
+  else
+    if l > r then cand else acc
+
+
+#eval do
+  let dat := atest
+  let dat ← IO.FS.lines input
+  let mut acc := 2026
+  for d in dat do
+    acc := oneLine d acc
+    --dbg_trace "{d} -- {acc}\n"
+  dbg_trace acc
+
+
+
 
 /-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
 def part1 (dat : Array String) : Nat := sorry
