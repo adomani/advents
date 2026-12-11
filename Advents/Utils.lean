@@ -70,10 +70,20 @@ sequence of digits in `l`, in their order. -/
 def String.getNats (l : String) : List Nat :=
   l.isolate (·.isDigit) |>.map (·.toNat!)
 
-/-- `String.getInts l` takes as input a string `l`, removes everything that is neither a digit,
-not a minus sign (`-`) and interprets the rest as a list of integers. -/
+/--
+`String.getInts l` takes as input a string `l`, removes everything that is neither a digit
+nor a minus sign (`-`) and interprets the rest as a list of integers.
+
+Note: this panics if a `-` appears anywhere other than at the start of a run of digits,
+such as {lean}`String.getInts "--1"` or {lean}`String.getInts "2-1"`
+-/
 def String.getInts (l : String) : List Int :=
-  l.isolate (fun c => c.isDigit || (c == '-')) |>.map (·.toInt!)
+  l.isolate (fun c => c.isDigit || (c == '-')) |>.filterMap fun s =>
+    let s := s.dropEndWhile (· == '-')
+    if s.isEmpty then none else s.toInt!
+
+#guard "acc = 1538 - acc".getInts == [1538]
+#guard "a 5- b".getInts == [5]
 
 section Nats_and_Ints
 
