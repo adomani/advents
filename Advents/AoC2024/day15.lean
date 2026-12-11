@@ -307,6 +307,6 @@ def part2 (dat : String) : Nat := Id.run do
 
 #assert part2 test == 9021
 
---set_option trace.profiler true in solve 2 1404917 file  -- takes approximately 3 minutes
+--set_option trace.profiler true in solve 2 1404917 file  -- takes approximately 28s
 
 end Day15

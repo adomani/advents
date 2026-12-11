@@ -165,7 +165,7 @@ def part1 (dat : Array String) : Nat := tallyAll <| loadGrid dat id
 #assert part1 atest2 == 772
 #assert part1 atest3 == 1930
 
---set_option trace.profiler true in solve 1 1483212  -- slow, takes approx 55s
+--set_option trace.profiler true in solve 1 1483212  -- slow, takes approx 9s
 
 /-!
 #  Question 2
@@ -215,6 +215,6 @@ def part2 (dat : Array String) : Nat :=
 #assert part2 atestAB == 368
 #assert part2 atest3 == 1206
 
---set_option trace.profiler true in solve 2 897062  -- slow, takes approx 60s
+--set_option trace.profiler true in solve 2 897062  -- slow, takes approx 10s
 
 end Day12

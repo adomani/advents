@@ -208,6 +208,6 @@ def part2 (dat : Array String) : String :=
 
 #assert part2 atest == "6,1"
 
-solve 2 "26,50"  -- takes approximately 4s
+solve 2 "26,50"  -- takes less than a second
 
 end Day18

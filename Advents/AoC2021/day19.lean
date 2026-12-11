@@ -478,7 +478,7 @@ def part1 (dat : Array String) : Nat :=
 
 #assert part1 atest3 == 79
 
-solve 1 405  -- takes approximately 5s
+solve 1 405  -- takes less than a second
 
 /-!
 #  Question 2
@@ -501,6 +501,6 @@ def part2 (dat : Array String) : Nat := Id.run do
 
 #assert part2 atest3 == 3621
 
-solve 2 12306  -- takes approximately 5s
+solve 2 12306  -- takes less than a second
 
 end Day19

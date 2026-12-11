@@ -168,7 +168,7 @@ def part1 (dat : Array String) : Nat :=
 #assert part1 atest1 == 7036
 #assert part1 atest2 == 11048
 
---set_option trace.profiler true in solve 1 99460 -- takes approximately 20s
+--set_option trace.profiler true in solve 1 99460 -- takes approximately 9s
 
 /-!
 #  Question 2
@@ -191,7 +191,7 @@ def part2 (dat : Array String) : Nat :=
 #assert part2 atest1 == 45
 #assert part2 atest2 == 64
 
---set_option trace.profiler true in solve 2 500 -- takes approximately 25s
+--set_option trace.profiler true in solve 2 500 -- takes approximately 13s
 
 /-- Produces a picture of the tiles on some path of minimum score. -/
 def drawMinPaths (dat : Array String) : IO Unit := do

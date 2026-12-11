@@ -222,6 +222,6 @@ def part2 (dat : Array String) : Nat := parts dat 25
 
 #assert part2 atest == 154115708116294
 
-solve 2 242337182910752  -- takes approx 4s
+solve 2 242337182910752  -- takes less than a second
 
 end Day21

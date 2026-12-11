@@ -134,7 +134,7 @@ def part1 (dat : String) : Nat := parts dat 2
 
 #assert part1 test == 35
 
-solve 1 5486 file  --  takes approximately 1.5s
+solve 1 5486 file  --  takes less than a second
 
 /-!
 #  Question 2
@@ -143,8 +143,8 @@ solve 1 5486 file  --  takes approximately 1.5s
 /-- `part2 dat` takes as input the input of the problem and returns the solution to part 2. -/
 def part2 (dat : String) : Nat := parts dat 50
 
-#assert part2 test == 3351  --  takes approximately 11s
+#assert part2 test == 3351  --  takes approximately 2s
 
---set_option trace.profiler true in solve 2 20210 file  --  takes approximately 65s
+--set_option trace.profiler true in solve 2 20210 file  --  takes approximately 15s
 
 end Day20
