@@ -27,7 +27,7 @@ acc = acc + -359"
 
 /-- `atest` is the test string for the problem, split into rows. -/
 def atest := test.lines.toStringArray
-def oneLine (s : String) (acc : Int) : Int := Id.run do
+def oneLine (acc : Int) (s : String) : Int := Id.run do
   let #[_, int] := (s.split " =").toStringArray | panic! "No spaced equal?"
   let parts := (int.split " if ").toStringArray
   let some incr := parts[0]? | panic! "No add/subtract part!"
@@ -69,30 +69,32 @@ def oneLine (s : String) (acc : Int) : Int := Id.run do
   else
     if l > r then cand else acc
 
+/-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
+def part1 (dat : Array String) : Int :=
+  dat.foldl oneLine 2026
+
+#assert part1 atest == 3545
+
+solve 1 146879098
+
+/-!
+#  Question 2
+-/
+
+def break? (s : String) : Option Int :=
+  if s.contains " < " || s.contains " > " then
+    some s.getInts.getLast!
+  else none
 
 #eval do
   let dat := atest
   let dat ← IO.FS.lines input
   let mut acc := 2026
   for d in dat do
-    acc := oneLine d acc
+    acc := oneLine acc d
     --dbg_trace "{d} -- {acc}\n"
   dbg_trace acc
 
-
-
-
-/-- `part1 dat` takes as input the input of the problem and returns the solution to part 1. -/
-def part1 (dat : Array String) : Nat := sorry
---def part1 (dat : String) : Nat := sorry
-
---#assert part1 atest == ???
-
---set_option trace.profiler true in solve 1
-
-/-!
-#  Question 2
--/
 
 /-- `part2 dat` takes as input the input of the problem and returns the solution to part 2. -/
 def part2 (dat : Array String) : Nat := sorry
